@@ -1,0 +1,36 @@
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# Java / Maven
+**/target/
+*.jar
+*.war
+*.ear
+*.class
+*.log
+hs_err_pid*
+
+# Node / Frontend
+**/node_modules/
+**/dist/
+**/dist-ssr/
+*.local
+.pnpm-store/
+
+# Env secrets
+.env.*.local
+application-local.yml
+
+# Local uploads & runtime storage
+**/uploads/
