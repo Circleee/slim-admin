@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.4.5</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.slimadmin</groupId>
+    <artifactId>slim-admin-server</artifactId>
+    <version>1.0.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <name>slim-admin-server</name>
+    <description>SlimAdmin Server (Java 17 + Spring Boot 3.4 + PostgreSQL)</description>
+
+    <modules>
+        <module>slim-framework</module>
+        <module>slim-module-auth</module>
+        <module>slim-module-system</module>
+        <module>slim-bootstrap</module>
+    </modules>
+
+    <properties>
+        <java.version>17</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <slimadmin.version>1.0.0-SNAPSHOT</slimadmin.version>
+        <mybatis-plus.version>3.5.10.1</mybatis-plus.version>
+        <sa-token.version>1.39.0</sa-token.version>
+        <hutool.version>5.8.35</hutool.version>
+        <springdoc.version>2.8.4</springdoc.version>
+        <maven-checkstyle-plugin.version>3.6.0</maven-checkstyle-plugin.version>
+        <checkstyle.version>10.21.4</checkstyle.version>
+        <spotless-maven-plugin.version>2.44.4</spotless-maven-plugin.version>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.slimadmin</groupId>
+                <artifactId>slim-framework</artifactId>
+                <version>${slimadmin.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.slimadmin</groupId>
+                <artifactId>slim-module-auth</artifactId>
+                <version>${slimadmin.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.slimadmin</groupId>
+                <artifactId>slim-module-system</artifactId>
+                <version>${slimadmin.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.dev33</groupId>
+                <artifactId>sa-token-spring-boot3-starter</artifactId>
+                <version>${sa-token.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-all</artifactId>
+                <version>${hutool.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springdoc</groupId>
+                <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+                <version>${springdoc.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>
