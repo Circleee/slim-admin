@@ -1,0 +1,21 @@
+/* 早期基础主题变量表（后续迁移至 SCSS 混入体系） */
+:root {
+  --fa-primary: #2563eb;
+  --fa-bg-canvas: #f1f5f9;
+  --fa-bg-surface: #ffffff;
+  --fa-border: #e2e8f0;
+  --fa-text-primary: #0f172a;
+  --fa-text-secondary: #475569;
+  --fa-radius-base: 6px;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: 'Microsoft YaHei', '微软雅黑', sans-serif;
+  background: var(--fa-bg-canvas);
+  color: var(--fa-text-primary);
+}

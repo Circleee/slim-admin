@@ -1,0 +1,24 @@
+# 本机个性化开发配置模板（dev profile 下自动可选加载，优先级高于 application-dev.yml）
+# 使用方式：复制本文件为同目录下的 application-local.yml（或在 server/ 目录下创建 application-local.yml）
+# 注意：application-local.yml 已加入 .gitignore，不会提交到 Git，且生产环境（prod profile）不会加载。
+
+# server:
+#   port: 2929
+
+# spring:
+#   datasource:
+#     url: jdbc:postgresql://127.0.0.1:5432/slim_admin?currentSchema=slim_admin&stringtype=unspecified
+#     username: postgres
+#     password: your_local_password
+
+# logging:
+#   level:
+#     com.slimadmin: debug
+
+# warm-flow:
+#   enabled: true
+
+# slimadmin:
+#   storage:
+#     type: local
+#     local-path: ./uploads

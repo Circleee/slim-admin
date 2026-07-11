@@ -1,0 +1,30 @@
+# 开发环境配置（默认连接本机 PostgreSQL，可通过环境变量覆盖）
+# 如需本机个性化覆盖，可复制同目录下 application-local.yml.example 为 application-local.yml（已加入 .gitignore）
+spring:
+  config:
+    import:
+      - optional:classpath:application-local.yml
+      - optional:file:./application-local.yml
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:127.0.0.1}:${DB_PORT:5432}/${DB_NAME:slim_admin}?currentSchema=${DB_SCHEMA:slim_admin}&stringtype=unspecified
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+
+logging:
+  level:
+    com.slimadmin: debug
+    org.springframework.web: info
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+slimadmin:
+  security:
+    cors-allowed-origin-patterns:
+      - "*"
+    permit-swagger: true
+    permit-all-actuator: false
+    enforce-strong-secret: false
