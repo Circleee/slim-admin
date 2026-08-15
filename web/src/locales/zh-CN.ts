@@ -1,0 +1,62 @@
+export default {
+  common: {
+    save: '保存',
+    cancel: '取消',
+    search: '查询',
+    reset: '重置',
+    add: '新增',
+    edit: '编辑',
+    delete: '删除',
+    refresh: '刷新',
+    confirm: '确认',
+    status: '状态',
+    normal: '正常',
+    disabled: '停用',
+    action: '操作',
+    createTime: '创建时间',
+    remark: '备注',
+    totalRecords: '共 {total} 条',
+    all: '全部',
+    success: '成功',
+    failed: '失败'
+  },
+  layout: {
+    subtitle: '系统管理控制台',
+    profileEdit: '个人资料编辑',
+    themeLayout: '主题布局',
+    logout: '退出登录',
+    logoutConfirmTitle: '退出系统',
+    logoutConfirmContent: '确认退出当前登录会话吗？',
+    logoutSuccess: '已安全退出系统',
+    collapseMenu: '收起菜单',
+    expandMenu: '展开菜单'
+  },
+  theme: {
+    title: '主题配置',
+    visualStyle: '视觉风格',
+    navLayout: '导航布局',
+    brandColor: '品牌强调色',
+    density: '界面密度',
+    radius: '全局圆角',
+    language: '界面语言',
+    layoutSide: '左侧菜单',
+    layoutTop: '顶部菜单',
+    layoutMix: '顶+左混合',
+    densityCompact: '紧致',
+    densityDefault: '标准',
+    densityComfortable: '舒适',
+    showTabs: '显示多标签页',
+    showBreadcrumb: '显示面包屑',
+    colorWeak: '色弱辅助模式',
+    resetDefault: '恢复默认',
+    saved: '保存成功'
+  },
+  error: {
+    forbiddenTitle: '无权访问该页面',
+    forbiddenDesc: '当前账号缺少访问此页面所需的角色或菜单权限，请联系系统管理员授权。',
+    notFoundTitle: '页面不存在',
+    notFoundDesc: '您访问的地址不存在或已被移除，请检查路径后重试。',
+    backHome: '返回首页',
+    goBack: '返回上一页'
+  }
+}
