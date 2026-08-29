@@ -1,0 +1,64 @@
+@use './mixins' as *;
+
+:root {
+  --fa-font-sans: 'Microsoft YaHei', '微软雅黑', -apple-system, BlinkMacSystemFont, sans-serif;
+  --fa-font-mono: 'Microsoft YaHei', '微软雅黑', Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  font-family: var(--fa-font-sans);
+  font-size: var(--fa-font-size, 14px);
+  line-height: 1.55;
+  color: var(--fa-text-primary);
+  background-color: var(--fa-bg-canvas);
+  background-image: var(--fa-canvas-gradient);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: var(--fa-font-sans);
+}
+
+html {
+  &.fa-color-weak {
+    filter: invert(8%) saturate(85%);
+  }
+
+  // 琉璃轻拟态毛玻璃导航栏与页签栏
+  &[data-style='aether-glass'] .fa-glass-chrome {
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+}
+
+// 统一卡片语义容器
+.fa-card {
+  @include card-surface;
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    background-color 0.2s ease;
+}
+
+.fa-display-title {
+  font-family: var(--fa-font-sans);
+  letter-spacing: 0.01em;
+}
+
+.fa-mono {
+  font-family: var(--fa-font-sans);
+  font-variant-numeric: tabular-nums;
+}

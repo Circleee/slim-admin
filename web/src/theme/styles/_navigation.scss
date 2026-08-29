@@ -1,0 +1,136 @@
+// 左侧垂直菜单与顶部水平菜单深度换肤
+
+.fa-side-menu {
+  &.el-menu {
+    border-right: none !important;
+    background: transparent !important;
+    --el-menu-bg-color: transparent;
+    --el-menu-text-color: var(--fa-sidebar-text);
+    --el-menu-active-color: var(--fa-sidebar-active-text);
+    --el-menu-hover-bg-color: var(--fa-sidebar-hover);
+    --el-menu-item-height: 42px;
+    --el-menu-sub-item-height: 38px;
+    --el-menu-base-level-padding: 14px;
+    --el-menu-level-padding: 18px;
+  }
+
+  .el-menu-item,
+  .el-sub-menu__title {
+    position: relative;
+    border-radius: var(--fa-radius);
+    margin: 2px 10px;
+    font-size: 14px;
+    font-weight: 500;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+
+  &.el-menu--collapse {
+    .el-menu-item,
+    .el-sub-menu__title {
+      margin: 4px 8px;
+      justify-content: center;
+    }
+
+    .fa-menu-extra-icon,
+    .fa-menu-extra-badge {
+      display: none;
+    }
+  }
+
+  .el-menu-item.is-active {
+    background-color: var(--fa-sidebar-active-bg) !important;
+    color: var(--fa-sidebar-active-text) !important;
+    font-weight: 600;
+  }
+
+  &:not(.el-menu--collapse) .el-menu-item.is-active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--fa-primary);
+  }
+
+  .el-sub-menu .el-menu-item {
+    font-size: 13.5px;
+    margin: 2px 10px 2px 16px;
+  }
+}
+
+html[data-style='aether-glass'] .fa-side-menu:not(.el-menu--collapse) .el-menu-item.is-active::before {
+  display: none;
+}
+
+.fa-top-menu.el-menu--horizontal {
+  border-bottom: none !important;
+  background: transparent !important;
+  height: 56px;
+  --el-menu-bg-color: transparent;
+  --el-menu-text-color: var(--fa-text-secondary);
+  --el-menu-active-color: var(--fa-primary);
+  --el-menu-hover-bg-color: var(--fa-primary-soft);
+  --el-menu-hover-text-color: var(--fa-primary);
+
+  > .el-menu-item,
+  > .el-sub-menu .el-sub-menu__title {
+    height: 56px;
+    line-height: 56px;
+    font-size: 14px;
+    font-weight: 500;
+  }
+}
+
+// 菜单项右侧附加图标 / 文字徽标（extraIcon）与外链指示图标
+.fa-menu-title-wrap {
+  flex: 1;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.fa-menu-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fa-menu-extra-badge {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: 0.02em;
+  background: var(--fa-primary-soft);
+  color: var(--fa-primary);
+}
+
+.fa-menu-extra-icon {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: var(--fa-primary);
+
+  &.is-muted {
+    color: var(--fa-text-muted);
+    opacity: 0.75;
+  }
+}
+
+.el-menu-item.is-active {
+  .fa-menu-extra-badge {
+    background: color-mix(in oklab, currentColor 16%, transparent);
+    color: currentColor;
+  }
+
+  .fa-menu-extra-icon {
+    color: currentColor;
+  }
+}

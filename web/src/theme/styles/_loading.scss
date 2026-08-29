@@ -1,0 +1,244 @@
+@use './mixins' as *;
+
+// =============================================================================
+// 全站统一「棱镜星轨」精密加载体系（覆盖所有 v-loading / ElLoading 实例）
+// - 自适应全部 4 套视觉风格与自定义主题主色（--fa-primary / --fa-bg-surface）
+// - 基于 Container Query 自动适配大表格/整页与小尺寸上传块
+// - 严格遵守 prefers-reduced-motion，仅动画 transform / opacity 合成层属性
+// =============================================================================
+
+.el-loading-mask {
+  --fa-spin-size: 38px;
+  --fa-spin-pad-top: 16px;
+  border-radius: inherit;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: inline-size;
+  background-color: color-mix(in oklab, var(--fa-bg-surface, #ffffff) 74%, transparent);
+  backdrop-filter: blur(4px) saturate(125%);
+  -webkit-backdrop-filter: blur(4px) saturate(125%);
+  transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+
+  // 顶部极细精密流光扫描线
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 42%;
+    height: 2px;
+    border-radius: 99px;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      color-mix(in oklab, var(--fa-primary, #2563eb) 36%, transparent) 24%,
+      var(--fa-primary, #2563eb) 58%,
+      color-mix(in oklab, var(--fa-primary, #2563eb) 40%, #ffffff) 82%,
+      transparent 100%
+    );
+    box-shadow: 0 0 10px color-mix(in oklab, var(--fa-primary, #2563eb) 48%, transparent);
+    transform: translateX(-110%);
+
+    @include motion-ok {
+      animation: faLoadingScan 1.55s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+  }
+
+  // 悬浮磨砂加载微胶囊
+  .el-loading-spinner {
+    position: relative;
+    top: auto;
+    margin-top: 0;
+    width: auto;
+    min-width: 108px;
+    max-width: calc(100% - 24px);
+    padding: var(--fa-spin-pad-top) 22px 13px;
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border-radius: calc(var(--fa-radius-lg, 12px) + 2px);
+    background: color-mix(in oklab, var(--fa-bg-surface, #ffffff) 94%, transparent);
+    border: 1px solid color-mix(in oklab, var(--fa-primary, #2563eb) 16%, var(--fa-border, #e2e8f0));
+    box-shadow:
+      0 14px 32px -10px color-mix(in oklab, var(--fa-primary, #2563eb) 20%, rgba(15, 23, 42, 0.16)),
+      0 2px 8px rgba(15, 23, 42, 0.05),
+      inset 0 1px 0 rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+
+    @include motion-ok {
+      animation: faLoadingFloatIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    // 反向次级星轨 + 静态外环底轨 + 中心恒定发光晶核
+    &::before {
+      content: '';
+      position: absolute;
+      top: var(--fa-spin-pad-top);
+      left: 50%;
+      width: var(--fa-spin-size);
+      height: var(--fa-spin-size);
+      margin-left: calc(var(--fa-spin-size) / -2);
+      border-radius: 50%;
+      border: 1.5px solid color-mix(in oklab, var(--fa-primary, #2563eb) 13%, transparent);
+      border-bottom-color: color-mix(in oklab, var(--fa-primary, #2563eb) 52%, transparent);
+      background: radial-gradient(
+        circle,
+        var(--fa-primary, #2563eb) 0 3.2px,
+        color-mix(in oklab, var(--fa-primary, #2563eb) 22%, transparent) 3.2px 7px,
+        transparent 7.5px
+      );
+      pointer-events: none;
+
+      @include motion-ok {
+        animation: faOrbitReverse 2.3s linear infinite;
+      }
+    }
+
+    // 主轨高精度 SVG 旋转弧
+    .circular {
+      position: relative;
+      z-index: 1;
+      width: var(--fa-spin-size);
+      height: var(--fa-spin-size);
+      display: block;
+      filter: drop-shadow(0 0 5px color-mix(in oklab, var(--fa-primary, #2563eb) 36%, transparent));
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
+
+    .path {
+      stroke: var(--fa-primary, #2563eb);
+      stroke-width: 2.8px;
+      stroke-linecap: round;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+        stroke-dasharray: 64 150;
+      }
+    }
+
+    // 显式传入的加载提示文案
+    .el-loading-text {
+      margin: 0;
+      font-family: var(--fa-font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      letter-spacing: 0.04em;
+      color: var(--fa-text-secondary, #475569);
+      white-space: nowrap;
+    }
+
+    // 未传自定义文案时，在常规尺寸容器内自动展示克制流光「加载中」标签
+    &:not(:has(.el-loading-text))::after {
+      content: '加载中';
+      font-family: var(--fa-font-sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1.35;
+      letter-spacing: 0.08em;
+      color: var(--fa-text-secondary, #475569);
+      white-space: nowrap;
+
+      @include motion-ok {
+        animation: faTextBreath 1.8s ease-in-out infinite;
+      }
+    }
+  }
+
+  // 全屏加载态放大比例与通透度
+  &.is-fullscreen {
+    --fa-spin-size: 46px;
+    --fa-spin-pad-top: 20px;
+    background-color: color-mix(in oklab, var(--fa-bg-canvas, #f4f6f9) 72%, transparent);
+    backdrop-filter: blur(8px) saturate(130%);
+    -webkit-backdrop-filter: blur(8px) saturate(130%);
+
+    .el-loading-spinner {
+      margin-top: 0;
+      min-width: 140px;
+      padding: var(--fa-spin-pad-top) 30px 18px;
+      gap: 12px;
+      box-shadow:
+        0 20px 48px -12px color-mix(in oklab, var(--fa-primary, #2563eb) 24%, rgba(15, 23, 42, 0.2)),
+        0 4px 12px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.92);
+
+      .circular {
+        width: var(--fa-spin-size);
+        height: var(--fa-spin-size);
+      }
+
+      .el-loading-text,
+      &:not(:has(.el-loading-text))::after {
+        font-size: 13px;
+      }
+    }
+  }
+
+  // 小容器（如头像/图片上传卡片 < 220px）自动退化为精巧无字星环胶囊，绝不溢出裁切
+  @container (max-width: 219px) {
+    --fa-spin-size: 26px;
+    --fa-spin-pad-top: 9px;
+
+    &::before {
+      display: none;
+    }
+
+    .el-loading-spinner {
+      min-width: auto;
+      padding: 9px;
+      border-radius: 50%;
+      gap: 0;
+
+      .el-loading-text,
+      &:not(:has(.el-loading-text))::after {
+        display: none;
+      }
+    }
+  }
+}
+
+@keyframes faLoadingScan {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(340%);
+  }
+}
+
+@keyframes faLoadingFloatIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes faOrbitReverse {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes faTextBreath {
+  0%,
+  100% {
+    opacity: 0.68;
+  }
+  50% {
+    opacity: 1;
+  }
+}
