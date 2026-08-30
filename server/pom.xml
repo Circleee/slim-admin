@@ -22,6 +22,7 @@
         <module>slim-framework</module>
         <module>slim-module-auth</module>
         <module>slim-module-system</module>
+        <module>slim-app-demo</module>
         <module>slim-bootstrap</module>
     </modules>
 

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.slimadmin</groupId>
+        <artifactId>slim-admin-server</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>slim-app-demo</artifactId>
+    <name>slim-app-demo</name>
+    <description>SlimAdmin Modular Business App Template (Mode A: Single-Port Multi-Module)</description>
+
+    <dependencies>
+        <!-- 严格依赖边界：业务应用模块仅依赖 slim-framework，禁止直接依赖其他业务模块 -->
+        <dependency>
+            <groupId>com.slimadmin</groupId>
+            <artifactId>slim-framework</artifactId>
+        </dependency>
+    </dependencies>
+</project>
