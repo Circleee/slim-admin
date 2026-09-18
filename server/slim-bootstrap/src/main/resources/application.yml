@@ -21,3 +21,15 @@ sa-token:
   timeout: 43200
   is-concurrent: true
   token-style: uuid
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+
+warm-flow:
+  enabled: true
+  banner: false
+  logic-delete: true
+  data-source-type: postgresql
