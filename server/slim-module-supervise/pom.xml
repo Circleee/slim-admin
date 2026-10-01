@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.slimadmin</groupId>
+        <artifactId>slim-admin-server</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>slim-module-supervise</artifactId>
+    <name>slim-module-supervise</name>
+    <description>Real-time CDC Data Supervision: Debezium Embedded (PG WAL / MySQL Binlog), PG Trigger, Cross-DB Snapshot Polling, Dynamic Rule Engine and SSE Alerts</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.slimadmin</groupId>
+            <artifactId>slim-framework</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.slimadmin</groupId>
+            <artifactId>slim-module-system</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.debezium</groupId>
+            <artifactId>debezium-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.debezium</groupId>
+            <artifactId>debezium-embedded</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.debezium</groupId>
+            <artifactId>debezium-connector-postgres</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>io.debezium</groupId>
+            <artifactId>debezium-connector-mysql</artifactId>
+        </dependency>
+    </dependencies>
+</project>
