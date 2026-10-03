@@ -12,7 +12,7 @@
 
     <artifactId>slim-bootstrap</artifactId>
     <name>slim-bootstrap</name>
-    <description>SlimAdmin Spring Boot Entry Point</description>
+    <description>SlimAdmin Main System Spring Boot Entry Point</description>
 
     <dependencies>
         <dependency>
@@ -28,8 +28,43 @@
             <artifactId>slim-module-system</artifactId>
         </dependency>
         <dependency>
+            <groupId>com.slimadmin</groupId>
+            <artifactId>slim-module-flow</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.slimadmin</groupId>
+            <artifactId>slim-module-supervise</artifactId>
+        </dependency>
+        <!-- 模式 A 业务应用模块装配区：按项目交付需要增删依赖即可控制单进程包含哪些应用 -->
+        <dependency>
+            <groupId>com.slimadmin</groupId>
+            <artifactId>slim-app-demo</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>
