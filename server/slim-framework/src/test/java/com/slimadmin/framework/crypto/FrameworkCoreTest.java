@@ -1,0 +1,64 @@
+package com.slimadmin.framework.crypto;
+
+import com.slimadmin.framework.config.SecurityStartupGuard;
+import com.slimadmin.framework.excel.SlimExcelUtil;
+import org.junit.jupiter.api.Test;
+
+import java.io.ByteArrayInputStream;
+import java.util.Arrays;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class FrameworkCoreTest {
+
+    @Test
+    void securityStartupGuardShouldBlockWeakSecretWhenEnforced() {
+        assertTrue(SecretCryptoUtil.isWeakOrDefaultSecret(SecretCryptoUtil.DEFAULT_DEV_SECRET));
+        assertTrue(SecretCryptoUtil.isWeakOrDefaultSecret("short-key"));
+        assertFalse(SecretCryptoUtil.isWeakOrDefaultSecret("ProdSecretKey!2026#StrongValue"));
+
+        assertThrows(IllegalStateException.class,
+                () -> SecurityStartupGuard.verifySecret(true, SecretCryptoUtil.DEFAULT_DEV_SECRET));
+        assertThrows(IllegalStateException.class,
+                () -> SecurityStartupGuard.verifySecret(true, "too-short"));
+        assertDoesNotThrow(() -> SecurityStartupGuard.verifySecret(false, SecretCryptoUtil.DEFAULT_DEV_SECRET));
+        assertDoesNotThrow(() -> SecurityStartupGuard.verifySecret(true, "ProdSecretKey!2026#StrongValue"));
+    }
+
+    @Test
+    void bcryptPasswordShouldHashAndVerify() {
+        String hash = PasswordUtil.encode("1");
+        assertNotEquals("1", hash);
+        assertTrue(PasswordUtil.matches("1", hash));
+        assertFalse(PasswordUtil.matches("wrong", hash));
+    }
+
+    @Test
+    void secretCryptoShouldEncryptDecryptAndKeepPlainCompat() {
+        String encrypted = SecretCryptoUtil.encrypt("pg_secret_123");
+        assertTrue(encrypted.startsWith("ENC:"));
+        assertNotEquals("pg_secret_123", encrypted);
+        assertEquals("pg_secret_123", SecretCryptoUtil.decrypt(encrypted));
+        assertEquals("legacy_plain", SecretCryptoUtil.decrypt("legacy_plain"));
+    }
+
+    @Test
+    void excelUtilShouldWriteTemplateAndReadBackAccurately() {
+        byte[] bytes = SlimExcelUtil.writeTemplateXlsx(
+                "用户导入模板",
+                List.of("*登录账号", "*姓名", "手机号", "状态(正常/禁用)"),
+                List.of(Arrays.asList("u_demo", "测试用户", "13800138000", "正常")),
+                List.of("带 * 为必填字段")
+        );
+        assertTrue(bytes.length > 100);
+        SlimExcelUtil.ExcelReadData parsed = SlimExcelUtil.readXlsx(new ByteArrayInputStream(bytes));
+        assertEquals(1, parsed.rows().size());
+        SlimExcelUtil.ExcelRow row = parsed.rows().get(0);
+        assertEquals(2, row.rowNum());
+        assertEquals("u_demo", row.get("登录账号"));
+        assertEquals("测试用户", row.get("姓名"));
+        assertEquals("13800138000", row.get("手机号"));
+        assertEquals("正常", row.get("状态"));
+    }
+}

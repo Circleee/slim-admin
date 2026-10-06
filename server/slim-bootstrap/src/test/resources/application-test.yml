@@ -1,0 +1,19 @@
+# 集成测试专用配置：支持通过 TEST_DB_HOST / TEST_DB_SCHEMA 指向独立测试库或测试 Schema，避免污染开发数据
+spring:
+  datasource:
+    url: jdbc:postgresql://${TEST_DB_HOST:${DB_HOST:127.0.0.1}}:${TEST_DB_PORT:${DB_PORT:5432}}/${TEST_DB_NAME:${DB_NAME:slim_admin}}?currentSchema=${TEST_DB_SCHEMA:${DB_SCHEMA:slim_admin}}&stringtype=unspecified
+    username: ${TEST_DB_USER:${DB_USER:postgres}}
+    password: ${TEST_DB_PASSWORD:${DB_PASSWORD:postgres}}
+
+logging:
+  level:
+    com.slimadmin: info
+    org.springframework.web: warn
+
+slimadmin:
+  security:
+    cors-allowed-origin-patterns:
+      - "*"
+    permit-swagger: true
+    permit-all-actuator: false
+    enforce-strong-secret: false
