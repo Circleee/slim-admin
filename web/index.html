@@ -3,10 +3,228 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="SlimAdmin 企业级通用后台管理与协同工作台，集组织权限、岗位管理、流程审批、数据监督与低代码列表于一体。"
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M9.8 7.7H23.1C23.9 7.7 24.3 8.6 23.8 9.2L22.3 11.2C22 11.6 21.6 11.8 21.1 11.8H12.1V14H16.1L13.9 18H9.8C8.8 18 8 17.2 8 16.2V9.4C8 8.5 8.8 7.7 9.8 7.7Z' fill='%23ffffff'/%3E%3Cpath d='M22.2 24.3H8.9C8.1 24.3 7.7 23.4 8.2 22.8L9.7 20.8C10 20.4 10.4 20.2 10.9 20.2H19.9V18H15.9L18.1 14H22.2C23.2 14 24 14.8 24 15.8V22.6C24 23.5 23.2 24.3 22.2 24.3Z' fill='%23dbeafe'/%3E%3C/svg%3E"
+    />
     <title>SlimAdmin · 通用后台管理平台</title>
+    <style>
+      :root {
+        --boot-primary: #2563eb;
+        --boot-canvas: #f1f5f9;
+        --boot-surface: #ffffff;
+        --boot-text: #0f172a;
+        --boot-muted: #64748b;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--boot-canvas);
+        font-family: 'Microsoft YaHei', '微软雅黑', -apple-system, BlinkMacSystemFont, sans-serif;
+      }
+
+      .fa-boot-splash {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        background:
+          radial-gradient(circle at 50% 42%, color-mix(in oklab, var(--boot-primary) 9%, transparent), transparent 56%),
+          var(--boot-canvas);
+      }
+
+      .fa-boot-stage {
+        position: relative;
+        width: 78px;
+        height: 78px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .fa-boot-orbit-outer {
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 1.5px solid color-mix(in oklab, var(--boot-primary) 14%, transparent);
+        border-top-color: var(--boot-primary);
+      }
+
+      .fa-boot-orbit-inner {
+        position: absolute;
+        inset: 7px;
+        border-radius: 50%;
+        border: 1px solid color-mix(in oklab, var(--boot-primary) 10%, transparent);
+        border-bottom-color: color-mix(in oklab, var(--boot-primary) 55%, transparent);
+      }
+
+      .fa-boot-badge {
+        position: relative;
+        z-index: 1;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: linear-gradient(
+          135deg,
+          color-mix(in oklab, var(--boot-primary) 78%, #ffffff),
+          var(--boot-primary) 54%,
+          color-mix(in oklab, var(--boot-primary) 68%, #0f172a)
+        );
+        box-shadow:
+          0 12px 26px -6px color-mix(in oklab, var(--boot-primary) 42%, transparent),
+          inset 0 1px 0 rgba(255, 255, 255, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .fa-boot-badge svg {
+        width: 28px;
+        height: 28px;
+        display: block;
+      }
+
+      .fa-boot-meta {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .fa-boot-title {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        color: var(--boot-text);
+      }
+
+      .fa-boot-rail {
+        position: relative;
+        width: 124px;
+        height: 3px;
+        border-radius: 99px;
+        overflow: hidden;
+        background: color-mix(in oklab, var(--boot-primary) 14%, transparent);
+      }
+
+      .fa-boot-rail::after {
+        content: '';
+        position: absolute;
+        inset: 0 auto 0 0;
+        width: 46%;
+        border-radius: 99px;
+        background: linear-gradient(
+          90deg,
+          transparent,
+          var(--boot-primary) 55%,
+          color-mix(in oklab, var(--boot-primary) 45%, #ffffff)
+        );
+        transform: translateX(-110%);
+      }
+
+      .fa-boot-sub {
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        color: var(--boot-muted);
+      }
+
+      @media (prefers-reduced-motion: no-preference) {
+        .fa-boot-orbit-outer {
+          animation: faBootSpin 1.35s linear infinite;
+        }
+
+        .fa-boot-orbit-inner {
+          animation: faBootSpinRev 2.2s linear infinite;
+        }
+
+        .fa-boot-rail::after {
+          animation: faBootRail 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+      }
+
+      @keyframes faBootSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes faBootSpinRev {
+        to {
+          transform: rotate(-360deg);
+        }
+      }
+
+      @keyframes faBootRail {
+        0% {
+          transform: translateX(-110%);
+        }
+        100% {
+          transform: translateX(310%);
+        }
+      }
+    </style>
+    <script>
+      ;(function () {
+        try {
+          var raw = localStorage.getItem('slim-admin-theme-v3')
+          if (!raw) return
+          var cfg = JSON.parse(raw)
+          var root = document.documentElement
+          var canvases = {
+            'linear-precision': '#f1f5f9',
+            'zen-ivory': '#f2efe8',
+            'aether-glass': '#edf2fb',
+            'emerald-cloud': '#eff6f3'
+          }
+          if (cfg && typeof cfg.primaryColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(cfg.primaryColor)) {
+            root.style.setProperty('--boot-primary', cfg.primaryColor)
+          }
+          if (cfg && cfg.styleId && canvases[cfg.styleId]) {
+            root.style.setProperty('--boot-canvas', canvases[cfg.styleId])
+          }
+        } catch (e) {}
+      })()
+    </script>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <div class="fa-boot-splash" role="status" aria-live="polite">
+        <div class="fa-boot-stage" aria-hidden="true">
+          <span class="fa-boot-orbit-outer"></span>
+          <span class="fa-boot-orbit-inner"></span>
+          <span class="fa-boot-badge">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M12.2 9.6 H28.9 C29.9 9.6 30.4 10.7 29.8 11.48 L27.85 14.05 C27.5 14.5 26.95 14.75 26.35 14.75 H15.1 V17.55 H20.15 L17.35 22.45 H12.2 C10.98 22.45 10.0 21.47 10.0 20.25 V11.8 C10.0 10.58 10.98 9.6 12.2 9.6 Z"
+                fill="#ffffff"
+              />
+              <path
+                d="M27.8 30.4 H11.1 C10.1 30.4 9.6 29.3 10.2 28.52 L12.15 25.95 C12.5 25.5 13.05 25.25 13.65 25.25 H24.9 V22.45 H19.85 L22.65 17.55 H27.8 C29.02 17.55 30.0 18.53 30.0 19.75 V28.2 C30.0 29.42 29.02 30.4 27.8 30.4 Z"
+                fill="#ffffff"
+                fill-opacity="0.86"
+              />
+            </svg>
+          </span>
+        </div>
+        <div class="fa-boot-meta">
+          <div class="fa-boot-title">SlimAdmin</div>
+          <div class="fa-boot-rail" aria-hidden="true"></div>
+          <div class="fa-boot-sub">正在启动工作台</div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
