@@ -1,5 +1,68 @@
 # SlimAdmin 项目开发规范（AGENTS.md）
 
-- **后端分层**：Controller 仅做参数校验、鉴权注解与响应封装，禁止直接注入 `*Mapper` 或跨 Controller 注入。
-- **UI 交互**：所有表单与抽屉主按钮统一写 `保存`，次按钮写 `取消`，列表总数统一 `共 N 条`。
-- **视觉与布局**：全局使用微软雅黑字体，页面保持 100% 满宽，禁止行业专有术语。
+本文件记录 `slim-admin` 仓库已确认的架构边界、UI 交互规范与工程约束，所有后续开发与修改均须严格遵守。
+
+---
+
+## 1. 项目范围与目录约定
+
+- **根目录结构**：
+  - `server/`：Java 17 + Spring Boot 3.4 Maven 多模块模块化单体后端（`slim-framework`、`slim-module-auth`、`slim-module-system`、`slim-app-demo`、`slim-bootstrap`），采用模式 A（单后端多模块，统一暴露 `2929` 端口，详见 `doc/后端多应用模块化开发指南.md`）
+  - `web/`：Vue 3 + Vite 6 + TypeScript + Element Plus + Pinia + Sass + Vitest 前端工程
+  - `doc/`：需求与架构文档（含 `后端多应用模块化开发指南.md`）
+  - `start-all.ps1`：极简一键启动脚本（在当前终端窗口新建后端与前端两个标签页，不堆砌多余检测逻辑）
+- **聚焦纯主系统**：
+  - 当前阶段只做统一后台管理平台（首页、用户管理、角色管理、多菜单模块权限、机构管理、个人中心及通用配置组件），通过「菜单权限」中的多菜单模块统一支撑管理后台与多个独立前台应用，**不保留**旧应用管理中心与子应用工作台外壳。
+- **认证与数据库**：
+  - 数据库使用 PostgreSQL 16+ 独立 Schema `slim_admin`（开发环境默认连接 `127.0.0.1:5432/slim_admin`，支持通过环境变量或 `application-local.yml` 覆盖）。
+  - 暂不接入 Redis 与 RabbitMQ，Sa-Token 使用内置内存会话。
+  - **仅使用普通账号 + BCrypt 密码加密存储**，不要引入 SM3、PKI 证书等登录方式；初始账号与重置密码默认密码统一为 `1`。
+- **后端分层与工程约束**：
+  - 新增或重构业务模块时，**Controller 层仅负责参数校验、鉴权注解与响应封装，严禁在 Controller 中直接注入 `*Mapper`、挂 `@Transactional` 或跨 Controller 互相注入**，所有业务规则、数据权限 `@DataScope` 与事务均下沉至 Service 层。
+  - 环境配置严格按 `dev` / `test` / `prod` profile 隔离，生产环境必须通过环境变量提供数据库连接与高强度 `SLIMADMIN_SECRET_KEY`，并收紧 Swagger、Actuator 与 CORS 白名单。
+
+---
+
+## 2. UI 与交互强制规范
+
+### 2.1 表单、抽屉与弹窗按钮文案（强制）
+- **所有表单页面、侧滑抽屉（`el-drawer`）和模态弹窗（`el-dialog`）的主提交按钮，统一直接写 `保存`**（次按钮写 `取消`）。
+- **禁止**写成「保存权限配置」「保存角色」「保存至数据库」「保存个人资料」「更新密码」「保存提交」等冗长变体。
+
+### 2.2 字体、字号与表格尺寸
+- **全局字体**：全站（含 Element Plus 组件、输入框、按钮、表格）统一使用 **微软雅黑**（`'Microsoft YaHei', '微软雅黑', sans-serif`）。
+- **字号与密度**：默认标准密度对齐 Element Plus 原生比例（字号 `14px`、表格单元格 `8px 0`、控件高 `32px`）；支持在主题抽屉实时切换三档密度：**紧致**（`13px` / `6px 0` / `30px`）、**标准**（`14px` / `8px 0` / `32px`）、**舒适**（`14.5px` / `11px 0` / `36px`）。
+- **Element Plus 表格与控件**：列表页面保持 Element Plus 原生默认舒展尺寸，**不要**给表格内的 `<el-tag>`、行内操作 `<el-button>` 或查询栏控件强行加 `size="small"`，也不要强行压窄表格单元格 `padding`。
+
+### 2.3 布局、菜单与主题
+- **页面满宽**：系统首页、个人中心及所有业务管理页默认 **100% 宽度**，禁止人为加 `max-width` 导致大屏右侧留白。
+- **导航菜单**：
+  - 必须使用 `<el-menu>` + `<el-sub-menu>` 实现真实的**二级可折叠菜单**（支持左侧垂直、顶部水平、顶+左混合 3 种布局）。
+  - **不要**在菜单顶部加搜索框，也**不要**添加全局指令搜索面板（`⌘K`）。
+- **顶栏右上角**：
+  - 保持清爽，仅放置**个人头像区域**：直接点击头像/姓名跳转个人资料编辑页（`/profile`）；
+  - 悬停下拉菜单内放置：个人资料编辑、**主题布局**（抽屉标题为 `主题配置`）、退出登录（不提供暗色模式切换）。
+- **视觉主题预设**：
+  - 仅保留 4 套风格：**精密工业灰**（默认）、**东方温润纸**、**琉璃轻拟态**、**翡翠敏捷云**，**不要**在界面或配置中展示数字编号（如 `02 / STYLE 02`）。
+
+### 2.4 界面文案与通用平台定位（强制）
+- **通用管理平台定位（禁止行业话术）**：`slim-admin` 是**通用后台管理平台**，所有页面字段、表格列、表单标签、示例占位符与初始化种子数据，一律使用通用企业/组织管理术语（如 `机构类型`、`机构简称`、`集团总部`、`研发中心`、`协同办公`），**严禁**出现特定垂直行业或定制客户的专属术语。
+- **自然中文业务文案**：所有面向用户的列表标题、副标题、表单标签与提示语统一使用简洁中文，列表记录总数统一写 `共 N 条`（如 `共 {{ total }} 条`）。
+- **禁止暴露表名与调试信息**：严禁在前端界面出现数据库 Schema / 表名（如 `slim_admin.sys_user`、`slim_admin.sys_role`、`slim_admin.sys_org`）、英文开发调试计数（如 `2 users`、`records`、`PG real-time`）以及底层实现术语（如 `PostgreSQL`、`BCrypt`、`permCode`、`Element Plus Icon`、`实时入库` 等）。
+
+---
+
+## 3. 构建与验证命令
+
+- **后端全量编译、静态规范检查（Checkstyle）、测试并安装子模块**：
+  ```powershell
+  cd server
+  mvn clean install
+  ```
+  *(如需一键整理 Java 导入顺序与基础格式，可运行 `mvn spotless:apply`；本机个性化开发配置可复制 `server/slim-bootstrap/src/main/resources/application-local.yml.example` 为 `application-local.yml`。)*
+- **前端提交前必过校验（ESLint + Prettier 格式检查 + Vitest 单元测试 + TypeScript + Vite SFC 模板编译构建）**：
+  ```powershell
+  cd web
+  pnpm check
+  ```
+  *(修改任何 `.vue` 模板或执行 `pnpm format` 后，严禁只跑 `pnpm typecheck`，必须通过 `pnpm build` / `pnpm check` 验证 Vite SFC 编译零报错。)*
