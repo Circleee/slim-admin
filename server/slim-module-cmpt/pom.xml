@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.slimadmin</groupId>
+        <artifactId>slim-admin-server</artifactId>
+        <version>1.0.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>slim-module-cmpt</artifactId>
+    <name>slim-module-cmpt</name>
+    <description>Low-code components: multi-datasource config, table/SQL resources, codegen, dialog pickers, and configurable list (LsTab)</description>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.slimadmin</groupId>
+            <artifactId>slim-framework</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.slimadmin</groupId>
+            <artifactId>slim-module-auth</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.slimadmin</groupId>
+            <artifactId>slim-module-system</artifactId>
+        </dependency>
+    </dependencies>
+</project>

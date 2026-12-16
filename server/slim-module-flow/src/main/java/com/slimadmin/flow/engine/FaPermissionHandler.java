@@ -1,6 +1,5 @@
 package com.slimadmin.flow.engine;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.slimadmin.auth.domain.SysUserEntity;
@@ -9,6 +8,7 @@ import com.slimadmin.system.domain.SysUserRoleEntity;
 import com.slimadmin.system.mapper.SysUserRoleMapper;
 import lombok.RequiredArgsConstructor;
 import org.dromara.warm.flow.core.handler.PermissionHandler;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;

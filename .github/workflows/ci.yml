@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  server:
+    name: 后端构建与测试
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: slim_admin
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: slim_admin
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: 初始化测试数据库
+        working-directory: server/sql
+        run: |
+          set -e
+          # 按依赖顺序执行：初始化 -> 增量建表/扩展 -> 种子数据 -> 部分唯一索引加固
+          for f in \
+            init-pg16.sql \
+            upgrade-p0-features.sql \
+            upgrade-lowcode-list.sql \
+            upgrade-lstab-crud-report.sql \
+            upgrade-cmpt-extensions.sql \
+            upgrade-tree-dict-online.sql \
+            upgrade-flow-engine.sql \
+            upgrade-chart-dashboard.sql \
+            upgrade-monitor-and-job.sql \
+            upgrade-message-center.sql \
+            upgrade-menu-modules.sql \
+            upgrade-menu-advanced.sql \
+            upgrade-directives-help.sql \
+            upgrade-uikit-help.sql \
+            upgrade-slim-and-plugins.sql \
+            seed-users-and-drop-post.sql \
+            upgrade-post.sql \
+            app-demo-schema.sql \
+            seed-resources-rich.sql \
+            upgrade-p0-p1-fixes.sql \
+            upgrade-data-supervise.sql
+          do
+            echo "==> $f"
+            psql -v ON_ERROR_STOP=1 -q -f "$f"
+          done
+
+      - name: Maven 构建（Spotless + Checkstyle + 测试）
+        working-directory: server
+        run: mvn -B -ntp spotless:check clean install
+
+  web:
+    name: 前端校验与构建
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: web/pnpm-lock.yaml
+
+      - name: 安装依赖
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint + 格式 + 单测 + 类型检查 + 构建
+        run: pnpm check

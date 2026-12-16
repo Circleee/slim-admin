@@ -29,6 +29,10 @@
         </dependency>
         <dependency>
             <groupId>com.slimadmin</groupId>
+            <artifactId>slim-module-cmpt</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.slimadmin</groupId>
             <artifactId>slim-module-flow</artifactId>
         </dependency>
         <dependency>

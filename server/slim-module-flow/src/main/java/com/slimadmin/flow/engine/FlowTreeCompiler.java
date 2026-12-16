@@ -1,6 +1,5 @@
 package com.slimadmin.flow.engine;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.slimadmin.flow.model.FlowTreeModels;
 import com.slimadmin.flow.model.FlowTreeModels.*;
 import org.dromara.warm.flow.core.dto.DefJson;
@@ -8,6 +7,7 @@ import org.dromara.warm.flow.core.dto.NodeJson;
 import org.dromara.warm.flow.core.dto.SkipJson;
 import org.dromara.warm.flow.core.enums.NodeType;
 import org.dromara.warm.flow.core.enums.SkipType;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.util.*;

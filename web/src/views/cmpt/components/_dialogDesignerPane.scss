@@ -1,0 +1,27 @@
+// 选择弹窗设计器：展示列 / 查询条件页签共用的工具栏样式
+.tab-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pane-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--fa-radius);
+  border: 1px solid color-mix(in srgb, var(--fa-primary) 16%, var(--fa-border));
+  border-left: 3px solid var(--fa-primary);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--fa-primary) 6%, var(--fa-bg-surface)),
+    var(--fa-bg-subtle)
+  );
+}
+
+.pane-tip {
+  font-size: 13px;
+  color: var(--fa-text-secondary);
+}

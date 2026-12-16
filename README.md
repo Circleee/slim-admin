@@ -16,6 +16,7 @@ slim-admin/
 │   ├── slim-framework/         # 公共底座（响应模型、异常处理、安全与存储封装）
 │   ├── slim-module-auth/       # 认证与会话管理
 │   ├── slim-module-system/     # 组织权限、菜单、字典、日志与系统配置
+│   ├── slim-module-cmpt/       # 低代码组件（数据源、表资源、代码生成、选择弹窗、动态列表）
 │   ├── slim-module-flow/       # 审批工作流模块
 │   ├── slim-module-supervise/  # 数据监督模块
 │   ├── slim-app-demo/          # 业务应用扩展模块示例

@@ -1,9 +1,9 @@
 package com.slimadmin.flow.engine;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.slimadmin.flow.model.FlowTreeModels.ConditionGroup;
 import com.slimadmin.flow.model.FlowTreeModels.ConditionRule;
 import com.slimadmin.flow.model.FlowTreeModels.EdgeConditionMeta;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;

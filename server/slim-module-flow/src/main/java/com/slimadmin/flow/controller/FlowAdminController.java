@@ -1,6 +1,5 @@
 package com.slimadmin.flow.controller;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.slimadmin.flow.service.FaFlowRuntimeService;
 import com.slimadmin.flow.service.FaFlowRuntimeService.CenterItem;
@@ -10,6 +9,7 @@ import com.slimadmin.framework.web.R;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;

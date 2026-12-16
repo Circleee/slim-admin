@@ -1,10 +1,10 @@
 package com.slimadmin.flow.engine;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.slimadmin.flow.domain.FaFlowDefExtEntity;
 import com.slimadmin.flow.model.FlowTreeModels.EdgeConditionMeta;
 import lombok.RequiredArgsConstructor;
 import org.dromara.warm.flow.core.strategy.ConditionStrategy;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import java.util.Map;

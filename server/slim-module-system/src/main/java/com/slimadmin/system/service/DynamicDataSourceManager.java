@@ -2,8 +2,6 @@ package com.slimadmin.system.service;
 
 import com.slimadmin.framework.crypto.SecretCryptoUtil;
 import com.slimadmin.framework.exception.BusinessException;
-import com.slimadmin.system.domain.CmptDatasourceEntity;
-import com.slimadmin.system.mapper.CmptDatasourceMapper;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.annotation.PreDestroy;
@@ -12,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import net.sf.jsqlparser.parser.CCJSqlParserUtil;
 import net.sf.jsqlparser.statement.Statement;
 import net.sf.jsqlparser.statement.select.Select;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -58,9 +57,31 @@ public class DynamicDataSourceManager {
     );
 
     private final DataSource primaryDataSource;
-    private final CmptDatasourceMapper datasourceMapper;
+    private final ObjectProvider<DatasourceConfigLookup> datasourceLookupProvider;
 
     private final Map<String, HikariDataSource> externalPools = new ConcurrentHashMap<>();
+
+    public record DatasourceConfig(
+            String id,
+            String dsCode,
+            String dsName,
+            String dbType,
+            String jdbcUrl,
+            String schemaName,
+            String username,
+            String password,
+            Boolean isDefault,
+            Boolean disabled
+    ) {}
+
+    public interface DatasourceConfigLookup {
+        DatasourceConfig findById(String id);
+    }
+
+    private DatasourceConfig findDatasourceConfig(String id) {
+        DatasourceConfigLookup lookup = datasourceLookupProvider.getIfAvailable();
+        return lookup == null ? null : lookup.findById(id);
+    }
 
     public record DsMeta(
             String dsId,
@@ -94,26 +115,26 @@ public class DynamicDataSourceManager {
 
     public DsMeta resolve(String dsId) {
         String id = (dsId == null || dsId.isBlank()) ? DEFAULT_DS_ID : dsId.trim();
-        CmptDatasourceEntity entity = datasourceMapper.selectById(id);
-        if (DEFAULT_DS_ID.equalsIgnoreCase(id) || (entity != null && Boolean.TRUE.equals(entity.getIsDefault()))) {
-            String schema = (entity != null && entity.getSchemaName() != null && !entity.getSchemaName().isBlank())
-                    ? entity.getSchemaName().trim()
+        DatasourceConfig entity = findDatasourceConfig(id);
+        if (DEFAULT_DS_ID.equalsIgnoreCase(id) || (entity != null && Boolean.TRUE.equals(entity.isDefault()))) {
+            String schema = (entity != null && entity.schemaName() != null && !entity.schemaName().isBlank())
+                    ? entity.schemaName().trim()
                     : "slim_admin";
-            String dbType = (entity != null && entity.getDbType() != null && !entity.getDbType().isBlank())
-                    ? entity.getDbType().trim().toUpperCase(Locale.ROOT)
+            String dbType = (entity != null && entity.dbType() != null && !entity.dbType().isBlank())
+                    ? entity.dbType().trim().toUpperCase(Locale.ROOT)
                     : "POSTGRESQL";
             return new DsMeta(DEFAULT_DS_ID, dbType, schema, primaryDataSource, buildJdbcTemplate(primaryDataSource));
         }
         if (entity == null) {
             throw new BusinessException("数据源不存在：" + id);
         }
-        if (Boolean.TRUE.equals(entity.getDisabled())) {
-            throw new BusinessException("数据源已停用：" + entity.getDsName());
+        if (Boolean.TRUE.equals(entity.disabled())) {
+            throw new BusinessException("数据源已停用：" + entity.dsName());
         }
-        HikariDataSource pool = externalPools.computeIfAbsent(entity.getId(), k -> buildHikariPool(entity));
-        String dbType = entity.getDbType() == null ? "POSTGRESQL" : entity.getDbType().trim().toUpperCase(Locale.ROOT);
-        String schema = entity.getSchemaName() == null ? "" : entity.getSchemaName().trim();
-        return new DsMeta(entity.getId(), dbType, schema, pool, buildJdbcTemplate(pool));
+        HikariDataSource pool = externalPools.computeIfAbsent(entity.id(), k -> buildHikariPool(entity));
+        String dbType = entity.dbType() == null ? "POSTGRESQL" : entity.dbType().trim().toUpperCase(Locale.ROOT);
+        String schema = entity.schemaName() == null ? "" : entity.schemaName().trim();
+        return new DsMeta(entity.id(), dbType, schema, pool, buildJdbcTemplate(pool));
     }
 
     /**
@@ -121,14 +142,14 @@ public class DynamicDataSourceManager {
      */
     public ConnectionSpec resolveConnectionSpec(String dsId) {
         String id = (dsId == null || dsId.isBlank()) ? DEFAULT_DS_ID : dsId.trim();
-        CmptDatasourceEntity entity = datasourceMapper.selectById(id);
+        DatasourceConfig entity = findDatasourceConfig(id);
         String jdbcUrl;
         String username;
         String password;
         String dbType;
         String schema;
 
-        if (DEFAULT_DS_ID.equalsIgnoreCase(id) || (entity != null && Boolean.TRUE.equals(entity.getIsDefault()))) {
+        if (DEFAULT_DS_ID.equalsIgnoreCase(id) || (entity != null && Boolean.TRUE.equals(entity.isDefault()))) {
             if (primaryDataSource instanceof HikariDataSource hikari) {
                 jdbcUrl = hikari.getJdbcUrl();
                 username = hikari.getUsername();
@@ -136,24 +157,24 @@ public class DynamicDataSourceManager {
             } else {
                 throw new BusinessException("主数据源不支持直连参数解析");
             }
-            dbType = (entity != null && entity.getDbType() != null && !entity.getDbType().isBlank())
-                    ? entity.getDbType().trim().toUpperCase(Locale.ROOT)
+            dbType = (entity != null && entity.dbType() != null && !entity.dbType().isBlank())
+                    ? entity.dbType().trim().toUpperCase(Locale.ROOT)
                     : "POSTGRESQL";
-            schema = (entity != null && entity.getSchemaName() != null && !entity.getSchemaName().isBlank())
-                    ? entity.getSchemaName().trim()
+            schema = (entity != null && entity.schemaName() != null && !entity.schemaName().isBlank())
+                    ? entity.schemaName().trim()
                     : "slim_admin";
         } else {
             if (entity == null) {
                 throw new BusinessException("数据源不存在：" + id);
             }
-            if (Boolean.TRUE.equals(entity.getDisabled())) {
-                throw new BusinessException("数据源已停用：" + entity.getDsName());
+            if (Boolean.TRUE.equals(entity.disabled())) {
+                throw new BusinessException("数据源已停用：" + entity.dsName());
             }
-            jdbcUrl = entity.getJdbcUrl();
-            username = entity.getUsername() == null ? "" : entity.getUsername().trim();
-            password = SecretCryptoUtil.decrypt(entity.getPassword());
-            dbType = entity.getDbType() == null ? "POSTGRESQL" : entity.getDbType().trim().toUpperCase(Locale.ROOT);
-            schema = entity.getSchemaName() == null ? "" : entity.getSchemaName().trim();
+            jdbcUrl = entity.jdbcUrl();
+            username = entity.username() == null ? "" : entity.username().trim();
+            password = SecretCryptoUtil.decrypt(entity.password());
+            dbType = entity.dbType() == null ? "POSTGRESQL" : entity.dbType().trim().toUpperCase(Locale.ROOT);
+            schema = entity.schemaName() == null ? "" : entity.schemaName().trim();
         }
 
         ParsedJdbc parsed = parseJdbcUrl(jdbcUrl, dbType);
@@ -270,12 +291,12 @@ public class DynamicDataSourceManager {
             String actualPwd = password;
             String actualType = dbType;
             if (dsId != null && !dsId.isBlank()) {
-                CmptDatasourceEntity existed = datasourceMapper.selectById(dsId.trim());
+                DatasourceConfig existed = findDatasourceConfig(dsId.trim());
                 if (existed != null) {
-                    if (actualUrl == null || actualUrl.isBlank()) actualUrl = existed.getJdbcUrl();
-                    if (actualUser == null || actualUser.isBlank()) actualUser = existed.getUsername();
-                    if (actualPwd == null || actualPwd.isBlank()) actualPwd = SecretCryptoUtil.decrypt(existed.getPassword());
-                    if (actualType == null || actualType.isBlank()) actualType = existed.getDbType();
+                    if (actualUrl == null || actualUrl.isBlank()) actualUrl = existed.jdbcUrl();
+                    if (actualUser == null || actualUser.isBlank()) actualUser = existed.username();
+                    if (actualPwd == null || actualPwd.isBlank()) actualPwd = SecretCryptoUtil.decrypt(existed.password());
+                    if (actualType == null || actualType.isBlank()) actualType = existed.dbType();
                 }
             }
             actualUrl = validateJdbcUrl(actualType, actualUrl);
@@ -292,14 +313,14 @@ public class DynamicDataSourceManager {
         }
     }
 
-    private HikariDataSource buildHikariPool(CmptDatasourceEntity entity) {
-        String safeUrl = validateJdbcUrl(entity.getDbType(), entity.getJdbcUrl());
-        String driver = resolveDriverClass(entity.getDbType(), safeUrl);
+    private HikariDataSource buildHikariPool(DatasourceConfig entity) {
+        String safeUrl = validateJdbcUrl(entity.dbType(), entity.jdbcUrl());
+        String driver = resolveDriverClass(entity.dbType(), safeUrl);
         HikariConfig cfg = new HikariConfig();
-        cfg.setPoolName("SlimAdminExtPool-" + entity.getDsCode());
+        cfg.setPoolName("SlimAdminExtPool-" + entity.dsCode());
         cfg.setJdbcUrl(safeUrl);
-        cfg.setUsername(entity.getUsername() == null ? "" : entity.getUsername().trim());
-        cfg.setPassword(SecretCryptoUtil.decrypt(entity.getPassword()));
+        cfg.setUsername(entity.username() == null ? "" : entity.username().trim());
+        cfg.setPassword(SecretCryptoUtil.decrypt(entity.password()));
         cfg.setReadOnly(true);
         if (driver != null && !driver.isBlank()) {
             cfg.setDriverClassName(driver);

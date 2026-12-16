@@ -6,13 +6,12 @@ import com.slimadmin.auth.domain.SysUserEntity;
 import com.slimadmin.auth.mapper.SysUserMapper;
 import com.slimadmin.framework.exception.BusinessException;
 import com.slimadmin.framework.web.PageResult;
-import com.slimadmin.system.domain.CmptLstabRuleEntity;
 import com.slimadmin.system.domain.SysOrgEntity;
 import com.slimadmin.system.domain.SysRoleEntity;
 import com.slimadmin.system.domain.SysRoleMenuEntity;
 import com.slimadmin.system.domain.SysRoleOrgEntity;
 import com.slimadmin.system.domain.SysUserRoleEntity;
-import com.slimadmin.system.mapper.CmptLstabRuleMapper;
+import com.slimadmin.system.event.RoleDeletedEvent;
 import com.slimadmin.system.mapper.SysOrgMapper;
 import com.slimadmin.system.mapper.SysRoleMapper;
 import com.slimadmin.system.mapper.SysRoleMenuMapper;
@@ -21,6 +20,7 @@ import com.slimadmin.system.mapper.SysUserRoleMapper;
 import com.slimadmin.system.security.StpInterfaceImpl;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,9 +42,9 @@ public class SysRoleService {
     private final SysRoleMenuMapper roleMenuMapper;
     private final SysRoleOrgMapper roleOrgMapper;
     private final SysUserRoleMapper userRoleMapper;
-    private final CmptLstabRuleMapper lstabRuleMapper;
     private final SysUserMapper userMapper;
     private final SysOrgMapper orgMapper;
+    private final ApplicationEventPublisher eventPublisher;
 
     public record RoleRecord(
             String id,
@@ -194,7 +194,7 @@ public class SysRoleService {
         roleMenuMapper.delete(new LambdaQueryWrapper<SysRoleMenuEntity>().eq(SysRoleMenuEntity::getRoleId, id));
         roleOrgMapper.delete(new LambdaQueryWrapper<SysRoleOrgEntity>().eq(SysRoleOrgEntity::getRoleId, id));
         userRoleMapper.delete(new LambdaQueryWrapper<SysUserRoleEntity>().eq(SysUserRoleEntity::getRoleId, id));
-        lstabRuleMapper.delete(new LambdaQueryWrapper<CmptLstabRuleEntity>().eq(CmptLstabRuleEntity::getRoleId, id));
+        eventPublisher.publishEvent(new RoleDeletedEvent(id));
     }
 
     public List<String> getRoleMenus(String id) {

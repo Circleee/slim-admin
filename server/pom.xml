@@ -22,6 +22,7 @@
         <module>slim-framework</module>
         <module>slim-module-auth</module>
         <module>slim-module-system</module>
+        <module>slim-module-cmpt</module>
         <module>slim-module-flow</module>
         <module>slim-module-supervise</module>
         <module>slim-app-demo</module>
@@ -60,6 +61,11 @@
             <dependency>
                 <groupId>com.slimadmin</groupId>
                 <artifactId>slim-module-system</artifactId>
+                <version>${slimadmin.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.slimadmin</groupId>
+                <artifactId>slim-module-cmpt</artifactId>
                 <version>${slimadmin.version}</version>
             </dependency>
             <dependency>
