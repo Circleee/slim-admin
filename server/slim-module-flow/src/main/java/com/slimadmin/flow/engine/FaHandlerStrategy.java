@@ -75,7 +75,6 @@ public class FaHandlerStrategy implements HandlerStrategy {
     private List<String> extractSelected(Map<String, Object> variable, String nodeCode) {
         if (variable == null) return List.of();
         Object raw = variable.get(FaFlowExtHelper.VAR_SELECTED_PREFIX + nodeCode);
-        if (raw == null) raw = variable.get(FaFlowExtHelper.VAR_SELECTED_PREFIX + "next");
         if (raw instanceof Collection<?> col) {
             List<String> res = new ArrayList<>();
             for (Object item : col) {

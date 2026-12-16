@@ -206,6 +206,10 @@ public class FaFlowRuntimeService {
         return queryService.getInstanceDetail(instanceId);
     }
 
+    public InstanceDetailView getInstanceDetail(Long instanceId, Long taskId) {
+        return queryService.getInstanceDetail(instanceId, taskId);
+    }
+
     public InstanceDetailView getLatestByBiz(String bizType, String bizKey) {
         return queryService.getLatestByBiz(bizType, bizKey);
     }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { fetchFlowTrack, type FlowTrackView } from '@/api/flow'
 import FaFlowDesigner from './FaFlowDesigner.vue'
@@ -34,18 +34,27 @@ const returnArcs = computed(() => {
     }))
 })
 
+let requestSeq = 0
+onBeforeUnmount(() => {
+  requestSeq++
+})
+
 async function loadTrack() {
+  const seq = ++requestSeq
+  track.value = null
   if (!props.instanceId) {
-    track.value = null
+    loading.value = false
     return
   }
   loading.value = true
   try {
-    track.value = await fetchFlowTrack(props.instanceId)
+    const result = await fetchFlowTrack(props.instanceId)
+    if (seq === requestSeq) track.value = result
   } catch (err: unknown) {
+    if (seq !== requestSeq) return
     ElMessage.error(err instanceof Error ? err.message : '加载审批轨迹失败')
   } finally {
-    loading.value = false
+    if (seq === requestSeq) loading.value = false
   }
 }
 

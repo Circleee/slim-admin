@@ -16,7 +16,6 @@ import com.slimadmin.framework.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.dromara.warm.flow.core.dto.FlowParams;
 import org.dromara.warm.flow.core.entity.HisTask;
-import org.dromara.warm.flow.core.entity.Instance;
 import org.dromara.warm.flow.core.entity.Node;
 import org.dromara.warm.flow.core.entity.Task;
 import org.dromara.warm.flow.core.enums.NodeType;
@@ -38,9 +37,8 @@ import java.util.*;
 @RequiredArgsConstructor
 public class FlowTaskActionService {
 
-    private final InsService insService;
     private final TaskService taskService;
-    private final HisTaskService hisTaskService;
+    private final FlowStartService startService;
     private final UserService flowUserService;
     private final NodeService nodeService;
     private final FaFlowInstanceExtMapper instanceExtMapper;
@@ -69,6 +67,7 @@ public class FlowTaskActionService {
 
         FaFlowInstanceExtEntity insExt = support.getInsExt(task.getInstanceId());
         if (insExt == null) throw new BusinessException(404, "流程实例扩展信息不存在");
+        if (!"RUNNING".equals(insExt.getBizStatus())) throw new BusinessException(409, "流程已结束，待办已失效");
         FaFlowDefExtEntity defExt = extHelper.getByDefId(insExt.getDefId());
         Map<String, NodeExtConfig> nodeExtMap = extHelper.parseNodeExtMap(defExt);
         NodeExtConfig curNodeExt = nodeExtMap.get(task.getNodeCode());
@@ -76,15 +75,15 @@ public class FlowTaskActionService {
         String action = support.safe(req.action()).toUpperCase(Locale.ROOT);
         checkButtonEnabled(curNodeExt, action);
 
-        Instance wfIns = insService.getById(task.getInstanceId());
-        Map<String, Object> vars = new LinkedHashMap<>(extHelper.parseJsonMap(wfIns == null ? null : wfIns.getVariable()));
-        if (req.variables() != null) vars.putAll(req.variables());
-        vars.put(FaFlowExtHelper.VAR_DEF_ID, insExt.getDefId());
-        vars.put(FaFlowExtHelper.VAR_STARTER_ID, insExt.getStarterId());
-        vars.put(FaFlowExtHelper.VAR_STARTER_ORG_ID, insExt.getStarterOrgId());
-        vars.put(FaFlowExtHelper.VAR_PREV_ORG_ID, operatorOrgId);
-        if (req.selectedNextAssignees() != null && !req.selectedNextAssignees().isEmpty()) {
-            vars.put(FaFlowExtHelper.VAR_SELECTED_PREFIX + "next", req.selectedNextAssignees());
+        Map<String, Object> vars = startService.taskVariables(insExt, operatorOrgId, req.variables());
+        String selection = null;
+        if ("AGREE".equals(action)) {
+            NodeExtConfig next = startService.findNextPreviewNode(defExt, task.getNodeCode(), vars, nodeExtMap);
+            if (next != null && "PRE_SELECT".equals(next.getSelectMode())) {
+                List<String> valid = approverResolver.filterActiveUserIds(req.selectedNextAssignees());
+                if (valid.isEmpty()) throw new BusinessException(400, "请选择有效的下一环节审批人");
+                selection = startService.bindSelection(next, vars, valid);
+            }
         }
 
         String comment = support.safe(req.comment());
@@ -97,9 +96,6 @@ public class FlowTaskActionService {
         switch (action) {
             case "AGREE" -> {
                 params.skipType(SkipType.PASS.getKey());
-                if (req.selectedNextAssignees() != null && !req.selectedNextAssignees().isEmpty()) {
-                    params.nextHandler(req.selectedNextAssignees().toArray(new String[0]));
-                }
                 taskService.skip(task.getId(), params);
             }
             case "RETURN" -> {
@@ -171,6 +167,7 @@ public class FlowTaskActionService {
         }
 
         support.advanceAutoNodes(insExt, defExt, vars, userId);
+        startService.clearSelection(insExt.getInstanceId(), vars, selection);
         support.syncFinalStatusAndNotify(insExt, userId, operatorName, action, comment, vars);
         return queryService.getInstanceDetail(insExt.getInstanceId());
     }
@@ -183,29 +180,16 @@ public class FlowTaskActionService {
         if (!"RUNNING".equals(insExt.getBizStatus())) {
             throw new BusinessException(400, "当前流程已结束，无法撤回");
         }
-        List<HisTask> hisList = hisTaskService.getByInsId(instanceId);
-        if (hisList == null || hisList.isEmpty()) {
-            throw new BusinessException(400, "暂无可撤回的历史审批节点");
-        }
-        hisList.sort(Comparator.comparing(HisTask::getCreateTime, Comparator.nullsLast(Comparator.naturalOrder())).reversed());
-        HisTask latest = hisList.get(0);
-        if (!Objects.equals(latest.getApprover(), userId)) {
+        Task next = support.withdrawableTask(support.safeHisTasks(instanceId), taskService.getByInsId(instanceId), userId);
+        if (next == null) {
             throw new BusinessException(403, "仅上一环节办理人可在下一环节未审批前执行撤回");
         }
 
         FlowParams params = FlowParams.build()
                 .handler(userId)
-                .ignore(true)
+                .nextHandler(userId)
                 .message(support.nonBlank(comment, "主动撤回"));
-        taskService.revoke(instanceId, params);
-
-        List<Task> active = taskService.getByInsId(instanceId);
-        for (Task t : active) {
-            List<String> users = support.getTaskAssigneeIds(t.getId());
-            if (!users.contains(userId)) {
-                flowUserService.updatePermission(t.getId(), List.of(userId), UserType.APPROVAL.getKey(), false, userId);
-            }
-        }
+        taskService.taskBack(next.getId(), params);
         return queryService.getInstanceDetail(instanceId);
     }
 

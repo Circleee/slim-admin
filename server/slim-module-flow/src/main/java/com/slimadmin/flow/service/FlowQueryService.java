@@ -66,6 +66,10 @@ public class FlowQueryService {
     private final FlowRuntimeSupport support;
 
     public InstanceDetailView getInstanceDetail(Long instanceId) {
+        return getInstanceDetail(instanceId, null);
+    }
+
+    public InstanceDetailView getInstanceDetail(Long instanceId, Long taskId) {
         FaFlowInstanceExtEntity insExt = support.getInsExt(instanceId);
         if (insExt == null) throw new BusinessException(404, "流程实例不存在");
 
@@ -85,7 +89,7 @@ public class FlowQueryService {
             currentNodeNames.add(support.nonBlank(t.getNodeName(), t.getNodeCode()));
             List<String> assignees = support.getTaskAssigneeIds(t.getId());
             allAssigneeIds.addAll(assignees);
-            if (myActiveTask == null && assignees.contains(curUserId)) {
+            if (myActiveTask == null && (taskId == null || taskId.equals(t.getId())) && assignees.contains(curUserId)) {
                 NodeExtConfig ne = nodeExtMap.get(t.getNodeCode());
                 List<NodeButtonConfig> btns;
                 if (NodeType.isStart(t.getNodeType())) {
@@ -112,14 +116,13 @@ public class FlowQueryService {
             }
         }
 
+        if (taskId != null && (myActiveTask == null || !"RUNNING".equals(insExt.getBizStatus()))) {
+            throw new BusinessException(409, "该待办已失效，请刷新列表");
+        }
         boolean canWithdraw = false;
         boolean canCancel = false;
         if ("RUNNING".equals(insExt.getBizStatus())) {
-            List<HisTask> sortedHis = new ArrayList<>(hisList);
-            sortedHis.sort(Comparator.comparing(HisTask::getCreateTime, Comparator.nullsLast(Comparator.naturalOrder())).reversed());
-            if (!sortedHis.isEmpty() && Objects.equals(sortedHis.get(0).getApprover(), curUserId)) {
-                canWithdraw = true;
-            }
+            canWithdraw = support.withdrawableTask(hisList, activeTasks, curUserId) != null;
             boolean hasApproved = hisList.stream().anyMatch(h -> !NodeType.isStart(h.getNodeType()));
             if (Objects.equals(insExt.getStarterId(), curUserId) && !hasApproved) {
                 canCancel = true;

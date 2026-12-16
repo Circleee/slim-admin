@@ -60,8 +60,8 @@ public class FlowRuntimeController {
 
     @Operation(summary = "查询流程实例详情与当前人可执行按钮")
     @GetMapping("/instance/{instanceId}")
-    public R<InstanceDetailView> getInstance(@PathVariable Long instanceId) {
-        return R.ok(runtimeService.getInstanceDetail(instanceId));
+    public R<InstanceDetailView> getInstance(@PathVariable Long instanceId, @RequestParam(required = false) Long taskId) {
+        return R.ok(runtimeService.getInstanceDetail(instanceId, taskId));
     }
 
     @Operation(summary = "按业务单据主键查询关联流程实例")

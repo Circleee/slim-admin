@@ -123,13 +123,13 @@ public class SysLogService {
 
     public ExportFile exportOperLogs(String module, String operUsername, Integer status) throws IOException {
         LambdaQueryWrapper<SysOperLogEntity> qw = buildOperQuery(module, operUsername, status);
-        Page<SysOperLogEntity> page = operLogMapper.selectPage(new Page<>(1, MAX_EXPORT_ROWS, false), qw);
+        List<SysOperLogEntity> records = SlimExcelUtil.fetchExportRows(operLogMapper, qw.orderByDesc(SysOperLogEntity::getId), MAX_EXPORT_ROWS);
         List<String> headers = List.of(
                 "业务模块", "操作动作", "请求方式", "请求地址", "操作账号", "操作人姓名",
                 "所属机构", "客户端地址", "执行状态", "耗时(ms)", "错误信息", "操作时间"
         );
-        List<List<Object>> rows = new ArrayList<>(page.getRecords().size());
-        for (SysOperLogEntity e : page.getRecords()) {
+        List<List<Object>> rows = new ArrayList<>(records.size());
+        for (SysOperLogEntity e : records) {
             rows.add(Arrays.asList(
                     nullToEmpty(e.getModule()),
                     nullToEmpty(e.getAction()),
@@ -168,12 +168,12 @@ public class SysLogService {
 
     public ExportFile exportLoginLogs(String username, Integer status) throws IOException {
         LambdaQueryWrapper<SysLoginLogEntity> qw = buildLoginQuery(username, status);
-        Page<SysLoginLogEntity> page = loginLogMapper.selectPage(new Page<>(1, MAX_EXPORT_ROWS, false), qw);
+        List<SysLoginLogEntity> records = SlimExcelUtil.fetchExportRows(loginLogMapper, qw.orderByDesc(SysLoginLogEntity::getId), MAX_EXPORT_ROWS);
         List<String> headers = List.of(
                 "登录账号", "姓名", "登录地址", "浏览器", "操作系统", "登录结果", "提示信息", "登录时间"
         );
-        List<List<Object>> rows = new ArrayList<>(page.getRecords().size());
-        for (SysLoginLogEntity e : page.getRecords()) {
+        List<List<Object>> rows = new ArrayList<>(records.size());
+        for (SysLoginLogEntity e : records) {
             rows.add(Arrays.asList(
                     nullToEmpty(e.getUsername()),
                     nullToEmpty(e.getRealName()),

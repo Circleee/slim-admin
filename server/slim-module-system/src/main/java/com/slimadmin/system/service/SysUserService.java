@@ -361,8 +361,7 @@ public class SysUserService {
     @DataScope(table = "sys_user", orgColumn = "org_id", userColumn = "id")
     public ExportFile exportUsers(String username, String realName, String orgId, Boolean disabled) throws IOException {
         LambdaQueryWrapper<SysUserEntity> qw = buildUserQuery(username, realName, orgId, disabled);
-        Page<SysUserEntity> page = sysUserMapper.selectPage(new Page<>(1, MAX_EXPORT_ROWS, false), qw);
-        List<SysUserEntity> users = page.getRecords();
+        List<SysUserEntity> users = SlimExcelUtil.fetchExportRows(sysUserMapper, qw, MAX_EXPORT_ROWS);
 
         Map<String, List<String>> roleNamesMap = new HashMap<>();
         if (!users.isEmpty()) {

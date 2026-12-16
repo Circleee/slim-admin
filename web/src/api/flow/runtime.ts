@@ -38,8 +38,11 @@ export async function cancelFlowApi(instanceId: string, comment = ''): Promise<I
   return res.data.data
 }
 
-export async function fetchFlowInstanceDetail(instanceId: string): Promise<InstanceDetailView> {
-  const res = await http.get(`/flow/runtime/instance/${instanceId}`)
+export async function fetchFlowInstanceDetail(
+  instanceId: string,
+  taskId?: string
+): Promise<InstanceDetailView> {
+  const res = await http.get(`/flow/runtime/instance/${instanceId}`, { params: { taskId } })
   return res.data.data
 }
 

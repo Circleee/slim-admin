@@ -17,19 +17,17 @@ import FaDictSelect from '@/components/common/FaDictSelect.vue'
 import FaExcelImportDialog from '@/components/common/FaExcelImportDialog.vue'
 import FaPagination from '@/components/common/FaPagination.vue'
 import FaOrgTreeSelect from '@/components/common/FaOrgTreeSelect.vue'
+import { useTablePage } from '@/composables/useTablePage'
 import { useUserStore } from '@/stores/user'
 
 const userStore = useUserStore()
 const areaTree = ref<AreaNode[]>([])
-const orgList = ref<OrgRecord[]>([])
-const total = ref(0)
-const pageNum = ref(1)
-const pageSize = ref(20)
-const loading = ref(false)
+const treeLoading = ref(false)
+let treeSeq = 0
 const saving = ref(false)
 const exporting = ref(false)
 const importVisible = ref(false)
-const activeArea = ref<{ code: string; name: string }>({ code: '', name: '全部区域' })
+const activeArea = ref({ id: '', code: '', name: '全部区域' })
 
 const flatAreaOptions = computed(() => {
   const result: { code: string; name: string }[] = []
@@ -43,9 +41,20 @@ const flatAreaOptions = computed(() => {
   return result
 })
 
-const query = reactive({
-  orgCode: '',
-  orgName: ''
+const {
+  list: orgList,
+  total,
+  loading,
+  query,
+  pageNum,
+  pageSize,
+  loadTable,
+  handleSearch,
+  resetQuery
+} = useTablePage({
+  defaultQuery: () => ({ orgCode: '', orgName: '' }),
+  fetcher: (params) => fetchOrgPage({ ...params, areaCode: activeArea.value.code }),
+  errorText: '加载机构列表失败'
 })
 
 const drawerVisible = ref(false)
@@ -63,53 +72,25 @@ const form = reactive({
 })
 
 async function loadTree() {
+  const seq = ++treeSeq
+  treeLoading.value = true
   try {
-    areaTree.value = await fetchAreaTree()
-    if (!activeArea.value.code && areaTree.value.length > 0) {
-      activeArea.value = { code: areaTree.value[0].code, name: areaTree.value[0].name }
-    }
+    const tree = await fetchAreaTree()
+    if (seq === treeSeq) areaTree.value = tree
   } catch (err: unknown) {
+    if (seq !== treeSeq) return
     const msg = err instanceof Error ? err.message : '加载行政区划树失败'
     if (msg) ElMessage.error(msg)
-  }
-}
-
-async function loadTable() {
-  loading.value = true
-  try {
-    const page = await fetchOrgPage({
-      areaCode: activeArea.value.code,
-      orgCode: query.orgCode,
-      orgName: query.orgName,
-      pageNum: pageNum.value,
-      pageSize: pageSize.value
-    })
-    orgList.value = page.records
-    total.value = page.total
-  } catch (err: unknown) {
-    const msg = err instanceof Error ? err.message : '加载机构列表失败'
-    if (msg) ElMessage.error(msg)
   } finally {
-    loading.value = false
+    if (seq === treeSeq) treeLoading.value = false
   }
-}
-
-function handleSearch() {
-  pageNum.value = 1
-  loadTable()
 }
 
 function handleNodeClick(node: AreaNode) {
-  activeArea.value = { code: node.code, name: node.name }
-  pageNum.value = 1
-  loadTable()
-}
-
-function resetQuery() {
-  query.orgCode = ''
-  query.orgName = ''
-  pageNum.value = 1
-  loadTable()
+  activeArea.value = { id: node.id, code: node.code, name: node.name }
+  orgList.value = []
+  total.value = 0
+  void handleSearch()
 }
 
 function openCreate() {
@@ -221,10 +202,7 @@ function handleRefresh() {
   void Promise.all([loadTree(), loadTable()])
 }
 
-onMounted(async () => {
-  await loadTree()
-  await loadTable()
-})
+onMounted(loadTree)
 </script>
 
 <template>
@@ -233,10 +211,11 @@ onMounted(async () => {
       <div class="panel-head">
         <span class="fa-display-title panel-title">行政区划树</span>
       </div>
-      <div class="tree-body">
+      <div v-loading="treeLoading" class="tree-body">
         <el-tree
           :data="areaTree"
-          node-key="code"
+          node-key="id"
+          :current-node-key="activeArea.id"
           default-expand-all
           highlight-current
           :props="{ label: 'name', children: 'children' }"

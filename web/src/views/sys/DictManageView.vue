@@ -35,10 +35,12 @@ const typePageNum = ref(1)
 const typePageSize = ref(20)
 const typeLoading = ref(false)
 const activeType = ref<DictTypeRecord | null>(null)
-let suppressCurrentChange = false
+let typeSeq = 0
+let dataSeq = 0
 
 const dataList = ref<DictDataRecord[]>([])
 const dataLoading = ref(false)
+const dataReady = ref(false)
 const dataTableSize = ref<TableDensitySize>('default')
 const dataFullscreen = ref(false)
 const dataVisibleCols = ref<string[]>(DICT_DATA_COLUMNS.map((c) => c.key))
@@ -58,6 +60,7 @@ const typeDrawerRef = ref<InstanceType<typeof DictTypeDrawer> | null>(null)
 const dataDrawerRef = ref<InstanceType<typeof DictDataDrawer> | null>(null)
 
 const isDynamicActive = computed(() => activeType.value?.sourceType === 'TABLE')
+const canEditData = computed(() => dataReady.value && !isDynamicActive.value)
 const isTreeActive = computed(() => Boolean(activeType.value?.isTree))
 const tableRows = computed(() => (isTreeActive.value ? buildDictTree(dataList.value) : dataList.value))
 
@@ -69,6 +72,10 @@ function resolveTagType(val?: string): 'primary' | 'success' | 'warning' | 'dang
 }
 
 async function loadTypes() {
+  const seq = ++typeSeq
+  const keepId = activeType.value?.id
+  typeList.value = []
+  resetData(null)
   typeLoading.value = true
   try {
     const res = await fetchDictTypePage({
@@ -77,22 +84,18 @@ async function loadTypes() {
       pageNum: typePageNum.value,
       pageSize: typePageSize.value
     })
-    suppressCurrentChange = true
+    if (seq !== typeSeq) return
     typeList.value = res.records
     typeTotal.value = res.total
-    if (res.records.length > 0) {
-      const keep = activeType.value && res.records.find((r) => r.id === activeType.value?.id)
-      await selectType(keep || res.records[0])
-    } else {
-      activeType.value = null
-      dataList.value = []
-    }
+    const current = typeList.value.find((row) => row.id === keepId) || typeList.value[0]
+    if (current) void selectType(current)
   } catch (err: unknown) {
+    if (seq !== typeSeq) return
+    typeTotal.value = 0
     const msg = err instanceof Error ? err.message : '加载字典类型失败'
     if (msg) ElMessage.error(msg)
   } finally {
-    suppressCurrentChange = false
-    typeLoading.value = false
+    if (seq === typeSeq) typeLoading.value = false
   }
 }
 
@@ -102,21 +105,35 @@ function handleSearchTypes() {
 }
 
 function handleCurrentTypeChange(row: DictTypeRecord | null) {
-  if (!row || suppressCurrentChange) return
+  if (!row || !typeList.value.includes(row)) return
   if (activeType.value?.id === row.id) return
   void selectType(row)
 }
 
-async function selectType(row: DictTypeRecord) {
+function resetData(row: DictTypeRecord | null) {
+  dataSeq++
   activeType.value = row
+  dataList.value = []
+  dataReady.value = false
+  dataLoading.value = false
+}
+
+async function selectType(row: DictTypeRecord) {
+  if (!typeList.value.includes(row)) return
+  resetData(row)
+  const seq = dataSeq
   dataLoading.value = true
   try {
-    dataList.value = await fetchDictDataList(row.dictType)
+    const data = await fetchDictDataList(row.dictType)
+    if (seq !== dataSeq) return
+    dataList.value = data
+    dataReady.value = true
   } catch (err: unknown) {
+    if (seq !== dataSeq) return
     const msg = err instanceof Error ? err.message : '加载字典项失败'
     if (msg) ElMessage.error(msg)
   } finally {
-    dataLoading.value = false
+    if (seq === dataSeq) dataLoading.value = false
   }
 }
 
@@ -128,6 +145,9 @@ function resetQuery() {
 }
 
 async function handleDeleteType(row: DictTypeRecord) {
+  if (!typeList.value.includes(row)) return
+  const seq = dataSeq
+  const page = typeSeq
   try {
     await ElMessageBox.confirm(`确认删除字典类型「${row.dictName}」及其下全部字典项吗？`, '删除确认', {
       confirmButtonText: '确认删除',
@@ -137,27 +157,41 @@ async function handleDeleteType(row: DictTypeRecord) {
   } catch {
     return
   }
+  if (seq !== dataSeq || !typeList.value.includes(row)) return
   try {
     await deleteDictTypeApi(row.id)
     dictStore.clearCache(row.dictType)
+    if (page !== typeSeq) return
     ElMessage.success('删除成功')
     await loadTypes()
   } catch (err: unknown) {
+    if (page !== typeSeq) return
     ElMessage.error(err instanceof Error ? err.message : '删除失败')
   }
 }
 
 function openCreateData(parentId = '0') {
-  if (!activeType.value || isDynamicActive.value) return
+  if (!activeType.value || !canEditData.value) return
+  if (parentId !== '0' && !dataList.value.some((item) => item.id === parentId)) return
   dataDrawerRef.value?.openCreate(activeType.value, dataList.value, parentId)
 }
 
+function isCurrentData(row: DictDataRecord) {
+  return (
+    canEditData.value &&
+    row.dictType === activeType.value?.dictType &&
+    dataList.value.some((item) => item.id === row.id && item.dictType === row.dictType)
+  )
+}
+
 function openEditData(row: DictDataRecord) {
-  if (!activeType.value || isDynamicActive.value) return
+  if (!activeType.value || !isCurrentData(row)) return
   dataDrawerRef.value?.openEdit(activeType.value, dataList.value, row)
 }
 
 async function handleDeleteData(row: DictDataRecord) {
+  if (!isCurrentData(row)) return
+  const seq = dataSeq
   try {
     await ElMessageBox.confirm(`确认删除字典项「${row.dictLabel}」吗？`, '删除确认', {
       confirmButtonText: '确认删除',
@@ -167,21 +201,25 @@ async function handleDeleteData(row: DictDataRecord) {
   } catch {
     return
   }
+  if (seq !== dataSeq || !isCurrentData(row)) return
   try {
     await deleteDictDataApi(row.id)
     dictStore.clearCache(row.dictType)
+    if (seq !== dataSeq) return
     ElMessage.success('删除成功')
     if (activeType.value) await selectType(activeType.value)
   } catch (err: unknown) {
+    if (seq !== dataSeq) return
     ElMessage.error(err instanceof Error ? err.message : '删除失败')
   }
 }
 
 async function handleRefreshCache() {
+  const seq = dataSeq
   try {
     await refreshDictCacheApi()
     dictStore.clearCache()
-    if (activeType.value) {
+    if (seq === dataSeq && activeType.value) {
       await selectType(activeType.value)
     }
     ElMessage.success('字典缓存已刷新')
@@ -196,6 +234,8 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  typeSeq++
+  dataSeq++
   window.removeEventListener('keydown', handleEscKey)
 })
 </script>
@@ -270,7 +310,7 @@ onBeforeUnmount(() => {
                   v-perm="'sys:dict:edit'"
                   link
                   type="primary"
-                  @click.stop="typeDrawerRef?.openEdit(row)"
+                  @click.stop="typeList.includes(row) && typeDrawerRef?.openEdit(row)"
                 >
                   编辑
                 </el-button>
@@ -309,7 +349,7 @@ onBeforeUnmount(() => {
               v-else
               v-perm="'sys:dict:add'"
               type="primary"
-              :disabled="!activeType"
+              :disabled="!canEditData"
               @click="openCreateData()"
             >
               + 新增字典项
@@ -420,7 +460,7 @@ onBeforeUnmount(() => {
     </div>
 
     <DictTypeDrawer ref="typeDrawerRef" @saved="loadTypes" />
-    <DictDataDrawer ref="dataDrawerRef" @saved="activeType && selectType(activeType)" />
+    <DictDataDrawer :key="activeType?.id" ref="dataDrawerRef" @saved="activeType && selectType(activeType)" />
   </div>
 </template>
 

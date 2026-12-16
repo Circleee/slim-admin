@@ -9,6 +9,7 @@ import FaFlowTimeline from './FaFlowTimeline.vue'
 const props = defineProps<{
   modelValue: boolean
   instanceId: string | null
+  taskId?: string
 }>()
 
 const emit = defineEmits<{
@@ -20,19 +21,29 @@ const loading = ref(false)
 const detail = ref<InstanceDetailView | null>(null)
 const timelineRef = ref<InstanceType<typeof FaFlowTimeline> | null>(null)
 
-async function loadDetail() {
-  if (!props.modelValue || !props.instanceId) return
-  loading.value = true
-  try {
-    detail.value = await fetchFlowInstanceDetail(props.instanceId)
-  } catch (err: unknown) {
-    ElMessage.error(err instanceof Error ? err.message : '加载流程详情失败')
-  } finally {
+watch(
+  [() => props.modelValue, () => props.instanceId, () => props.taskId],
+  async (_, __, onCleanup) => {
+    let stale = false
+    onCleanup(() => {
+      stale = true
+    })
+    detail.value = null
     loading.value = false
-  }
-}
-
-watch(() => [props.modelValue, props.instanceId], loadDetail, { immediate: true })
+    if (!props.modelValue || !props.instanceId) return
+    loading.value = true
+    try {
+      const result = await fetchFlowInstanceDetail(props.instanceId, props.taskId)
+      if (!stale && result.instanceId === props.instanceId) detail.value = result
+    } catch (err: unknown) {
+      if (stale) return
+      ElMessage.error(err instanceof Error ? err.message : '加载流程详情失败')
+    } finally {
+      if (!stale) loading.value = false
+    }
+  },
+  { immediate: true }
+)
 
 function statusTag(status: string): {
   label: string
@@ -55,6 +66,7 @@ function statusTag(status: string): {
 }
 
 async function onActionSuccess(updated: InstanceDetailView) {
+  if (!props.modelValue || updated.instanceId !== props.instanceId) return
   detail.value = updated
   await timelineRef.value?.reload()
   emit('changed')
@@ -122,7 +134,12 @@ async function onActionSuccess(updated: InstanceDetailView) {
           <FaUpload :model-value="detail.attachments" readonly />
         </div>
 
-        <FaFlowPanel :instance-id="detail.instanceId" @success="onActionSuccess" />
+        <FaFlowPanel
+          :instance-id="detail.instanceId"
+          :task-id="taskId"
+          :initial-detail="detail"
+          @success="onActionSuccess"
+        />
 
         <div class="summary-card">
           <div class="sec-title">审批轨迹与流程进度</div>

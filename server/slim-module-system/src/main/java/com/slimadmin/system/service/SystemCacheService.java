@@ -165,20 +165,12 @@ public class SystemCacheService {
         if (configKey == null || configKey.isBlank()) {
             return defaultValue;
         }
-        String cached = configCache.get(configKey.trim());
-        if (cached != null) {
-            return cached;
-        }
-        SysConfigEntity entity = configMapper.selectOne(
-                new LambdaQueryWrapper<SysConfigEntity>()
-                        .eq(SysConfigEntity::getConfigKey, configKey.trim())
-                        .last("LIMIT 1")
-        );
-        if (entity == null || entity.getConfigValue() == null) {
-            return defaultValue;
-        }
-        configCache.put(configKey.trim(), entity.getConfigValue());
-        return entity.getConfigValue();
+        String value = configCache.computeIfAbsent(configKey.trim(), key -> {
+            SysConfigEntity entity = configMapper.selectOne(new LambdaQueryWrapper<SysConfigEntity>()
+                    .eq(SysConfigEntity::getConfigKey, key).last("LIMIT 1"));
+            return entity == null ? null : entity.getConfigValue();
+        });
+        return value == null ? defaultValue : value;
     }
 
     public void evictDict(String dictType) {
@@ -213,11 +205,5 @@ public class SystemCacheService {
 
     public void reloadConfigCache() {
         configCache.clear();
-        List<SysConfigEntity> all = configMapper.selectList(null);
-        for (SysConfigEntity cfg : all) {
-            if (cfg.getConfigKey() != null && cfg.getConfigValue() != null) {
-                configCache.put(cfg.getConfigKey(), cfg.getConfigValue());
-            }
-        }
     }
 }

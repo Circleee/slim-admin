@@ -4,7 +4,7 @@ import { ElMessage } from 'element-plus'
 import { deletePostApi, fetchPostPage, savePostApi, updatePostApi, type PostRecord } from '@/api/system'
 import FaPageShell from '@/components/common/FaPageShell.vue'
 import type { TableColumnOption } from '@/components/common/FaTableToolbar.vue'
-import { useTablePage } from '@/composables/useTablePage'
+import { disabledFilter, useTablePage } from '@/composables/useTablePage'
 
 const POST_COLUMNS: TableColumnOption[] = [
   { key: 'postCode', label: '岗位编码', locked: true },
@@ -27,7 +27,7 @@ const { list, total, loading, query, pageNum, pageSize, loadTable, handleSearch,
       fetchPostPage({
         postCode: q.postCode || undefined,
         postName: q.postName || undefined,
-        disabled: q.disabled === '' ? undefined : q.disabled === 'true',
+        ...disabledFilter(q.disabled),
         pageNum: q.pageNum,
         pageSize: q.pageSize
       }),

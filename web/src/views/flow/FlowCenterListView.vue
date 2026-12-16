@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { ElMessage } from 'element-plus'
 import { useRoute } from 'vue-router'
 import {
   fetchFlowCcPage,
@@ -57,14 +58,23 @@ const { list, total, loading, query, pageNum, pageSize, loadTable, handleSearch,
 })
 
 watch(mode, () => {
+  drawerVisible.value = false
+  list.value = []
+  total.value = 0
   pageNum.value = 1
   void loadTable()
 })
 
 const drawerVisible = ref(false)
 const activeInstanceId = ref<string | null>(null)
+const activeTaskId = ref<string>()
 
 async function openRow(row: FlowCenterItem) {
+  if (mode.value === 'todo' && !row.taskId) {
+    ElMessage.warning('该待办已失效，请刷新列表')
+    return
+  }
+  activeTaskId.value = mode.value === 'todo' ? (row.taskId ?? undefined) : undefined
   activeInstanceId.value = row.instanceId
   drawerVisible.value = true
   if (mode.value === 'cc' && row.ccId && !row.isRead) {
@@ -195,7 +205,12 @@ function formatSummary(summary: Record<string, unknown> | undefined): string {
       </el-table-column>
     </el-table>
 
-    <FlowInstanceDrawer v-model="drawerVisible" :instance-id="activeInstanceId" @changed="loadTable" />
+    <FlowInstanceDrawer
+      v-model="drawerVisible"
+      :instance-id="activeInstanceId"
+      :task-id="activeTaskId"
+      @changed="loadTable"
+    />
   </FaPageShell>
 </template>
 

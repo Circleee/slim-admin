@@ -20,6 +20,10 @@ export interface UseTablePageOptions<T, Q extends object> {
   errorText?: string
 }
 
+export function disabledFilter(value: string | null | undefined) {
+  return value === 'true' || value === 'false' ? { disabled: value === 'true' } : {}
+}
+
 function isSilentUnauthorizedError(err: unknown): boolean {
   const httpErr = err as HttpError | null
   if (httpErr?.code === 401 || httpErr?.status === 401) return true

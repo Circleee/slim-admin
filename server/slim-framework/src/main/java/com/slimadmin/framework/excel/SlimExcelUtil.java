@@ -1,5 +1,8 @@
 package com.slimadmin.framework.excel;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.slimadmin.framework.exception.BusinessException;
 import jakarta.servlet.http.HttpServletResponse;
 import org.apache.poi.ss.usermodel.*;
@@ -27,6 +30,7 @@ public final class SlimExcelUtil {
 
     public static final String XLSX_CONTENT_TYPE =
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    public static final int DEFAULT_MAX_EXPORT_ROWS = 10000;
 
     private static final int STREAMING_THRESHOLD = 2000;
     private static final int MAX_IMPORT_ROWS = 5000;
@@ -34,6 +38,30 @@ public final class SlimExcelUtil {
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     private SlimExcelUtil() {}
+
+    public static <T> List<T> fetchExportRows(BaseMapper<T> mapper, LambdaQueryWrapper<T> query, int maxExportRows) {
+        int batchSize = 500;
+        List<T> rows = new ArrayList<>();
+        for (long pageNum = 1; rows.size() <= maxExportRows; pageNum++) {
+            Page<T> page = mapper.selectPage(new Page<>(pageNum, batchSize, false), query);
+            rows.addAll(page.getRecords());
+            if (page.getRecords().size() < batchSize) break;
+        }
+        return ensureWithinExportLimit(rows, maxExportRows);
+    }
+
+    /**
+     * 校验导出记录数未超过单次导出上限；超出时明确抛出业务异常提示缩小筛选范围
+     */
+    public static <T> List<T> ensureWithinExportLimit(List<T> records, int maxExportRows) {
+        if (records == null) {
+            return List.of();
+        }
+        if (records.size() > maxExportRows) {
+            throw new BusinessException(400, "导出数据超过单次上限（" + maxExportRows + " 条），请缩小筛选条件后重试");
+        }
+        return records;
+    }
 
     public record ExcelRow(int rowNum, Map<String, String> cells) {
         /**

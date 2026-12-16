@@ -165,6 +165,16 @@ public class FlowRuntimeSupport {
         return list == null ? List.of() : list;
     }
 
+    Task withdrawableTask(List<HisTask> history, List<Task> active, String userId) {
+        if (active.size() != 1 || history.isEmpty()) return null;
+        HisTask latest = Collections.max(history, Comparator.comparing(HisTask::getId));
+        Task next = active.get(0);
+        if (!userId.equals(latest.getApprover()) || !SkipType.PASS.getKey().equals(latest.getSkipType())
+                || !Objects.equals(next.getNodeCode(), latest.getTargetNodeCode())
+                || Objects.equals(latest.getNodeCode(), next.getNodeCode())) return null;
+        return next;
+    }
+
     public FaFlowInstanceExtEntity getInsExt(Long instanceId) {
         if (instanceId == null) return null;
         return instanceExtMapper.selectOne(new LambdaQueryWrapper<FaFlowInstanceExtEntity>()

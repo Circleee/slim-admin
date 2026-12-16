@@ -11,6 +11,8 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.time.format.DateTimeFormatter;
 
@@ -93,7 +95,7 @@ public class SysConfigService {
         entity.setIsBuiltin(Boolean.TRUE.equals(req.isBuiltin()));
         entity.setRemark(req.remark());
         configMapper.insert(entity);
-        cacheService.evictConfig(key);
+        evictAfterCommit(key);
         return ConfigRecord.from(configMapper.selectById(entity.getId()));
     }
 
@@ -127,8 +129,8 @@ public class SysConfigService {
         if (req.isBuiltin() != null) existing.setIsBuiltin(req.isBuiltin());
         if (req.remark() != null) existing.setRemark(req.remark());
         configMapper.updateById(existing);
-        cacheService.evictConfig(oldKey);
-        cacheService.evictConfig(existing.getConfigKey());
+        evictAfterCommit(oldKey);
+        if (!oldKey.equals(newKey)) evictAfterCommit(newKey);
         return ConfigRecord.from(configMapper.selectById(existing.getId()));
     }
 
@@ -142,7 +144,20 @@ public class SysConfigService {
             throw new BusinessException(400, "系统内置参数不可删除");
         }
         configMapper.deleteById(id);
-        cacheService.evictConfig(existing.getConfigKey());
+        evictAfterCommit(existing.getConfigKey());
+    }
+
+    private void evictAfterCommit(String key) {
+        if (!TransactionSynchronizationManager.isSynchronizationActive()) {
+            cacheService.evictConfig(key);
+            return;
+        }
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                cacheService.evictConfig(key);
+            }
+        });
     }
 
     public void refreshCache() {

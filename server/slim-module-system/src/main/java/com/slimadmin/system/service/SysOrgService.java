@@ -20,7 +20,9 @@ import com.slimadmin.system.mapper.SysRoleOrgMapper;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -43,6 +45,7 @@ public class SysOrgService {
     private final SysOrgMapper sysOrgMapper;
     private final SysUserMapper sysUserMapper;
     private final SysRoleOrgMapper sysRoleOrgMapper;
+    private final TransactionTemplate transactionTemplate;
 
     public record AreaNode(String id, String code, String name, long orgCount, List<AreaNode> children) {}
 
@@ -110,7 +113,15 @@ public class SysOrgService {
             String pid = (o.getParentId() == null || !allIds.contains(o.getParentId())) ? "0" : o.getParentId();
             byParent.computeIfAbsent(pid, k -> new ArrayList<>()).add(o);
         }
-        return buildOrgTree("0", byParent, new HashSet<>());
+        Set<String> visited = new HashSet<>();
+        List<OrgTreeNode> roots = buildOrgTree("0", byParent, visited);
+        for (SysOrgEntity org : all) {
+            if (visited.add(org.getId())) {
+                roots.add(new OrgTreeNode(org.getId(), "0", org.getOrgCode(), org.getOrgName(),
+                        buildOrgTree(org.getId(), byParent, visited)));
+            }
+        }
+        return roots;
     }
 
     public List<OrgUserStat> queryOrgUserStats(int limit) {
@@ -191,7 +202,7 @@ public class SysOrgService {
         entity.setOrgName(req.orgName().trim());
         String pid = (req.parentId() == null || req.parentId().isBlank()) ? "0" : req.parentId().trim();
         entity.setParentId(pid);
-        entity.setAncestors(resolveAncestors(pid));
+        entity.setAncestors(resolveAncestors(pid, null));
         entity.setAreaCode(req.areaCode() == null || req.areaCode().isBlank() ? "" : req.areaCode().trim());
         entity.setAreaName(req.areaName() == null || req.areaName().isBlank() ? "" : req.areaName().trim());
         entity.setOrgType(req.orgType() == null || req.orgType().isBlank() ? "部门" : req.orgType().trim());
@@ -221,51 +232,20 @@ public class SysOrgService {
         if (dup != null && dup > 0) {
             throw new BusinessException(400, "机构编号已存在：" + newCode);
         }
-        String oldCode = existing.getOrgCode();
-        String oldName = existing.getOrgName();
-        String oldAncestors = existing.getAncestors() == null || existing.getAncestors().isBlank() ? "0" : existing.getAncestors();
-        String newName = req.orgName().trim();
-
-        existing.setOrgCode(newCode);
-        existing.setOrgName(newName);
-
-        boolean parentChanged = false;
-        String newAncestors = oldAncestors;
-        if (req.parentId() != null) {
-            String targetPid = req.parentId().isBlank() ? "0" : req.parentId().trim();
-            if (targetPid.equals(existing.getId())) {
-                throw new BusinessException(400, "上级机构不能选择自身");
-            }
-            if (!"0".equals(targetPid) && isDescendantOrg(existing.getId(), targetPid)) {
-                throw new BusinessException(400, "上级机构不能选择当前机构的下级节点");
-            }
-            if (!targetPid.equals(existing.getParentId())) {
-                existing.setParentId(targetPid);
-                newAncestors = resolveAncestors(targetPid);
-                existing.setAncestors(newAncestors);
-                parentChanged = true;
-            }
-        }
-        if (req.areaCode() != null) existing.setAreaCode(req.areaCode().trim());
-        if (req.areaName() != null) existing.setAreaName(req.areaName().trim());
-        if (req.orgType() != null) existing.setOrgType(req.orgType().trim());
-        if (req.shortName() != null) existing.setShortName(req.shortName().trim());
-        if (req.independent() != null) existing.setIndependent(req.independent());
-        if (req.formal() != null) existing.setFormal(req.formal());
-        if (req.disabled() != null) existing.setDisabled(req.disabled());
-        if (req.address() != null) existing.setAddress(req.address());
-        sysOrgMapper.updateById(existing);
-
-        if (parentChanged) {
-            cascadeUpdateDescendantsAncestors(existing.getId(), oldAncestors + "," + existing.getId(), newAncestors + "," + existing.getId());
-        }
-        if (!Objects.equals(oldCode, newCode) || !Objects.equals(oldName, newName)) {
-            sysUserMapper.update(null, new LambdaUpdateWrapper<SysUserEntity>()
-                    .eq(SysUserEntity::getOrgId, existing.getId())
-                    .set(SysUserEntity::getOrgCode, newCode)
-                    .set(SysUserEntity::getOrgName, newName));
-        }
-        return OrgRecord.from(sysOrgMapper.selectById(existing.getId()));
+        SysOrgEntity saved = applyOrgUpdate(existing, new OrgUpdatePayload(
+                newCode,
+                req.orgName().trim(),
+                req.parentId(),
+                req.areaCode() == null ? null : req.areaCode().trim(),
+                req.areaName() == null ? null : req.areaName().trim(),
+                req.orgType() == null ? null : req.orgType().trim(),
+                req.shortName() == null ? null : req.shortName().trim(),
+                req.independent(),
+                req.formal(),
+                req.disabled(),
+                req.address()
+        ));
+        return OrgRecord.from(sysOrgMapper.selectById(saved.getId()));
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -289,8 +269,7 @@ public class SysOrgService {
     @DataScope(table = "sys_org", orgColumn = "id", userColumn = "create_by")
     public ExportFile exportOrgs(String areaCode, String orgCode, String orgName) throws IOException {
         LambdaQueryWrapper<SysOrgEntity> qw = buildOrgQuery(areaCode, orgCode, orgName);
-        Page<SysOrgEntity> page = sysOrgMapper.selectPage(new Page<>(1, MAX_EXPORT_ROWS, false), qw);
-        List<SysOrgEntity> list = page.getRecords();
+        List<SysOrgEntity> list = SlimExcelUtil.fetchExportRows(sysOrgMapper, qw.orderByAsc(SysOrgEntity::getId), MAX_EXPORT_ROWS);
 
         Map<String, String> codeById = new HashMap<>();
         sysOrgMapper.selectList(null).forEach(o -> codeById.put(o.getId(), o.getOrgCode()));
@@ -351,6 +330,7 @@ public class SysOrgService {
         return new ExportFile("机构导入模板.xlsx", bytes);
     }
 
+    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     public ExcelImportResult importOrgs(MultipartFile file, boolean updateExisting) throws IOException {
         if (file == null || file.isEmpty()) {
             throw new BusinessException(400, "请选择需要导入的 Excel 文件");
@@ -365,9 +345,9 @@ public class SysOrgService {
             return new ExcelImportResult(0, 0, 0, 0, 0, List.of());
         }
 
-        Map<String, SysOrgEntity> orgByCode = new HashMap<>();
+        Map<String, String> orgByCode = new HashMap<>();
         for (SysOrgEntity o : sysOrgMapper.selectList(null)) {
-            if (o.getOrgCode() != null) orgByCode.put(o.getOrgCode().trim(), o);
+            if (o.getOrgCode() != null) orgByCode.put(o.getOrgCode().trim(), o.getId());
         }
 
         Map<String, String> areaNameByCode = new HashMap<>();
@@ -400,13 +380,12 @@ public class SysOrgService {
                         errors.add(new ExcelImportResult.RowError(rowNum, orgCode, "FAILED", "上级机构编号不能指向自身"));
                         continue;
                     }
-                    SysOrgEntity parent = orgByCode.get(parentCode);
-                    if (parent == null) {
+                    targetParentId = orgByCode.get(parentCode);
+                    if (targetParentId == null) {
                         failed++;
                         errors.add(new ExcelImportResult.RowError(rowNum, orgCode, "FAILED", "未找到上级机构编号：" + parentCode + "（请确保上级机构已存在或排在更前面行）"));
                         continue;
                     }
-                    targetParentId = parent.getId();
                 }
 
                 String shortName = row.get("机构简称", "简称");
@@ -421,65 +400,59 @@ public class SysOrgService {
                 String statusText = row.get("状态");
                 String address = row.get("地址", "机构地址");
 
-                SysOrgEntity existing = orgByCode.get(orgCode);
-                if (existing != null) {
+                String existingId = orgByCode.get(orgCode);
+                if (existingId != null) {
                     if (!updateExisting) {
                         skipped++;
                         errors.add(new ExcelImportResult.RowError(rowNum, orgCode, "SKIPPED", "机构编号已存在，已跳过（如需覆盖请勾选覆盖更新）"));
                         continue;
                     }
-                    if (!"0".equals(targetParentId) && isDescendantOrg(existing.getId(), targetParentId)) {
-                        failed++;
-                        errors.add(new ExcelImportResult.RowError(rowNum, orgCode, "FAILED", "上级机构不能选择当前机构的下级节点"));
-                        continue;
-                    }
-                    String oldName = existing.getOrgName();
-                    String oldAncestors = existing.getAncestors() == null || existing.getAncestors().isBlank() ? "0" : existing.getAncestors();
-                    boolean parentChanged = !parentCode.isEmpty() && !Objects.equals(targetParentId, existing.getParentId());
-                    String newAncestors = oldAncestors;
-
-                    existing.setOrgName(orgName);
-                    if (parentChanged) {
-                        existing.setParentId(targetParentId);
-                        newAncestors = resolveAncestors(targetParentId);
-                        existing.setAncestors(newAncestors);
-                    }
-                    if (!shortName.isEmpty()) existing.setShortName(shortName);
-                    if (!orgType.isEmpty()) existing.setOrgType(orgType);
-                    if (!areaCode.isEmpty()) existing.setAreaCode(areaCode);
-                    if (!areaName.isEmpty()) existing.setAreaName(areaName);
-                    if (!independentText.isEmpty()) existing.setIndependent(parseYesNo(independentText, false));
-                    if (!formalText.isEmpty()) existing.setFormal(parseYesNo(formalText, true));
-                    if (!statusText.isEmpty()) existing.setDisabled(parseOrgDisabled(statusText));
-                    if (!address.isEmpty()) existing.setAddress(address);
-                    sysOrgMapper.updateById(existing);
-
-                    if (parentChanged) {
-                        cascadeUpdateDescendantsAncestors(existing.getId(), oldAncestors + "," + existing.getId(), newAncestors + "," + existing.getId());
-                    }
-                    if (!Objects.equals(oldName, orgName)) {
-                        sysUserMapper.update(null, new LambdaUpdateWrapper<SysUserEntity>()
-                                .eq(SysUserEntity::getOrgId, existing.getId())
-                                .set(SysUserEntity::getOrgName, orgName));
-                    }
+                    final String parentIdForUpdate = parentCode.isEmpty() ? null : targetParentId;
+                    final String resolvedAreaName = areaName;
+                    transactionTemplate.executeWithoutResult(status -> {
+                        SysOrgEntity fresh = sysOrgMapper.selectById(existingId);
+                        if (fresh == null) {
+                            throw new BusinessException(404, "机构不存在或已删除：" + orgCode);
+                        }
+                        applyOrgUpdate(fresh, new OrgUpdatePayload(
+                                fresh.getOrgCode(),
+                                orgName,
+                                parentIdForUpdate,
+                                areaCode.isEmpty() ? null : areaCode,
+                                resolvedAreaName.isEmpty() ? null : resolvedAreaName,
+                                orgType.isEmpty() ? null : orgType,
+                                shortName.isEmpty() ? null : shortName,
+                                independentText.isEmpty() ? null : parseYesNo(independentText, false),
+                                formalText.isEmpty() ? null : parseYesNo(formalText, true),
+                                statusText.isEmpty() ? null : parseOrgDisabled(statusText),
+                                address.isEmpty() ? null : address
+                        ));
+                    });
                     updated++;
                 } else {
-                    SysOrgEntity entity = new SysOrgEntity();
-                    entity.setOrgCode(orgCode);
-                    entity.setOrgName(orgName);
-                    entity.setParentId(targetParentId);
-                    entity.setAncestors(resolveAncestors(targetParentId));
-                    entity.setShortName(shortName);
-                    entity.setOrgType(orgType.isEmpty() ? "部门" : orgType);
-                    entity.setAreaCode(areaCode);
-                    entity.setAreaName(areaName);
-                    entity.setIndependent(parseYesNo(independentText, false));
-                    entity.setFormal(parseYesNo(formalText, true));
-                    entity.setDisabled(parseOrgDisabled(statusText));
-                    entity.setAddress(address);
-                    entity.setSortNo(50);
-                    sysOrgMapper.insert(entity);
-                    orgByCode.put(orgCode, entity);
+                    final String finalParentId = targetParentId;
+                    final String resolvedAreaName = areaName;
+                    SysOrgEntity createdEntity = transactionTemplate.execute(status -> {
+                        SysOrgEntity entity = new SysOrgEntity();
+                        entity.setOrgCode(orgCode);
+                        entity.setOrgName(orgName);
+                        entity.setParentId(finalParentId);
+                        entity.setAncestors(resolveAncestors(finalParentId, null));
+                        entity.setShortName(shortName);
+                        entity.setOrgType(orgType.isEmpty() ? "部门" : orgType);
+                        entity.setAreaCode(areaCode);
+                        entity.setAreaName(resolvedAreaName);
+                        entity.setIndependent(parseYesNo(independentText, false));
+                        entity.setFormal(parseYesNo(formalText, true));
+                        entity.setDisabled(parseOrgDisabled(statusText));
+                        entity.setAddress(address);
+                        entity.setSortNo(50);
+                        if (sysOrgMapper.insert(entity) != 1) throw new BusinessException(409, "机构新增失败");
+                        return entity;
+                    });
+                    if (createdEntity != null) {
+                        orgByCode.put(orgCode, createdEntity.getId());
+                    }
                     created++;
                 }
             } catch (Exception ex) {
@@ -490,6 +463,57 @@ public class SysOrgService {
         }
 
         return new ExcelImportResult(rows.size(), created, updated, skipped, failed, errors);
+    }
+
+    private record OrgUpdatePayload(
+            String orgCode,
+            String orgName,
+            String parentId,
+            String areaCode,
+            String areaName,
+            String orgType,
+            String shortName,
+            Boolean independent,
+            Boolean formal,
+            Boolean disabled,
+            String address
+    ) {}
+
+    /**
+     * 统一的机构更新核心逻辑（供页面编辑与 Excel 覆盖导入复用）：
+     * 校验上级环路、更新基础字段、级联维护下级祖级路径并同步归属用户机构冗余字段
+     */
+    private SysOrgEntity applyOrgUpdate(SysOrgEntity existing, OrgUpdatePayload payload) {
+        String oldCode = existing.getOrgCode();
+        String oldName = existing.getOrgName();
+        String parentId = payload.parentId() == null ? existing.getParentId() : payload.parentId();
+        String targetPid = parentId == null || parentId.isBlank() ? "0" : parentId.trim();
+        String newAncestors = resolveAncestors(targetPid, existing.getId());
+        boolean pathChanged = !targetPid.equals(existing.getParentId()) || !newAncestors.equals(existing.getAncestors());
+
+        existing.setOrgCode(payload.orgCode());
+        existing.setOrgName(payload.orgName());
+
+        existing.setParentId(targetPid);
+        existing.setAncestors(newAncestors);
+        if (payload.areaCode() != null) existing.setAreaCode(payload.areaCode());
+        if (payload.areaName() != null) existing.setAreaName(payload.areaName());
+        if (payload.orgType() != null) existing.setOrgType(payload.orgType());
+        if (payload.shortName() != null) existing.setShortName(payload.shortName());
+        if (payload.independent() != null) existing.setIndependent(payload.independent());
+        if (payload.formal() != null) existing.setFormal(payload.formal());
+        if (payload.disabled() != null) existing.setDisabled(payload.disabled());
+        if (payload.address() != null) existing.setAddress(payload.address());
+        updateChecked(existing);
+
+        if (pathChanged) cascadeUpdateDescendantsAncestors(existing);
+        if (!Objects.equals(oldCode, payload.orgCode()) || !Objects.equals(oldName, payload.orgName())) {
+            sysUserMapper.update(null, new LambdaUpdateWrapper<SysUserEntity>()
+                    .eq(SysUserEntity::getOrgId, existing.getId())
+                    .set(SysUserEntity::getOrgCode, payload.orgCode())
+                    .set(SysUserEntity::getOrgName, payload.orgName()));
+        }
+        return existing;
     }
 
     private LambdaQueryWrapper<SysOrgEntity> buildOrgQuery(String areaCode, String orgCode, String orgName) {
@@ -506,7 +530,7 @@ public class SysOrgService {
         List<OrgTreeNode> nodes = new ArrayList<>();
         for (SysOrgEntity o : byParent.getOrDefault(parentId, List.of())) {
             if (!visited.add(o.getId())) continue;
-            nodes.add(new OrgTreeNode(o.getId(), o.getParentId(), o.getOrgCode(), o.getOrgName(), buildOrgTree(o.getId(), byParent, visited)));
+            nodes.add(new OrgTreeNode(o.getId(), parentId, o.getOrgCode(), o.getOrgName(), buildOrgTree(o.getId(), byParent, visited)));
         }
         return nodes;
     }
@@ -543,47 +567,43 @@ public class SysOrgService {
         return "禁用".equals(t) || "停用".equals(t) || "已禁用".equals(t) || "true".equalsIgnoreCase(t) || "1".equals(t);
     }
 
-    private boolean isDescendantOrg(String orgId, String candidateParentId) {
-        List<SysOrgEntity> all = sysOrgMapper.selectList(null);
-        Map<String, String> parentMap = new HashMap<>();
-        for (SysOrgEntity o : all) {
-            parentMap.put(o.getId(), o.getParentId());
+    private void updateChecked(SysOrgEntity org) {
+        if (sysOrgMapper.updateById(org) != 1) throw new BusinessException(409, "机构已失效，请刷新后重试");
+    }
+
+    private void cascadeUpdateDescendantsAncestors(SysOrgEntity root) {
+        Map<String, String> paths = Map.of(root.getId(), root.getAncestors() + "," + root.getId());
+        Set<String> seen = new HashSet<>(paths.keySet());
+        while (!paths.isEmpty()) {
+            List<SysOrgEntity> children = sysOrgMapper.selectList(new LambdaQueryWrapper<SysOrgEntity>()
+                    .in(SysOrgEntity::getParentId, paths.keySet()));
+            Map<String, String> next = new HashMap<>();
+            for (SysOrgEntity child : children) {
+                if (!seen.add(child.getId())) throw new BusinessException(400, "机构层级存在循环");
+                String path = paths.get(child.getParentId());
+                child.setAncestors(path);
+                updateChecked(child);
+                next.put(child.getId(), path + "," + child.getId());
+            }
+            paths = next;
         }
+    }
+
+    private String resolveAncestors(String parentId, String orgId) {
+        Deque<String> path = new ArrayDeque<>();
         Set<String> seen = new HashSet<>();
-        String cur = candidateParentId;
-        while (cur != null && !cur.isBlank() && !"0".equals(cur) && seen.add(cur)) {
-            if (orgId.equals(cur)) {
-                return true;
+        if (orgId != null) seen.add(orgId);
+        String current = parentId;
+        while (current != null && !current.isBlank() && !"0".equals(current)) {
+            if (!seen.add(current)) throw new BusinessException(400, "上级机构不能指向自身、下级或循环层级");
+            SysOrgEntity parent = sysOrgMapper.selectById(current);
+            if (parent == null || Boolean.TRUE.equals(parent.getDisabled())) {
+                throw new BusinessException(400, "上级机构不存在或已停用");
             }
-            cur = parentMap.get(cur);
+            path.addFirst(current);
+            current = parent.getParentId();
         }
-        return false;
-    }
-
-    private void cascadeUpdateDescendantsAncestors(String orgId, String oldPrefix, String newPrefix) {
-        List<SysOrgEntity> all = sysOrgMapper.selectList(null);
-        for (SysOrgEntity o : all) {
-            String anc = o.getAncestors();
-            if (anc == null || anc.isBlank()) continue;
-            if (anc.equals(oldPrefix) || anc.startsWith(oldPrefix + ",")) {
-                o.setAncestors(newPrefix + anc.substring(oldPrefix.length()));
-                sysOrgMapper.updateById(o);
-            } else if (orgId.equals(o.getParentId())) {
-                o.setAncestors(newPrefix);
-                sysOrgMapper.updateById(o);
-            }
-        }
-    }
-
-    private String resolveAncestors(String parentId) {
-        if (parentId == null || parentId.isBlank() || "0".equals(parentId)) {
-            return "0";
-        }
-        SysOrgEntity parent = sysOrgMapper.selectById(parentId);
-        if (parent == null) {
-            return "0";
-        }
-        String parentAnc = (parent.getAncestors() == null || parent.getAncestors().isBlank()) ? "0" : parent.getAncestors();
-        return parentAnc + "," + parent.getId();
+        path.addFirst("0");
+        return String.join(",", path);
     }
 }

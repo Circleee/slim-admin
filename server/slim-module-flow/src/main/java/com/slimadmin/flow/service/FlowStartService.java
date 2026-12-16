@@ -8,10 +8,9 @@ import com.slimadmin.flow.domain.FaFlowInstanceExtEntity;
 import com.slimadmin.flow.engine.FaApproverResolver;
 import com.slimadmin.flow.engine.FaConditionEvaluator;
 import com.slimadmin.flow.engine.FaFlowExtHelper;
+import com.slimadmin.flow.engine.FlowTreeCompiler;
 import com.slimadmin.flow.mapper.FaFlowInstanceExtMapper;
 import com.slimadmin.flow.model.FlowTreeModels.FlowTreeNode;
-import com.slimadmin.flow.model.FlowTreeModels.GraphEdge;
-import com.slimadmin.flow.model.FlowTreeModels.GraphNode;
 import com.slimadmin.flow.model.FlowTreeModels.NodeExtConfig;
 import com.slimadmin.flow.service.FaFlowRuntimeService.FlowStartRequest;
 import com.slimadmin.flow.service.FaFlowRuntimeService.FlowStartResult;
@@ -20,6 +19,8 @@ import com.slimadmin.flow.service.FaFlowRuntimeService.PreviewNextResult;
 import com.slimadmin.framework.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.dromara.warm.flow.core.dto.FlowParams;
+import org.dromara.warm.flow.core.dto.NodeJson;
+import org.dromara.warm.flow.core.dto.SkipJson;
 import org.dromara.warm.flow.core.entity.Definition;
 import org.dromara.warm.flow.core.entity.Instance;
 import org.dromara.warm.flow.core.entity.Task;
@@ -54,6 +55,7 @@ public class FlowStartService {
     private final FaApproverResolver approverResolver;
     private final FaConditionEvaluator conditionEvaluator;
     private final FlowRuntimeSupport support;
+    private final FlowTreeCompiler compiler;
 
     public PreviewNextResult previewNext(PreviewNextRequest req) {
         String userId = StpUtil.getLoginIdAsString();
@@ -68,19 +70,19 @@ public class FlowStartService {
         if (req.taskId() != null) {
             Task task = taskService.getById(req.taskId());
             if (task == null) throw new BusinessException(404, "待办任务不存在");
-            defId = task.getDefinitionId();
+            if ((req.instanceId() != null && !req.instanceId().equals(task.getInstanceId()))
+                    || !support.getTaskAssigneeIds(task.getId()).contains(userId)) {
+                throw new BusinessException(409, "该待办已失效，请刷新列表");
+            }
             fromNodeCode = task.getNodeCode();
             FaFlowInstanceExtEntity insExt = support.getInsExt(task.getInstanceId());
-            if (insExt != null) {
-                starterId = insExt.getStarterId();
-                starterOrgId = insExt.getStarterOrgId();
+            if (insExt == null || !"RUNNING".equals(insExt.getBizStatus())) {
+                throw new BusinessException(409, "该待办已失效，请刷新列表");
             }
-            Instance ins = insService.getById(task.getInstanceId());
-            if (ins != null) {
-                Map<String, Object> merged = new LinkedHashMap<>(extHelper.parseJsonMap(ins.getVariable()));
-                merged.putAll(vars);
-                vars = merged;
-            }
+            defId = insExt.getDefId();
+            starterId = insExt.getStarterId();
+            starterOrgId = insExt.getStarterOrgId();
+            vars = taskVariables(insExt, prevOrgId, req.variables());
         } else {
             Definition pub = defService.getPublishByFlowCode(req.flowCode());
             if (pub == null) throw new BusinessException(404, "流程未发布或不存在：" + req.flowCode());
@@ -89,22 +91,18 @@ public class FlowStartService {
         }
 
         FaFlowDefExtEntity ext = extHelper.getByDefId(defId);
-        FlowTreeNode tree = extHelper.parseUiTree(ext);
-        Map<String, NodeExtConfig> nodeExtMap = extHelper.parseNodeExtMap(ext);
-        FlowTreeNode nextNode = findNextPreviewNode(tree, fromNodeCode, vars);
-        if (nextNode == null || "END".equals(nextNode.getType())) {
+        NodeExtConfig nextExt = findNextPreviewNode(ext, fromNodeCode, vars, extHelper.parseNodeExtMap(ext));
+        if (nextExt == null) {
             return new PreviewNextResult("end", "流程结束", "END", "OR", "AUTO", List.of());
         }
-        NodeExtConfig nextExt = nodeExtMap.get(nextNode.getNodeCode());
-        List<String> candidateIds = nextExt == null ? List.of()
-                : approverResolver.resolveRules(nextExt.getApproverRules(),
+        List<String> candidateIds = approverResolver.resolveRules(nextExt.getApproverRules(),
                 new FaApproverResolver.ResolveContext(starterId, starterOrgId, prevOrgId, vars, List.of()));
         return new PreviewNextResult(
-                nextNode.getNodeCode(),
-                nextNode.getNodeName(),
-                nextNode.getType(),
-                nextExt == null ? "OR" : support.safe(nextExt.getApproveMode()),
-                nextExt == null ? "AUTO" : support.safe(nextExt.getSelectMode()),
+                nextExt.getNodeCode(),
+                nextExt.getNodeName(),
+                "APPROVE",
+                support.safe(nextExt.getApproveMode(), "OR"),
+                support.safe(nextExt.getSelectMode(), "AUTO"),
                 support.toUserBriefs(candidateIds)
         );
     }
@@ -143,9 +141,8 @@ public class FlowStartService {
         vars.put(FaFlowExtHelper.VAR_STARTER_ID, starterId);
         vars.put(FaFlowExtHelper.VAR_STARTER_ORG_ID, starterOrgId);
         vars.put(FaFlowExtHelper.VAR_PREV_ORG_ID, starterOrgId);
-        if (req.selectedNextAssignees() != null && !req.selectedNextAssignees().isEmpty()) {
-            vars.put(FaFlowExtHelper.VAR_SELECTED_PREFIX + "next", req.selectedNextAssignees());
-        }
+        vars.keySet().removeIf(key -> key.startsWith(FaFlowExtHelper.VAR_SELECTED_PREFIX));
+        String selection = bindSelection(defExt, "start", vars, req.selectedNextAssignees());
 
         FlowParams startParams = FlowParams.build()
                 .flowCode(pubDef.getFlowCode())
@@ -189,6 +186,7 @@ public class FlowStartService {
         instanceExtMapper.insert(insExt);
 
         support.advanceAutoNodes(insExt, defExt, vars, starterId);
+        clearSelection(ins.getId(), vars, selection);
         support.syncFinalStatusAndNotify(insExt, starterId, starterName, "START", support.nonBlank(req.comment(), "发起审批"), vars);
 
         List<Task> activeTasks = taskService.getByInsId(ins.getId());
@@ -201,109 +199,70 @@ public class FlowStartService {
         );
     }
 
-    private FlowTreeNode findNextPreviewNode(FlowTreeNode root, String fromNodeCode, Map<String, Object> vars) {
+    String bindSelection(FaFlowDefExtEntity definition, String from, Map<String, Object> vars, List<String> selected) {
+        if (selected == null || selected.isEmpty()) return null;
+        NodeExtConfig next = findNextPreviewNode(definition, from, vars, extHelper.parseNodeExtMap(definition));
+        if (next == null) {
+            throw new BusinessException(400, "未找到可指定处理人的下一审批节点");
+        }
+        return bindSelection(next, vars, selected);
+    }
+
+    Map<String, Object> taskVariables(FaFlowInstanceExtEntity instance, String operatorOrgId, Map<String, Object> input) {
+        Instance running = insService.getById(instance.getInstanceId());
+        Map<String, Object> vars = new LinkedHashMap<>(extHelper.parseJsonMap(running == null ? null : running.getVariable()));
+        if (input != null) vars.putAll(input);
+        vars.put(FaFlowExtHelper.VAR_DEF_ID, instance.getDefId());
+        vars.put(FaFlowExtHelper.VAR_STARTER_ID, instance.getStarterId());
+        vars.put(FaFlowExtHelper.VAR_STARTER_ORG_ID, instance.getStarterOrgId());
+        vars.put(FaFlowExtHelper.VAR_PREV_ORG_ID, operatorOrgId);
+        vars.keySet().removeIf(key -> key.startsWith(FaFlowExtHelper.VAR_SELECTED_PREFIX));
+        return vars;
+    }
+
+    String bindSelection(NodeExtConfig next, Map<String, Object> vars, List<String> selected) {
+        String key = FaFlowExtHelper.VAR_SELECTED_PREFIX + next.getNodeCode();
+        vars.put(key, selected);
+        return key;
+    }
+
+    void clearSelection(Long instanceId, Map<String, Object> vars, String key) {
+        if (key == null) return;
+        vars.remove(key);
+        insService.removeVariables(instanceId, key);
+    }
+
+    NodeExtConfig findNextPreviewNode(FaFlowDefExtEntity definition, String from, Map<String, Object> vars,
+                                      Map<String, NodeExtConfig> configs) {
+        FlowTreeNode root = extHelper.parseUiTree(definition);
         if (root == null) return null;
-        if ("GRAPH".equalsIgnoreCase(root.getMode())) {
-            return findNextPreviewInGraph(root, fromNodeCode, vars);
-        }
-        FlowTreeNode target = findNodeInTree(root, fromNodeCode);
-        if (target == null) return null;
-        return resolveNextActionable(target.getChildNode(), vars);
-    }
-
-    private FlowTreeNode findNextPreviewInGraph(FlowTreeNode root, String fromNodeCode, Map<String, Object> vars) {
-        List<GraphNode> nodes = root.getGraphNodes() == null ? List.of() : root.getGraphNodes();
-        List<GraphEdge> edges = root.getGraphEdges() == null ? List.of() : root.getGraphEdges();
-        Map<String, GraphNode> nodeMap = new HashMap<>();
-        for (GraphNode n : nodes) nodeMap.put(n.getNodeCode(), n);
-        Map<String, List<GraphEdge>> outMap = new HashMap<>();
-        for (GraphEdge e : edges) outMap.computeIfAbsent(e.getSource(), k -> new ArrayList<>()).add(e);
-
-        String cur = fromNodeCode;
+        FlowTreeCompiler.CompiledFlow flow = compiler.compile("", "", "", root);
+        Map<String, NodeJson> nodes = new HashMap<>();
+        for (NodeJson node : flow.defJson().getNodeList()) nodes.put(node.getNodeCode(), node);
+        Deque<String> pending = new ArrayDeque<>();
+        pending.add(from);
         Set<String> visited = new HashSet<>();
-        for (int guard = 0; guard < 20 && cur != null && visited.add(cur); guard++) {
-            List<GraphEdge> outs = new ArrayList<>(outMap.getOrDefault(cur, List.of()));
-            if (outs.isEmpty()) return null;
-            GraphNode curNode = nodeMap.get(cur);
-            GraphEdge chosen = outs.get(0);
-            if (curNode != null && "GATEWAY_EXCLUSIVE".equals(curNode.getType())) {
-                outs.sort(Comparator
-                        .comparing((GraphEdge e) -> Boolean.TRUE.equals(e.getIsDefault()) ? 1 : 0)
-                        .thenComparingInt(e -> e.getPriority() == null ? 99 : e.getPriority()));
-                chosen = null;
-                for (GraphEdge e : outs) {
-                    if (Boolean.TRUE.equals(e.getIsDefault()) || conditionEvaluator.evaluateGroup(e.getCondition(), vars)) {
-                        chosen = e;
-                        break;
-                    }
+        NodeExtConfig first = null;
+        while (!pending.isEmpty()) {
+            String code = pending.removeFirst();
+            NodeJson node = nodes.get(code);
+            if (node == null || !visited.add(code)) continue;
+            for (SkipJson edge : node.getSkipList()) {
+                String condition = edge.getSkipCondition();
+                if (condition != null && !conditionEvaluator.evaluateMeta(
+                        flow.edgeCondMap().get(condition.substring(FlowTreeCompiler.COND_PREFIX.length())), vars)) continue;
+                String target = edge.getNextNodeCode();
+                NodeExtConfig compiled = flow.nodeExtMap().get(target);
+                if (compiled == null || "CC".equals(compiled.getNodeKind())) {
+                    pending.add(target);
+                } else if ("APPROVE".equals(compiled.getNodeKind())) {
+                    NodeExtConfig next = configs.getOrDefault(target, compiled);
+                    if ("PRE_SELECT".equals(next.getSelectMode())) return next;
+                    if (first == null) first = next;
                 }
-            }
-            if (chosen == null) return null;
-            GraphNode next = nodeMap.get(chosen.getTarget());
-            if (next == null) return null;
-            if ("APPROVE".equals(next.getType()) || "END".equals(next.getType())) {
-                FlowTreeNode proxy = new FlowTreeNode();
-                proxy.setNodeCode(next.getNodeCode());
-                proxy.setNodeName(next.getNodeName());
-                proxy.setType(next.getType());
-                return proxy;
-            }
-            cur = next.getNodeCode();
-        }
-        return null;
-    }
-
-    private FlowTreeNode findNodeInTree(FlowTreeNode node, String code) {
-        if (node == null) return null;
-        if (Objects.equals(node.getNodeCode(), code)) return node;
-        if (node.getBranches() != null) {
-            for (FlowTreeNode br : node.getBranches()) {
-                FlowTreeNode found = findNodeInTree(br.getChildNode(), code);
-                if (found != null) return found;
             }
         }
-        return findNodeInTree(node.getChildNode(), code);
-    }
-
-    private FlowTreeNode resolveNextActionable(FlowTreeNode node, Map<String, Object> vars) {
-        FlowTreeNode cur = node;
-        while (cur != null) {
-            String type = support.safe(cur.getType());
-            if ("APPROVE".equals(type) || "END".equals(type)) return cur;
-            if ("CC".equals(type)) {
-                cur = cur.getChildNode();
-                continue;
-            }
-            if ("CONDITION_GROUP".equals(type)) {
-                List<FlowTreeNode> branches = new ArrayList<>(cur.getBranches() == null ? List.of() : cur.getBranches());
-                branches.sort(Comparator
-                        .comparing((FlowTreeNode b) -> Boolean.TRUE.equals(b.getIsDefault()) ? 1 : 0)
-                        .thenComparingInt(b -> b.getPriority() == null ? 99 : b.getPriority()));
-                FlowTreeNode matchedBranch = null;
-                for (FlowTreeNode br : branches) {
-                    if (Boolean.TRUE.equals(br.getIsDefault()) || conditionEvaluator.evaluateGroup(br.getCondition(), vars)) {
-                        matchedBranch = br;
-                        break;
-                    }
-                }
-                if (matchedBranch != null && matchedBranch.getChildNode() != null) {
-                    FlowTreeNode inBranch = resolveNextActionable(matchedBranch.getChildNode(), vars);
-                    if (inBranch != null && !"END".equals(inBranch.getType())) return inBranch;
-                }
-                cur = cur.getChildNode();
-                continue;
-            }
-            if ("PARALLEL_GROUP".equals(type)) {
-                if (cur.getBranches() != null && !cur.getBranches().isEmpty()) {
-                    FlowTreeNode first = resolveNextActionable(cur.getBranches().get(0).getChildNode(), vars);
-                    if (first != null) return first;
-                }
-                cur = cur.getChildNode();
-                continue;
-            }
-            cur = cur.getChildNode();
-        }
-        return null;
+        return first;
     }
 
     private String renderTitle(String tmpl, String starterName, String flowName, String orgName) {

@@ -1,14 +1,20 @@
 package com.slimadmin.framework.crypto;
 
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.slimadmin.framework.config.SecurityStartupGuard;
 import com.slimadmin.framework.excel.SlimExcelUtil;
+import com.slimadmin.framework.exception.BusinessException;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 class FrameworkCoreTest {
 
@@ -60,5 +66,33 @@ class FrameworkCoreTest {
         assertEquals("测试用户", row.get("姓名"));
         assertEquals("13800138000", row.get("手机号"));
         assertEquals("正常", row.get("状态"));
+    }
+
+    @Test
+    @SuppressWarnings("unchecked")
+    void exportPagesRespectGlobalLimitAndEnforceMaxExportRows() {
+        int limit = SlimExcelUtil.DEFAULT_MAX_EXPORT_ROWS;
+        for (int count : List.of(0, 500, 501, 10000, 10001)) {
+            BaseMapper<Integer> mapper = mock(BaseMapper.class);
+            LambdaQueryWrapper<Integer> query = new LambdaQueryWrapper<>();
+            when(mapper.selectPage(any(), same(query))).thenAnswer(call -> {
+                Page<Integer> page = call.getArgument(0);
+                assertEquals(500L, page.getSize());
+                assertNull(page.maxLimit());
+                assertFalse(page.searchCount());
+                int start = Math.toIntExact(page.offset());
+                page.setRecords(IntStream.range(start, Math.min(count, start + 500)).boxed().toList());
+                return page;
+            });
+            if (count > limit) {
+                BusinessException error = assertThrows(BusinessException.class,
+                        () -> SlimExcelUtil.fetchExportRows(mapper, query, limit));
+                assertEquals(400, error.getCode());
+                assertTrue(error.getMessage().contains("10000"));
+            } else {
+                assertEquals(IntStream.range(0, count).boxed().toList(), SlimExcelUtil.fetchExportRows(mapper, query, limit));
+            }
+            verify(mapper, times(count / 500 + 1)).selectPage(any(), same(query));
+        }
     }
 }

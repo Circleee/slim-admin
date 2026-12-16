@@ -30,15 +30,18 @@ const emit = defineEmits<{
 
 const treeData = ref<OrgTreeNode[]>([])
 const loading = ref(false)
+let requestSeq = 0
 
 async function loadTree() {
+  const seq = ++requestSeq
   loading.value = true
   try {
-    treeData.value = await fetchOrgTree()
+    const tree = await fetchOrgTree()
+    if (seq === requestSeq) treeData.value = tree
   } catch {
-    treeData.value = []
+    if (seq === requestSeq) treeData.value = []
   } finally {
-    loading.value = false
+    if (seq === requestSeq) loading.value = false
   }
 }
 

@@ -236,7 +236,7 @@ public class SupAlertService {
             records = List.of();
         } else {
             LambdaQueryWrapper<SupAlertEntity> qw = buildAlertQuery(keyword, severity, status, allowedLevels);
-            records = alertMapper.selectPage(new Page<>(1, 10000, false), qw).getRecords();
+            records = SlimExcelUtil.fetchExportRows(alertMapper, qw.orderByDesc(SupAlertEntity::getId), SlimExcelUtil.DEFAULT_MAX_EXPORT_ROWS);
         }
 
         LocalDateTime now = LocalDateTime.now();

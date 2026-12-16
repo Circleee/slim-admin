@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref } from 'vue'
 import { ElMessage, type ElTree } from 'element-plus'
 import {
   assignRoleMenusApi,
@@ -16,6 +16,28 @@ const role = ref<RoleRecord | null>(null)
 const moduleGroups = ref<ModuleMenuGroup[]>([])
 const activeModule = ref('admin')
 const moduleTreeRefs = new Map<string, InstanceType<typeof ElTree>>()
+const standaloneParents = new Set<string>()
+const loadedRoleId = ref<string>()
+const canSave = computed(
+  () => visible.value && !saving.value && !!loadedRoleId.value && loadedRoleId.value === role.value?.id
+)
+let requestSeq = 0
+
+function reset() {
+  requestSeq++
+  saving.value = false
+  loadedRoleId.value = undefined
+  moduleGroups.value = []
+  moduleTreeRefs.clear()
+  standaloneParents.clear()
+}
+
+function close() {
+  visible.value = false
+  reset()
+}
+
+onBeforeUnmount(reset)
 
 function setModuleTreeRef(moduleCode: string, el: unknown) {
   if (el) {
@@ -25,15 +47,33 @@ function setModuleTreeRef(moduleCode: string, el: unknown) {
   }
 }
 
-function collectLeafIds(nodes: MenuNode[], out = new Set<string>()): Set<string> {
-  for (const n of nodes) {
-    if (!n.children || n.children.length === 0) {
-      out.add(n.id)
-    } else {
-      collectLeafIds(n.children, out)
+function restoreChecks(tree: InstanceType<typeof ElTree>, nodes: MenuNode[], assigned: Set<string>) {
+  let hasSelection = false
+  for (const node of nodes) {
+    if (node.children?.length && restoreChecks(tree, node.children, assigned)) {
+      hasSelection = true
+    } else if (assigned.has(node.id)) {
+      tree.setChecked(node.id, true, false)
+      if (node.children?.length) standaloneParents.add(node.id)
+      hasSelection = true
     }
   }
-  return out
+  return hasSelection
+}
+
+function handleCheck(moduleCode: string, node: MenuNode) {
+  const tree = moduleTreeRefs.get(moduleCode)
+  if (!tree) return
+  if (standaloneParents.has(node.id)) tree.setChecked(node.id, false, true)
+  for (const id of standaloneParents) {
+    const parent = tree.getNode(id)
+    if (
+      parent &&
+      (!parent.checked || parent.childNodes.some((child) => child.checked || child.indeterminate))
+    ) {
+      standaloneParents.delete(id)
+    }
+  }
 }
 
 function collectAllIds(nodes: MenuNode[], out: string[] = []): string[] {
@@ -53,39 +93,50 @@ function typeLabel(t: string) {
 }
 
 async function open(row: RoleRecord) {
+  reset()
+  const seq = requestSeq
+  const roleId = row.id
   role.value = row
   visible.value = true
   try {
-    const [groups, assignedIds] = await Promise.all([fetchMenuTreeByModules(), fetchRoleMenuIds(row.id)])
+    const [groups, assignedIds] = await Promise.all([fetchMenuTreeByModules(), fetchRoleMenuIds(roleId)])
+    if (seq !== requestSeq || role.value?.id !== roleId) return
     moduleGroups.value = groups
     activeModule.value = groups[0]?.moduleCode || 'admin'
     await nextTick()
+    if (seq !== requestSeq || role.value?.id !== roleId) return
+    const assigned = new Set(assignedIds)
     for (const grp of groups) {
-      const leafSet = collectLeafIds(grp.menus)
-      const checkedLeafIds = assignedIds.filter((id) => leafSet.has(id))
-      moduleTreeRefs.get(grp.moduleCode)?.setCheckedKeys(checkedLeafIds, false)
+      if (!grp.menus.length) continue
+      const tree = moduleTreeRefs.get(grp.moduleCode)
+      if (!tree) throw new Error('加载权限树失败')
+      restoreChecks(tree, grp.menus, assigned)
     }
+    if (moduleTreeRefs.size) loadedRoleId.value = roleId
   } catch (err: unknown) {
+    if (seq !== requestSeq) return
+    moduleGroups.value = []
     ElMessage.error(err instanceof Error ? err.message : '加载权限树失败')
   }
 }
 
-function checkAllActiveModule() {
+function setActiveModule(checked: boolean) {
   const grp = moduleGroups.value.find((g) => g.moduleCode === activeModule.value)
   if (!grp) return
-  moduleTreeRefs.get(grp.moduleCode)?.setCheckedKeys(collectAllIds(grp.menus), false)
-}
-
-function clearActiveModule() {
-  moduleTreeRefs.get(activeModule.value)?.setCheckedKeys([], false)
+  const ids = collectAllIds(grp.menus)
+  ids.forEach((id) => standaloneParents.delete(id))
+  moduleTreeRefs.get(grp.moduleCode)?.setCheckedKeys(checked ? ids : [], false)
 }
 
 async function submit() {
-  if (!role.value) return
+  if (!canSave.value || !role.value) return
+  const seq = requestSeq
+  const { id, roleName } = role.value
   const allIdSet = new Set<string>()
   for (const grp of moduleGroups.value) {
+    if (!grp.menus.length) continue
     const tree = moduleTreeRefs.get(grp.moduleCode)
-    if (!tree) continue
+    if (!tree) return
     const checked = tree.getCheckedKeys(false) as string[]
     const halfChecked = tree.getHalfCheckedKeys() as string[]
     checked.forEach((id) => allIdSet.add(id))
@@ -94,13 +145,15 @@ async function submit() {
   const allIds = Array.from(allIdSet)
   saving.value = true
   try {
-    await assignRoleMenusApi(role.value.id, allIds)
-    ElMessage.success(`角色「${role.value.roleName}」权限授权已保存（共 ${allIds.length} 项）`)
-    visible.value = false
+    await assignRoleMenusApi(id, allIds)
+    if (seq !== requestSeq || role.value?.id !== id) return
+    ElMessage.success(`角色「${roleName}」权限授权已保存（共 ${allIds.length} 项）`)
+    close()
   } catch (err: unknown) {
+    if (seq !== requestSeq || role.value?.id !== id) return
     ElMessage.error(err instanceof Error ? err.message : '保存授权失败')
   } finally {
-    saving.value = false
+    if (seq === requestSeq) saving.value = false
   }
 }
 
@@ -108,7 +161,12 @@ defineExpose({ open })
 </script>
 
 <template>
-  <el-drawer v-model="visible" :title="`菜单与按钮授权 · ${role?.roleName || ''}`" size="520px">
+  <el-drawer
+    :model-value="visible"
+    :title="`菜单与按钮授权 · ${role?.roleName || ''}`"
+    size="520px"
+    @close="close"
+  >
     <div class="perm-tip">
       按菜单模块分别勾选目录、菜单与按钮权限；超级管理员（
       <span class="fa-mono">ROLE_ADMIN</span>
@@ -130,8 +188,8 @@ defineExpose({ open })
         </button>
       </div>
       <div class="perm-module-ops">
-        <el-button link type="primary" @click="checkAllActiveModule">全选本模块</el-button>
-        <el-button link type="danger" @click="clearActiveModule">清空本模块</el-button>
+        <el-button link type="primary" @click="setActiveModule(true)">全选本模块</el-button>
+        <el-button link type="danger" @click="setActiveModule(false)">清空本模块</el-button>
       </div>
     </div>
     <div
@@ -148,6 +206,7 @@ defineExpose({ open })
         show-checkbox
         default-expand-all
         :props="{ label: 'menuName', children: 'children' }"
+        @check="(node: MenuNode) => handleCheck(grp.moduleCode, node)"
       >
         <template #default="{ data }">
           <div class="tree-item">
@@ -165,8 +224,8 @@ defineExpose({ open })
       <el-empty v-else :image-size="60" description="当前菜单模块暂未配置菜单节点" />
     </div>
     <template #footer>
-      <el-button @click="visible = false">取消</el-button>
-      <el-button type="primary" :loading="saving" @click="submit">保存</el-button>
+      <el-button @click="close">取消</el-button>
+      <el-button type="primary" :disabled="!canSave" :loading="saving" @click="submit">保存</el-button>
     </template>
   </el-drawer>
 </template>

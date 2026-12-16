@@ -23,7 +23,7 @@ import FaExcelImportDialog from '@/components/common/FaExcelImportDialog.vue'
 import FaOrgTreeSelect from '@/components/common/FaOrgTreeSelect.vue'
 import FaPageShell from '@/components/common/FaPageShell.vue'
 import type { TableColumnOption } from '@/components/common/FaTableToolbar.vue'
-import { useTablePage } from '@/composables/useTablePage'
+import { disabledFilter, useTablePage } from '@/composables/useTablePage'
 import { useUserStore } from '@/stores/user'
 
 const USER_TABLE_COLUMNS: TableColumnOption[] = [
@@ -88,7 +88,7 @@ const { list, total, loading, query, pageNum, pageSize, loadTable, handleSearch,
         username: q.username,
         realName: q.realName,
         orgId: q.orgId || undefined,
-        disabled: q.disabled === '' ? undefined : q.disabled === 'true',
+        ...disabledFilter(q.disabled),
         pageNum: q.pageNum,
         pageSize: q.pageSize
       }),
@@ -252,7 +252,7 @@ async function handleExport() {
       username: query.username || undefined,
       realName: query.realName || undefined,
       orgId: query.orgId || undefined,
-      disabled: query.disabled === '' ? undefined : query.disabled === 'true'
+      ...disabledFilter(query.disabled)
     })
     ElMessage.success('导出文件已开始下载')
   } catch (err: unknown) {
