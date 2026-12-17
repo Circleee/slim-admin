@@ -7,7 +7,7 @@ import {
   type CdcEventRecord,
   type CdcSourceRecord
 } from '@/api/supervise'
-import FaPagination from '@/components/common/FaPagination.vue'
+import SlimPagination from '@/components/common/SlimPagination.vue'
 
 const visible = ref(false)
 const eventSource = ref<CdcSourceRecord | null>(null)
@@ -125,11 +125,11 @@ defineExpose({ open, refreshIfOpen })
                   </thead>
                   <tbody>
                     <tr v-for="d in parseDiffs(row.diffJson)" :key="d.field">
-                      <td class="fa-mono">
+                      <td class="slim-mono">
                         <strong>{{ d.field }}</strong>
                       </td>
-                      <td class="fa-mono diff-old">{{ d.before ?? 'null' }}</td>
-                      <td class="fa-mono diff-new">{{ d.after ?? 'null' }}</td>
+                      <td class="slim-mono diff-old">{{ d.before ?? 'null' }}</td>
+                      <td class="slim-mono diff-new">{{ d.after ?? 'null' }}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -139,7 +139,7 @@ defineExpose({ open, refreshIfOpen })
           </el-table-column>
           <el-table-column prop="tableName" label="数据对象" width="140" show-overflow-tooltip>
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.tableName }}</span>
+              <span class="slim-mono">{{ row.tableName }}</span>
             </template>
           </el-table-column>
           <el-table-column label="操作" width="95" align="center">
@@ -154,12 +154,12 @@ defineExpose({ open, refreshIfOpen })
           </el-table-column>
           <el-table-column prop="pkValue" label="主键值" width="130" show-overflow-tooltip>
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.pkValue || '-' }}</span>
+              <span class="slim-mono">{{ row.pkValue || '-' }}</span>
             </template>
           </el-table-column>
           <el-table-column label="变更字段" min-width="200" show-overflow-tooltip>
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.changedFields }}</span>
+              <span class="slim-mono">{{ row.changedFields }}</span>
             </template>
           </el-table-column>
           <el-table-column label="命中规则" width="95" align="center">
@@ -171,14 +171,14 @@ defineExpose({ open, refreshIfOpen })
           </el-table-column>
           <el-table-column prop="eventTime" label="捕获时间" width="170">
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.eventTime }}</span>
+              <span class="slim-mono">{{ row.eventTime }}</span>
             </template>
           </el-table-column>
         </el-table>
       </div>
 
       <div class="event-pager">
-        <FaPagination
+        <SlimPagination
           v-model:page-num="pageNum"
           v-model:page-size="pageSize"
           :total="total"
@@ -191,7 +191,7 @@ defineExpose({ open, refreshIfOpen })
 
 <style lang="scss" scoped>
 .muted-txt {
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   font-size: 13px;
 }
 .event-drawer-body {
@@ -218,7 +218,7 @@ defineExpose({ open, refreshIfOpen })
 .event-pager {
   flex-shrink: 0;
   padding-top: 8px;
-  border-top: 1px solid var(--fa-border);
+  border-top: 1px solid var(--slim-border);
 }
 .diff-box {
   padding: 8px 14px;
@@ -226,7 +226,7 @@ defineExpose({ open, refreshIfOpen })
 .diff-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   margin-bottom: 8px;
 }
 .diff-table {
@@ -237,20 +237,20 @@ defineExpose({ open, refreshIfOpen })
 .diff-table th,
 .diff-table td {
   padding: 6px 10px;
-  border: 1px solid var(--fa-border);
+  border: 1px solid var(--slim-border);
   text-align: left;
   word-break: break-all;
 }
 .diff-table th {
-  background: var(--fa-bg-subtle);
-  color: var(--fa-text-secondary);
+  background: var(--slim-bg-subtle);
+  color: var(--slim-text-secondary);
 }
 .diff-old {
-  background: color-mix(in srgb, var(--fa-danger) 10%, transparent);
-  color: var(--fa-danger);
+  background: color-mix(in srgb, var(--slim-danger) 10%, transparent);
+  color: var(--slim-danger);
 }
 .diff-new {
-  background: color-mix(in srgb, var(--fa-success) 10%, transparent);
-  color: var(--fa-success);
+  background: color-mix(in srgb, var(--slim-success) 10%, transparent);
+  color: var(--slim-success);
 }
 </style>

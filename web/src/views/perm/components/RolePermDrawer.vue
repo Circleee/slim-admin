@@ -169,7 +169,7 @@ defineExpose({ open })
   >
     <div class="perm-tip">
       按菜单模块分别勾选目录、菜单与按钮权限；超级管理员（
-      <span class="fa-mono">ROLE_ADMIN</span>
+      <span class="slim-mono">ROLE_ADMIN</span>
       ）默认拥有全部权限。
     </div>
     <div class="perm-module-bar">
@@ -183,7 +183,7 @@ defineExpose({ open })
           @click="activeModule = grp.moduleCode"
         >
           <span>{{ grp.moduleName }}</span>
-          <span class="fa-mono perm-mod-code">{{ grp.moduleCode }}</span>
+          <span class="slim-mono perm-mod-code">{{ grp.moduleCode }}</span>
           <el-tag v-if="grp.disabled" type="danger" effect="light">停用</el-tag>
         </button>
       </div>
@@ -217,7 +217,7 @@ defineExpose({ open })
               {{ typeLabel(data.menuType) }}
             </el-tag>
             <span>{{ data.menuName }}</span>
-            <span v-if="data.permCode" class="fa-mono perm-code">{{ data.permCode }}</span>
+            <span v-if="data.permCode" class="slim-mono perm-code">{{ data.permCode }}</span>
           </div>
         </template>
       </el-tree>
@@ -233,12 +233,12 @@ defineExpose({ open })
 <style lang="scss" scoped>
 .perm-tip {
   font-size: 12.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   margin-bottom: 12px;
   padding: 10px 12px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
 }
 .perm-module-bar {
   display: flex;
@@ -248,7 +248,7 @@ defineExpose({ open })
   flex-wrap: wrap;
   margin-bottom: 12px;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--fa-border);
+  border-bottom: 1px solid var(--slim-border);
 }
 .perm-module-tabs {
   display: flex;
@@ -259,10 +259,10 @@ defineExpose({ open })
 .perm-mod-tab {
   height: 32px;
   padding: 0 11px;
-  border-radius: var(--fa-radius);
-  border: 1px solid var(--fa-border);
-  background: var(--fa-bg-subtle);
-  color: var(--fa-text-secondary);
+  border-radius: var(--slim-radius);
+  border: 1px solid var(--slim-border);
+  background: var(--slim-bg-subtle);
+  color: var(--slim-text-secondary);
   font-size: 13px;
   font-weight: 500;
   display: inline-flex;
@@ -272,13 +272,13 @@ defineExpose({ open })
   transition: all 0.14s ease;
 }
 .perm-mod-tab:hover {
-  border-color: var(--fa-primary);
-  color: var(--fa-text-primary);
+  border-color: var(--slim-primary);
+  color: var(--slim-text-primary);
 }
 .perm-mod-tab.active {
-  border-color: var(--fa-primary);
-  background: var(--fa-primary-soft);
-  color: var(--fa-primary);
+  border-color: var(--slim-primary);
+  background: var(--slim-primary-soft);
+  color: var(--slim-primary);
   font-weight: 600;
 }
 .perm-mod-code {
@@ -300,6 +300,6 @@ defineExpose({ open })
 }
 .perm-code {
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 </style>

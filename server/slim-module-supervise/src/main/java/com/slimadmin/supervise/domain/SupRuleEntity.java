@@ -26,7 +26,7 @@ public class SupRuleEntity extends BaseEntity {
     private String opTypes;
     /** 规则配置 JSON（条件组 / 表达式 / 窗口参数 / 检测 SQL） */
     private String configJson;
-    /** 告警级别：INFO / WARN / CRITICAL */
+    /** 告警级别：RED / ORANGE / YELLOW / BLUE */
     private String severity;
     /** 静默去重分钟数（同规则+同主键冷却时间） */
     private Integer silenceMinutes;

@@ -10,12 +10,12 @@ import {
   updateNoticeApi,
   type NoticeRecord
 } from '@/api/system'
-import FaDialogPicker from '@/components/common/FaDialogPicker.vue'
-import FaDictSelect from '@/components/common/FaDictSelect.vue'
-import FaDictTag from '@/components/common/FaDictTag.vue'
-import FaOrgTreeSelect from '@/components/common/FaOrgTreeSelect.vue'
-import FaPageShell from '@/components/common/FaPageShell.vue'
-import type { TableColumnOption } from '@/components/common/FaTableToolbar.vue'
+import SlimDialogPicker from '@/components/common/SlimDialogPicker.vue'
+import SlimDictSelect from '@/components/common/SlimDictSelect.vue'
+import SlimDictTag from '@/components/common/SlimDictTag.vue'
+import SlimOrgTreeSelect from '@/components/common/SlimOrgTreeSelect.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
+import type { TableColumnOption } from '@/components/common/SlimTableToolbar.vue'
 import { useFormDrawer } from '@/composables/useFormDrawer'
 import { useTablePage } from '@/composables/useTablePage'
 
@@ -197,7 +197,7 @@ function statusType(s: string) {
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="通知公告"
@@ -217,7 +217,7 @@ function statusType(s: string) {
         style="width: 210px"
         @keyup.enter="handleSearch"
       />
-      <FaDictSelect
+      <SlimDictSelect
         v-model="query.noticeType"
         dict-type="sys_notice_type"
         placeholder="公告类型"
@@ -251,7 +251,7 @@ function statusType(s: string) {
         </el-table-column>
         <el-table-column v-if="isColVisible('noticeType')" label="类型" width="120">
           <template #default="{ row }">
-            <FaDictTag dict-type="sys_notice_type" :value="row.noticeType" />
+            <SlimDictTag dict-type="sys_notice_type" :value="row.noticeType" />
           </template>
         </el-table-column>
         <el-table-column v-if="isColVisible('status')" label="发布状态" width="110">
@@ -270,7 +270,7 @@ function statusType(s: string) {
         </el-table-column>
         <el-table-column v-if="isColVisible('publishTime')" prop="publishTime" label="发布时间" width="170">
           <template #default="{ row }">
-            <span class="fa-mono">{{ row.publishTime || '-' }}</span>
+            <span class="slim-mono">{{ row.publishTime || '-' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="230" fixed="right">
@@ -311,7 +311,7 @@ function statusType(s: string) {
             <el-input v-model="form.title" placeholder="请输入简洁明确的标题" />
           </el-form-item>
           <el-form-item label="分类">
-            <FaDictSelect v-model="form.noticeType" dict-type="sys_notice_type" mode="radio" />
+            <SlimDictSelect v-model="form.noticeType" dict-type="sys_notice_type" mode="radio" />
           </el-form-item>
           <el-form-item label="接收范围">
             <el-radio-group v-model="form.targetScope" @change="onTargetScopeChange">
@@ -321,10 +321,10 @@ function statusType(s: string) {
             </el-radio-group>
           </el-form-item>
           <el-form-item v-if="form.targetScope === 'ORG'" label="选择接收机构" required>
-            <FaOrgTreeSelect v-model="selectedOrgIds" multiple placeholder="请选择一个或多个接收机构" />
+            <SlimOrgTreeSelect v-model="selectedOrgIds" multiple placeholder="请选择一个或多个接收机构" />
           </el-form-item>
           <el-form-item v-if="form.targetScope === 'USER'" label="选择接收用户" required>
-            <FaDialogPicker
+            <SlimDialogPicker
               v-model="selectedUserIds"
               code="picker:user-multi"
               placeholder="点击选择接收用户"
@@ -350,8 +350,8 @@ function statusType(s: string) {
 
       <el-dialog v-model="previewVisible" :title="previewItem?.title || '公告详情'" width="560px">
         <div class="preview-meta">
-          <FaDictTag v-if="previewItem" dict-type="sys_notice_type" :value="previewItem.noticeType" />
-          <span class="fa-mono">{{ previewItem?.publishTime || previewItem?.createTime }}</span>
+          <SlimDictTag v-if="previewItem" dict-type="sys_notice_type" :value="previewItem.noticeType" />
+          <span class="slim-mono">{{ previewItem?.publishTime || previewItem?.createTime }}</span>
         </div>
         <div class="preview-body">{{ previewItem?.content }}</div>
         <template #footer>
@@ -359,7 +359,7 @@ function statusType(s: string) {
         </template>
       </el-dialog>
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>
 
 <style lang="scss" scoped>
@@ -368,13 +368,13 @@ function statusType(s: string) {
   align-items: center;
   gap: 12px;
   margin-bottom: 14px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   font-size: 13px;
 }
 .preview-body {
   white-space: pre-wrap;
   line-height: 1.75;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
   font-size: 14px;
 }
 </style>

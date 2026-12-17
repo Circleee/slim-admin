@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
@@ -41,23 +41,32 @@ const trendLoading = ref(false)
 const trendDays = ref(7)
 const lastUpdatedText = ref('')
 
-// 趋势、预警、消息、审批、监控与任务状态
-const trend = ref<ActivityTrendSummary>({
-  todayLogins: 0,
-  todayFailedLogins: 0,
-  todayOperations: 0,
-  yesterdayLogins: 0,
-  points: []
-})
+// 趋势、预警、消息、审批、监控与任务状态（未成功加载前保持 null，避免用 0 误导业务判断）
+const trend = ref<ActivityTrendSummary | null>(null)
 const superviseOverview = ref<SuperviseOverview | null>(null)
 const recentMessages = ref<UserMessageRecord[]>([])
-const unreadMessages = ref(0)
-const flowTodoCount = ref(0)
+const unreadMessages = ref<number | null>(null)
+const flowTodoCount = ref<number | null>(null)
 const monitor = ref<ServerMonitorSnapshot | null>(null)
-const onlineCount = ref(1)
+const onlineCount = ref<number | null>(null)
 const jobs = ref<JobRecord[]>([])
 const cdcSources = ref<CdcSourceRecord[]>([])
 const operLogs = ref<OperLogRecord[]>([])
+
+type SectionKey = 'trend' | 'inbox' | 'alert' | 'flow' | 'monitor' | 'job' | 'cdc' | 'operLog'
+
+const loadErrors = reactive<Record<SectionKey, boolean>>({
+  trend: false,
+  inbox: false,
+  alert: false,
+  flow: false,
+  monitor: false,
+  job: false,
+  cdc: false,
+  operLog: false
+})
+
+const hasAnyLoadError = computed(() => Object.values(loadErrors).some(Boolean))
 
 const hasAlertPerm = computed(() => userStore.hasPerm('sup:alert:list'))
 const hasMonitorPerm = computed(() => userStore.hasPerm('sys:monitor:view'))
@@ -94,139 +103,175 @@ async function loadTrend(days: number) {
   trendLoading.value = true
   try {
     trend.value = await fetchActivityTrend(days)
-  } catch {
-    // 静默容错
+    loadErrors.trend = false
+  } catch (err: unknown) {
+    loadErrors.trend = true
+    ElMessage.warning(err instanceof Error ? `活跃趋势加载失败：${err.message}` : '活跃趋势加载失败')
   } finally {
     trendLoading.value = false
   }
 }
 
-async function loadInboxOnly() {
+async function loadInboxOnly(): Promise<boolean> {
   try {
     const summary = await fetchMyMessageSummary(6)
-    unreadMessages.value = summary.unreadCount || 0
+    unreadMessages.value = summary.unreadCount ?? 0
     recentMessages.value = summary.recentItems || []
+    loadErrors.inbox = false
+    return true
   } catch {
-    // ignore
+    loadErrors.inbox = true
+    return false
   }
 }
 
-async function loadCockpit(silent = false) {
+interface CockpitLoadResult {
+  total: number
+  failedLabels: string[]
+}
+
+async function loadCockpit(silent = false): Promise<CockpitLoadResult> {
   if (silent) {
     refreshing.value = true
   } else {
     loading.value = true
   }
 
+  const failedLabels: string[] = []
+  let totalTasks = 0
+
+  const track = (key: SectionKey, label: string, runner: () => Promise<void>) => {
+    totalTasks += 1
+    return runner()
+      .then(() => {
+        loadErrors[key] = false
+      })
+      .catch(() => {
+        loadErrors[key] = true
+        failedLabels.push(label)
+      })
+  }
+
   try {
     await userStore.ensureAccessLoaded()
 
     const tasks: Promise<void>[] = [
-      fetchActivityTrend(trendDays.value)
-        .then((res) => {
-          trend.value = res
-        })
-        .catch(() => {}),
-      loadInboxOnly()
+      track('trend', '活跃趋势', async () => {
+        trend.value = await fetchActivityTrend(trendDays.value)
+      }),
+      track('inbox', '站内消息', async () => {
+        const summary = await fetchMyMessageSummary(6)
+        unreadMessages.value = summary.unreadCount ?? 0
+        recentMessages.value = summary.recentItems || []
+      })
     ]
 
     if (hasAlertPerm.value) {
       tasks.push(
-        fetchSuperviseOverview()
-          .then((res) => {
-            superviseOverview.value = res
-          })
-          .catch(() => {
-            superviseOverview.value = null
-          })
+        track('alert', '待处置预警', async () => {
+          superviseOverview.value = await fetchSuperviseOverview()
+        })
       )
+    } else {
+      loadErrors.alert = false
     }
 
     if (FLOW_ENABLED) {
       tasks.push(
-        fetchFlowBadge()
-          .then((res) => {
-            flowTodoCount.value = res.todoCount || 0
-          })
-          .catch(() => {
-            flowTodoCount.value = 0
-          })
+        track('flow', '审批待办', async () => {
+          const res = await fetchFlowBadge()
+          flowTodoCount.value = res.todoCount ?? 0
+        })
       )
+    } else {
+      loadErrors.flow = false
     }
 
     if (hasMonitorPerm.value) {
       tasks.push(
-        fetchServerMonitor()
-          .then((res) => {
-            monitor.value = res
-            if (typeof res.server?.onlineSessionCount === 'number') {
-              onlineCount.value = res.server.onlineSessionCount
-            }
-          })
-          .catch(() => {
-            monitor.value = null
-          })
+        track('monitor', '服务监控', async () => {
+          const res = await fetchServerMonitor()
+          monitor.value = res
+          if (typeof res.server?.onlineSessionCount === 'number') {
+            onlineCount.value = res.server.onlineSessionCount
+          }
+        })
       )
     } else if (hasOnlinePerm.value) {
       tasks.push(
-        fetchOnlineUserPage({ pageNum: 1, pageSize: 1 })
-          .then((res) => {
-            onlineCount.value = res.total || 1
-          })
-          .catch(() => {})
+        track('monitor', '在线会话', async () => {
+          const res = await fetchOnlineUserPage({ pageNum: 1, pageSize: 1 })
+          onlineCount.value = res.total ?? 0
+        })
       )
+    } else {
+      loadErrors.monitor = false
     }
 
     if (hasJobPerm.value) {
       tasks.push(
-        fetchJobPage({ pageNum: 1, pageSize: 6 })
-          .then((res) => {
-            jobs.value = res.records || []
-          })
-          .catch(() => {
-            jobs.value = []
-          })
+        track('job', '定时任务', async () => {
+          const res = await fetchJobPage({ pageNum: 1, pageSize: 6 })
+          jobs.value = res.records || []
+        })
       )
+    } else {
+      loadErrors.job = false
     }
 
     if (hasCdcPerm.value) {
       tasks.push(
-        fetchCdcSourcePage({ pageNum: 1, pageSize: 6 })
-          .then((res) => {
-            cdcSources.value = res.records || []
-          })
-          .catch(() => {
-            cdcSources.value = []
-          })
+        track('cdc', '数据采集源', async () => {
+          const res = await fetchCdcSourcePage({ pageNum: 1, pageSize: 6 })
+          cdcSources.value = res.records || []
+        })
       )
+    } else {
+      loadErrors.cdc = false
     }
 
     if (hasOperLogPerm.value) {
       tasks.push(
-        fetchOperLogPage({ pageNum: 1, pageSize: 6 })
-          .then((res) => {
-            operLogs.value = res.records || []
-          })
-          .catch(() => {
-            operLogs.value = []
-          })
+        track('operLog', '操作日志', async () => {
+          const res = await fetchOperLogPage({ pageNum: 1, pageSize: 6 })
+          operLogs.value = res.records || []
+        })
       )
+    } else {
+      loadErrors.operLog = false
     }
 
     await Promise.all(tasks)
-    lastUpdatedText.value = formatNowClock()
+    if (failedLabels.length < totalTasks) {
+      lastUpdatedText.value = formatNowClock()
+    }
+    if (!silent && failedLabels.length > 0) {
+      if (failedLabels.length === totalTasks) {
+        ElMessage.error('运行态势加载失败，请检查服务状态后重试')
+      } else {
+        ElMessage.warning(`部分数据加载失败（${failedLabels.join('、')}）`)
+      }
+    }
   } catch (err: unknown) {
     const msg = err instanceof Error ? err.message : '加载运行态势失败'
     if (msg) ElMessage.error(msg)
+    return { total: totalTasks, failedLabels: failedLabels.length ? failedLabels : ['运行态势'] }
   } finally {
     loading.value = false
     refreshing.value = false
   }
+  return { total: totalTasks, failedLabels }
 }
 
 async function handleManualRefresh() {
-  await loadCockpit(true)
-  ElMessage.success('运行态势已刷新')
+  const res = await loadCockpit(true)
+  if (res.failedLabels.length === 0) {
+    ElMessage.success('运行态势已刷新')
+  } else if (res.total > 0 && res.failedLabels.length === res.total) {
+    ElMessage.error('运行态势刷新失败，已保留原数据')
+  } else {
+    ElMessage.warning(`部分数据刷新失败（${res.failedLabels.join('、')}），已保留原数据`)
+  }
 }
 
 function goPage(path: string) {
@@ -238,10 +283,12 @@ async function handleReadMessage(item: UserMessageRecord) {
   try {
     await markMessageReadApi(item.id)
     item.read = true
-    unreadMessages.value = Math.max(0, unreadMessages.value - 1)
+    if (unreadMessages.value !== null) {
+      unreadMessages.value = Math.max(0, unreadMessages.value - 1)
+    }
     window.dispatchEvent(new CustomEvent('fa:message-updated', { detail: { source: 'home' } }))
-  } catch {
-    // ignore
+  } catch (err: unknown) {
+    ElMessage.error(err instanceof Error ? err.message : '标记已读失败')
   }
 }
 
@@ -287,7 +334,8 @@ onBeforeUnmount(() => {
         </span>
       </div>
       <div class="bar-right">
-        <span v-if="lastUpdatedText" class="bar-time fa-mono">更新于 {{ lastUpdatedText }}</span>
+        <el-tag v-if="hasAnyLoadError" type="warning" effect="light">部分数据暂不可用</el-tag>
+        <span v-if="lastUpdatedText" class="bar-time slim-mono">更新于 {{ lastUpdatedText }}</span>
         <el-button :loading="refreshing" @click="handleManualRefresh">
           <el-icon v-if="!refreshing" style="margin-right: 5px"><Refresh /></el-icon>
           <span>刷新态势</span>
@@ -297,28 +345,33 @@ onBeforeUnmount(() => {
 
     <!-- 第一行：4 张动态指标卡 -->
     <HomeCockpitKpis
-      :today-logins="trend.todayLogins"
-      :today-failed-logins="trend.todayFailedLogins"
-      :today-operations="trend.todayOperations"
-      :trend-points="trend.points"
-      :open-alerts="superviseOverview?.openAlerts || 0"
+      :today-logins="trend ? trend.todayLogins : null"
+      :today-failed-logins="trend?.todayFailedLogins || 0"
+      :today-operations="trend ? trend.todayOperations : null"
+      :trend-points="trend?.points || []"
+      :trend-error="loadErrors.trend"
+      :open-alerts="superviseOverview ? superviseOverview.openAlerts : null"
       :level-stats="superviseOverview?.levelStats || []"
       :has-alert-perm="hasAlertPerm"
+      :alert-error="loadErrors.alert"
       :unread-messages="unreadMessages"
+      :inbox-error="loadErrors.inbox"
       :flow-enabled="FLOW_ENABLED"
       :flow-todo-count="flowTodoCount"
+      :flow-error="loadErrors.flow"
       :health-score="healthScore"
       :cpu-usage="cpuUsage"
       :memory-usage="memoryUsage"
       :online-count="onlineCount"
       :has-monitor-perm="hasMonitorPerm"
+      :monitor-error="loadErrors.monitor"
       @navigate="goPage"
     />
 
     <!-- 第二行：60 / 40 双可视化图表区 -->
     <section class="viz-grid">
       <HomeTrendChart
-        :points="trend.points"
+        :points="trend?.points || []"
         :days="trendDays"
         :loading="trendLoading"
         @change-days="loadTrend"
@@ -338,6 +391,7 @@ onBeforeUnmount(() => {
       <HomeMessagePanel
         :messages="recentMessages"
         :unread-count="unreadMessages"
+        :load-error="loadErrors.inbox"
         @read-message="handleReadMessage"
         @read-all="handleReadAllMessages"
         @jump="goPage"
@@ -349,6 +403,9 @@ onBeforeUnmount(() => {
         :has-job-perm="hasJobPerm"
         :has-cdc-perm="hasCdcPerm"
         :has-oper-log-perm="hasOperLogPerm"
+        :job-error="loadErrors.job"
+        :cdc-error="loadErrors.cdc"
+        :oper-log-error="loadErrors.operLog"
         @navigate="goPage"
       />
     </section>
@@ -383,12 +440,12 @@ onBeforeUnmount(() => {
   margin: 0;
   font-size: 18px;
   font-weight: 700;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 
 .bar-sub {
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
 .bar-right {
@@ -399,7 +456,7 @@ onBeforeUnmount(() => {
 
 .bar-time {
   font-size: 12.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
 .viz-grid {

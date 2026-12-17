@@ -13,6 +13,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * MyBatis-Plus 配置（数据权限拦截器 + PostgreSQL 分页 + 审计时间与操作人自动填充）
@@ -45,10 +46,34 @@ public class MybatisPlusConfig implements MetaObjectHandler {
 
     @Override
     public void updateFill(MetaObject metaObject) {
-        this.strictUpdateFill(metaObject, "updateTime", LocalDateTime.class, LocalDateTime.now());
+        // strictUpdateFill 在字段已有非空值时会跳过，先查询再 updateById 的实体需强制覆盖更新人与更新时间；
+        // 同时按目标字段 Setter 类型匹配填充，避免 Warm-Flow 等使用 java.util.Date 的实体发生 ClassCastException
+        fillUpdateTime(metaObject);
         String operator = currentOperator();
         if (operator != null) {
-            this.strictUpdateFill(metaObject, "updateBy", String.class, operator);
+            setFieldValIfTypeMatches(metaObject, "updateBy", String.class, operator);
+        }
+    }
+
+    private void fillUpdateTime(MetaObject metaObject) {
+        if (!metaObject.hasSetter("updateTime")) {
+            return;
+        }
+        Class<?> setterType = metaObject.getSetterType("updateTime");
+        if (LocalDateTime.class.equals(setterType)) {
+            metaObject.setValue("updateTime", LocalDateTime.now());
+        } else if (Date.class.equals(setterType)) {
+            metaObject.setValue("updateTime", new Date());
+        }
+    }
+
+    private <T> void setFieldValIfTypeMatches(MetaObject metaObject, String fieldName, Class<T> expectedType, T value) {
+        if (value == null || !metaObject.hasSetter(fieldName)) {
+            return;
+        }
+        Class<?> setterType = metaObject.getSetterType(fieldName);
+        if (expectedType.equals(setterType)) {
+            metaObject.setValue(fieldName, value);
         }
     }
 

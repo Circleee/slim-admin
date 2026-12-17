@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import {
   fetchDialogDetail,
@@ -14,6 +14,7 @@ import {
 import { fetchDictTypePage, type DictTypeRecord } from '@/api/system'
 import DialogColumnsTab from './DialogColumnsTab.vue'
 import DialogSearchTab from './DialogSearchTab.vue'
+import { moveItem } from './lstabDesignerUtils'
 import {
   buildDialogSavePayload,
   buildImportedColumns,
@@ -51,8 +52,9 @@ async function loadMetaOptions() {
     ])
     resourceOptions.value = resources
     dictOptions.value = dicts.records || []
-  } catch {
-    // 忽略元数据加载异常
+  } catch (err: unknown) {
+    const text = resolveErrorText(err, '加载数据资源或字典选项失败')
+    if (text) ElMessage.error(text)
   }
 }
 
@@ -63,9 +65,23 @@ async function loadResFields(resId: string) {
   }
   try {
     resFields.value = await fetchResourceFields(resId)
-  } catch {
+  } catch (err: unknown) {
     resFields.value = []
+    const text = resolveErrorText(err, '加载数据资源字段失败')
+    if (text) ElMessage.error(text)
   }
+}
+
+function handleMoveColumn(index: number, delta: -1 | 1) {
+  moveItem(form.displayColumns, index, delta)
+}
+
+function handleRemoveColumn(index: number) {
+  form.displayColumns.splice(index, 1)
+}
+
+function handleRemoveSearchField(index: number) {
+  form.searchFields.splice(index, 1)
 }
 
 async function onResourceChange(resId: string) {
@@ -139,8 +155,6 @@ async function handleSave() {
     saving.value = false
   }
 }
-
-onMounted(loadMetaOptions)
 
 defineExpose({ openCreate, openEdit })
 </script>
@@ -308,6 +322,8 @@ defineExpose({ openCreate, openEdit })
         :dict-options="dictOptions"
         @import-columns="importColumnsFromResource"
         @add-column="form.displayColumns.push(createDialogColumn())"
+        @move-column="handleMoveColumn"
+        @remove-column="handleRemoveColumn"
       />
 
       <!-- 页签 3：查询条件 -->
@@ -317,6 +333,7 @@ defineExpose({ openCreate, openEdit })
         :res-fields="resFields"
         :dict-options="dictOptions"
         @add-search-field="form.searchFields.push(createDialogSearchField())"
+        @remove-search-field="handleRemoveSearchField"
       />
     </div>
 
@@ -340,8 +357,8 @@ defineExpose({ openCreate, openEdit })
   gap: 6px;
   padding: 5px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--fa-primary) 5%, var(--fa-bg-subtle));
-  border: 1px solid color-mix(in srgb, var(--fa-primary) 12%, var(--fa-border));
+  background: color-mix(in srgb, var(--slim-primary) 5%, var(--slim-bg-subtle));
+  border: 1px solid color-mix(in srgb, var(--slim-primary) 12%, var(--slim-border));
   align-self: flex-start;
 }
 
@@ -352,7 +369,7 @@ defineExpose({ openCreate, openEdit })
   border-radius: 7px;
   font-size: 13.5px;
   font-weight: 500;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -362,12 +379,12 @@ defineExpose({ openCreate, openEdit })
 }
 
 .pill-tab:hover {
-  color: var(--fa-primary);
+  color: var(--slim-primary);
 }
 
 .pill-tab.active {
-  background: var(--fa-bg-surface);
-  color: var(--fa-primary);
+  background: var(--slim-bg-surface);
+  color: var(--slim-primary);
   font-weight: 600;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
@@ -379,8 +396,8 @@ defineExpose({ openCreate, openEdit })
   line-height: 18px;
   border-radius: 99px;
   font-size: 11.5px;
-  background: var(--fa-primary-soft);
-  color: var(--fa-primary);
+  background: var(--slim-primary-soft);
+  color: var(--slim-primary);
   text-align: center;
 }
 
@@ -392,17 +409,17 @@ defineExpose({ openCreate, openEdit })
 
 .sec-card {
   padding: 16px 18px 6px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
 }
 
 .sec-title {
   font-size: 14px;
   font-weight: 600;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
   padding-left: 9px;
-  border-left: 3px solid var(--fa-primary);
+  border-left: 3px solid var(--slim-primary);
   margin-bottom: 14px;
 }
 

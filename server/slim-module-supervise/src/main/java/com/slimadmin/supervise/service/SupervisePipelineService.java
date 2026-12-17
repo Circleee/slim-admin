@@ -52,7 +52,6 @@ public class SupervisePipelineService implements ApplicationRunner {
     private final CdcOrchestratorService orchestrator;
     private final SuperviseRuleEngine ruleEngine;
     private final SuperviseSseBroker sseBroker;
-    private final SuperviseSchemaInitializer schemaInitializer;
     private final SuperviseAlertNotifier alertNotifier;
     private final ThreadPoolTaskScheduler taskScheduler;
     private final ObjectMapper objectMapper;
@@ -72,7 +71,6 @@ public class SupervisePipelineService implements ApplicationRunner {
             CdcOrchestratorService orchestrator,
             SuperviseRuleEngine ruleEngine,
             SuperviseSseBroker sseBroker,
-            SuperviseSchemaInitializer schemaInitializer,
             SuperviseAlertNotifier alertNotifier,
             @Qualifier("fastJobTaskScheduler") ThreadPoolTaskScheduler taskScheduler,
             ObjectMapper objectMapper
@@ -86,7 +84,6 @@ public class SupervisePipelineService implements ApplicationRunner {
         this.orchestrator = orchestrator;
         this.ruleEngine = ruleEngine;
         this.sseBroker = sseBroker;
-        this.schemaInitializer = schemaInitializer;
         this.alertNotifier = alertNotifier;
         this.taskScheduler = taskScheduler;
         this.objectMapper = objectMapper;
@@ -95,7 +92,6 @@ public class SupervisePipelineService implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         try {
-            schemaInitializer.ensureSchemaAndSeeds();
             orchestrator.bindEventSink(this::onChangeEvent);
             ruleEngine.reloadCdcRules();
             reloadSqlSchedules();

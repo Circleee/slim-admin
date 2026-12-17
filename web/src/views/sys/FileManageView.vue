@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ElMessage } from 'element-plus'
 import { deleteFileApi, fetchFilePage, type FileRecord } from '@/api/system'
-import FaUpload from '@/components/common/FaUpload.vue'
-import FaPageShell from '@/components/common/FaPageShell.vue'
+import SlimUpload from '@/components/common/SlimUpload.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
 import { useTablePage } from '@/composables/useTablePage'
 
 const { list, total, loading, query, pageNum, pageSize, loadTable, handleSearch, resetQuery, confirmDelete } =
@@ -34,7 +34,7 @@ async function copyUrl(url: string) {
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="文件管理"
@@ -59,7 +59,7 @@ async function copyUrl(url: string) {
     </template>
 
     <template #toolbar>
-      <FaUpload
+      <SlimUpload
         v-perm="'sys:file:upload'"
         mode="button"
         button-text="+ 上传文件"
@@ -103,12 +103,12 @@ async function copyUrl(url: string) {
       </el-table-column>
       <el-table-column label="大小" width="110">
         <template #default="{ row }">
-          <span class="fa-mono">{{ formatSize(row.fileSize) }}</span>
+          <span class="slim-mono">{{ formatSize(row.fileSize) }}</span>
         </template>
       </el-table-column>
       <el-table-column prop="createTime" label="上传时间" width="170">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.createTime }}</span>
+          <span class="slim-mono">{{ row.createTime }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="190" fixed="right">
@@ -126,5 +126,5 @@ async function copyUrl(url: string) {
         </template>
       </el-table-column>
     </el-table>
-  </FaPageShell>
+  </SlimPageShell>
 </template>

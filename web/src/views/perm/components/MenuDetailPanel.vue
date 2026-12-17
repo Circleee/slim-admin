@@ -10,6 +10,7 @@ defineProps<{
 
 const emit = defineEmits<{
   create: [parent: MenuNode, forceType: 'M' | 'C' | 'F']
+  'create-root': []
   edit: [row: MenuNode]
   delete: [row: MenuNode]
   'select-node': [id: string]
@@ -30,7 +31,7 @@ function transitionSummary(node: MenuNode): string {
 <template>
   <section class="right-col">
     <template v-if="activeNode">
-      <div class="fa-card detail-card">
+      <div class="slim-card detail-card">
         <div class="detail-head">
           <div class="detail-title-row">
             <span class="detail-icon-box">
@@ -90,15 +91,15 @@ function transitionSummary(node: MenuNode): string {
           </div>
           <div class="meta-item">
             <span class="meta-label">路由地址</span>
-            <span class="meta-value fa-mono">{{ activeNode.path || '-' }}</span>
+            <span class="meta-value slim-mono">{{ activeNode.path || '-' }}</span>
           </div>
           <div class="meta-item">
             <span class="meta-label">权限标识</span>
-            <span class="meta-value fa-mono">{{ activeNode.permCode || '-' }}</span>
+            <span class="meta-value slim-mono">{{ activeNode.permCode || '-' }}</span>
           </div>
           <div class="meta-item">
             <span class="meta-label">页面组件 / 打开方式</span>
-            <span class="meta-value fa-mono">
+            <span class="meta-value slim-mono">
               {{ activeNode.component || openModeText(activeNode.openMode) }}
             </span>
           </div>
@@ -106,24 +107,24 @@ function transitionSummary(node: MenuNode): string {
             <span class="meta-label">
               内嵌地址（{{ activeNode.frameLoading === false ? '无加载动画' : '加载动画' }}）
             </span>
-            <span class="meta-value fa-mono" :title="activeNode.frameSrc">{{ activeNode.frameSrc }}</span>
+            <span class="meta-value slim-mono" :title="activeNode.frameSrc">{{ activeNode.frameSrc }}</span>
           </div>
           <div v-if="activeNode.activePath" class="meta-item">
             <span class="meta-label">高亮归属菜单</span>
-            <span class="meta-value fa-mono">{{ activeNode.activePath }}</span>
+            <span class="meta-value slim-mono">{{ activeNode.activePath }}</span>
           </div>
           <div v-if="activeNode.redirect" class="meta-item">
             <span class="meta-label">默认重定向</span>
-            <span class="meta-value fa-mono">{{ activeNode.redirect }}</span>
+            <span class="meta-value slim-mono">{{ activeNode.redirect }}</span>
           </div>
           <div v-if="transitionSummary(activeNode)" class="meta-item">
             <span class="meta-label">进 / 离场动效</span>
-            <span class="meta-value fa-mono">{{ transitionSummary(activeNode) }}</span>
+            <span class="meta-value slim-mono">{{ transitionSummary(activeNode) }}</span>
           </div>
         </div>
       </div>
 
-      <div class="fa-card sub-panel">
+      <div class="slim-card sub-panel">
         <template v-if="activeNode.menuType === 'C'">
           <div class="panel-head">
             <div class="panel-head-left">
@@ -149,7 +150,7 @@ function transitionSummary(node: MenuNode): string {
               </el-table-column>
               <el-table-column prop="permCode" label="权限标识" min-width="220">
                 <template #default="{ row }">
-                  <span class="fa-mono perm-text">{{ row.permCode || '-' }}</span>
+                  <span class="slim-mono perm-text">{{ row.permCode || '-' }}</span>
                 </template>
               </el-table-column>
               <el-table-column prop="sortNo" label="排序" width="90" align="center" />
@@ -214,18 +215,18 @@ function transitionSummary(node: MenuNode): string {
               </el-table-column>
               <el-table-column prop="path" label="路由地址" min-width="180">
                 <template #default="{ row }">
-                  <span class="fa-mono">{{ row.path || '-' }}</span>
+                  <span class="slim-mono">{{ row.path || '-' }}</span>
                 </template>
               </el-table-column>
               <el-table-column prop="permCode" label="权限标识" min-width="170">
                 <template #default="{ row }">
-                  <span class="fa-mono perm-text">{{ row.permCode || '-' }}</span>
+                  <span class="slim-mono perm-text">{{ row.permCode || '-' }}</span>
                 </template>
               </el-table-column>
               <el-table-column label="按钮权限" width="100" align="center">
                 <template #default="{ row }">
                   <el-button link type="primary" @click="emit('select-node', row.id)">
-                    <span class="fa-mono">{{ row.buttonCount }}</span>
+                    <span class="slim-mono">{{ row.buttonCount }}</span>
                     项
                   </el-button>
                 </template>
@@ -267,8 +268,12 @@ function transitionSummary(node: MenuNode): string {
       </div>
     </template>
 
-    <div v-else class="fa-card empty-holder full-empty">
-      <el-empty description="请从左侧选择目录或菜单，或点击上方新增顶级菜单" />
+    <div v-else class="slim-card empty-holder full-empty">
+      <el-empty description="请从左侧选择目录或菜单，或新增顶级菜单">
+        <el-button v-perm="'sys:menu:add'" type="primary" @click="emit('create-root')">
+          + 新增顶级菜单
+        </el-button>
+      </el-empty>
     </div>
   </section>
 </template>
@@ -292,7 +297,7 @@ function transitionSummary(node: MenuNode): string {
   flex-wrap: wrap;
   gap: 12px;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--fa-border);
+  border-bottom: 1px solid var(--slim-border);
 }
 .detail-title-row {
   display: flex;
@@ -303,9 +308,9 @@ function transitionSummary(node: MenuNode): string {
 .detail-icon-box {
   width: 32px;
   height: 32px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-primary-soft);
-  color: var(--fa-primary);
+  border-radius: var(--slim-radius);
+  background: var(--slim-primary-soft);
+  color: var(--slim-primary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -313,7 +318,7 @@ function transitionSummary(node: MenuNode): string {
 .detail-name {
   font-size: 16px;
   font-weight: 700;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .detail-actions {
   display: flex;
@@ -334,11 +339,11 @@ function transitionSummary(node: MenuNode): string {
 }
 .meta-label {
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .meta-value {
   font-size: 13.5px;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -353,7 +358,7 @@ function transitionSummary(node: MenuNode): string {
 .panel-head {
   flex-shrink: 0;
   padding: 12px 18px;
-  border-bottom: 1px solid var(--fa-border);
+  border-bottom: 1px solid var(--slim-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -368,12 +373,12 @@ function transitionSummary(node: MenuNode): string {
   width: 3px;
   height: 14px;
   border-radius: 2px;
-  background: var(--fa-primary);
+  background: var(--slim-primary);
 }
 .panel-title {
   font-size: 15px;
   font-weight: 600;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .table-body {
   flex: 1;
@@ -381,20 +386,20 @@ function transitionSummary(node: MenuNode): string {
   overflow: hidden;
 }
 .perm-text {
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 .sub-name-cell {
   display: inline-flex;
   align-items: center;
   gap: 7px;
   cursor: pointer;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .sub-name-cell:hover {
-  color: var(--fa-primary);
+  color: var(--slim-primary);
 }
 .sub-icon {
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .empty-holder {
   height: 100%;

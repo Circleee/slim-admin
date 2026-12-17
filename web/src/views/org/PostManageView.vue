@@ -2,8 +2,8 @@
 import { reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { deletePostApi, fetchPostPage, savePostApi, updatePostApi, type PostRecord } from '@/api/system'
-import FaPageShell from '@/components/common/FaPageShell.vue'
-import type { TableColumnOption } from '@/components/common/FaTableToolbar.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
+import type { TableColumnOption } from '@/components/common/SlimTableToolbar.vue'
 import { disabledFilter, useTablePage } from '@/composables/useTablePage'
 
 const POST_COLUMNS: TableColumnOption[] = [
@@ -106,7 +106,7 @@ function handleDelete(row: PostRecord) {
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="岗位管理"
@@ -149,7 +149,7 @@ function handleDelete(row: PostRecord) {
       <el-table v-loading="loading" :data="list" :size="tableSize" height="100%" stripe>
         <el-table-column v-if="isColVisible('postCode')" prop="postCode" label="岗位编码" width="160">
           <template #default="{ row }">
-            <span v-copy="row.postCode" class="fa-mono post-code" title="点击复制编码">
+            <span v-copy="row.postCode" class="slim-mono post-code" title="点击复制编码">
               {{ row.postCode }}
             </span>
           </template>
@@ -220,13 +220,13 @@ function handleDelete(row: PostRecord) {
         </template>
       </el-drawer>
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>
 
 <style lang="scss" scoped>
 .post-code {
   cursor: pointer;
   font-weight: 600;
-  color: var(--fa-primary);
+  color: var(--slim-primary);
 }
 </style>

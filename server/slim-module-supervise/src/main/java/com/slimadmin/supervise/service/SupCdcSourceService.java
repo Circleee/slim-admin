@@ -276,7 +276,7 @@ public class SupCdcSourceService {
         String secret = req.webhookSecret();
         if (secret == null || secret.isBlank()) {
             if (e.getWebhookSecret() == null || e.getWebhookSecret().isBlank()) {
-                e.setWebhookSecret("fa-cdc-" + UUID.randomUUID().toString().substring(0, 12));
+                e.setWebhookSecret("slim-cdc-" + UUID.randomUUID().toString().substring(0, 12));
             }
         } else {
             e.setWebhookSecret(secret.trim());

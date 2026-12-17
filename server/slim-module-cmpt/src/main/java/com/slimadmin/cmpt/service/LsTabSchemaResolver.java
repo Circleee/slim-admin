@@ -11,6 +11,7 @@ import com.slimadmin.framework.exception.BusinessException;
 import com.slimadmin.system.domain.*;
 import com.slimadmin.system.mapper.*;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import java.util.*;
@@ -19,6 +20,7 @@ import java.util.stream.Collectors;
 /**
  * 低代码列表（ls-tab）元数据解析、访问权限校验与配置反序列化组件
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class LsTabSchemaResolver {
@@ -294,7 +296,8 @@ public class LsTabSchemaResolver {
         if (json == null || json.isBlank()) return List.of();
         try {
             return objectMapper.readValue(json, new TypeReference<List<StaticOption>>() {});
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            log.warn("解析 ls-tab 静态选项 JSON 失败：json={}, err={}", json, e.getMessage());
             return List.of();
         }
     }
@@ -303,7 +306,8 @@ public class LsTabSchemaResolver {
         if (json == null || json.isBlank()) return List.of();
         try {
             return objectMapper.readValue(json, new TypeReference<List<FilterCondition>>() {});
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            log.warn("解析 ls-tab 数据权限条件 JSON 失败：json={}, err={}", json, e.getMessage());
             return List.of();
         }
     }
@@ -312,7 +316,8 @@ public class LsTabSchemaResolver {
         if (json == null || json.isBlank()) return List.of();
         try {
             return objectMapper.readValue(json, new TypeReference<List<String>>() {});
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            log.debug("解析字符串列表 JSON 失败，按逗号分隔解析：raw={}, err={}", json, e.getMessage());
             return Arrays.stream(json.split(",")).map(String::trim).filter(s -> !s.isBlank()).toList();
         }
     }
@@ -324,8 +329,8 @@ public class LsTabSchemaResolver {
             try {
                 int v = Integer.parseInt(p.trim());
                 if (v > 0) res.add(v);
-            } catch (Exception ignored) {
-                // skip
+            } catch (Exception e) {
+                log.debug("忽略非法分页大小配置项：token={}", p);
             }
         }
         return res.isEmpty() ? List.of(10, 20, 50, 100) : res;

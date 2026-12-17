@@ -8,8 +8,8 @@ import {
   updateConfigApi,
   type ConfigRecord
 } from '@/api/system'
-import FaPageShell from '@/components/common/FaPageShell.vue'
-import type { TableColumnOption } from '@/components/common/FaTableToolbar.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
+import type { TableColumnOption } from '@/components/common/SlimTableToolbar.vue'
 import { useFormDrawer } from '@/composables/useFormDrawer'
 import { useTablePage } from '@/composables/useTablePage'
 
@@ -72,7 +72,7 @@ async function handleRefreshCache() {
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="参数配置"
@@ -118,7 +118,7 @@ async function handleRefreshCache() {
         />
         <el-table-column v-if="isColVisible('configKey')" prop="configKey" label="参数键名" min-width="200">
           <template #default="{ row }">
-            <span class="fa-mono">{{ row.configKey }}</span>
+            <span class="slim-mono">{{ row.configKey }}</span>
           </template>
         </el-table-column>
         <el-table-column
@@ -144,7 +144,7 @@ async function handleRefreshCache() {
         />
         <el-table-column v-if="isColVisible('createTime')" prop="createTime" label="创建时间" width="170">
           <template #default="{ row }">
-            <span class="fa-mono">{{ row.createTime }}</span>
+            <span class="slim-mono">{{ row.createTime }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="140" fixed="right">
@@ -193,5 +193,5 @@ async function handleRefreshCache() {
         </template>
       </el-drawer>
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>

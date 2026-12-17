@@ -10,11 +10,11 @@ import {
   type DictDataRecord,
   type DictTypeRecord
 } from '@/api/system'
-import FaPagination from '@/components/common/FaPagination.vue'
-import FaTableToolbar, {
+import SlimPagination from '@/components/common/SlimPagination.vue'
+import SlimTableToolbar, {
   type TableColumnOption,
   type TableDensitySize
-} from '@/components/common/FaTableToolbar.vue'
+} from '@/components/common/SlimTableToolbar.vue'
 import { buildDictTree, useDictStore } from '@/stores/dict'
 import DictDataDrawer from './components/DictDataDrawer.vue'
 import DictTypeDrawer from './components/DictTypeDrawer.vue'
@@ -242,7 +242,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="page-stack">
-    <div class="fa-card filter-bar">
+    <div class="slim-card filter-bar">
       <el-input
         v-model="query.dictName"
         placeholder="字典名称..."
@@ -269,11 +269,11 @@ onBeforeUnmount(() => {
 
     <div class="dict-split">
       <!-- 左侧字典类型列表 -->
-      <div class="fa-card panel">
+      <div class="slim-card panel">
         <div class="panel-head">
           <div class="panel-head-left">
             <span class="panel-bar" />
-            <span class="fa-display-title panel-title">字典类型</span>
+            <span class="slim-display-title panel-title">字典类型</span>
           </div>
           <span class="panel-sub">共 {{ typeTotal }} 条</span>
         </div>
@@ -291,7 +291,7 @@ onBeforeUnmount(() => {
             <el-table-column prop="dictName" label="字典名称" min-width="110" show-overflow-tooltip />
             <el-table-column prop="dictType" label="类型编码" min-width="135" show-overflow-tooltip>
               <template #default="{ row }">
-                <span class="fa-mono">{{ row.dictType }}</span>
+                <span class="slim-mono">{{ row.dictType }}</span>
               </template>
             </el-table-column>
             <el-table-column label="特性" width="124" align="center">
@@ -322,7 +322,7 @@ onBeforeUnmount(() => {
           </el-table>
         </div>
         <div class="table-pager">
-          <FaPagination
+          <SlimPagination
             v-model:page-num="typePageNum"
             v-model:page-size="typePageSize"
             :total="typeTotal"
@@ -332,11 +332,11 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- 右侧字典项列表 -->
-      <div class="fa-card panel" :class="{ 'is-fullscreen': dataFullscreen }">
+      <div class="slim-card panel" :class="{ 'is-fullscreen': dataFullscreen }">
         <div class="panel-head">
           <div class="panel-head-left">
             <span class="panel-bar" />
-            <span class="fa-display-title panel-title">
+            <span class="slim-display-title panel-title">
               {{ isDynamicActive ? '动态字典实时预览' : '字典项明细'
               }}{{ activeType ? ` · ${activeType.dictName}` : '' }}
             </span>
@@ -354,7 +354,7 @@ onBeforeUnmount(() => {
             >
               + 新增字典项
             </el-button>
-            <FaTableToolbar
+            <SlimTableToolbar
               v-model:size="dataTableSize"
               v-model:fullscreen="dataFullscreen"
               :columns="DICT_DATA_COLUMNS"
@@ -412,7 +412,7 @@ onBeforeUnmount(() => {
               min-width="120"
             >
               <template #default="{ row }">
-                <span class="fa-mono">{{ row.dictValue }}</span>
+                <span class="slim-mono">{{ row.dictValue }}</span>
               </template>
             </el-table-column>
             <el-table-column v-if="isDataColVisible('sortNo')" prop="sortNo" label="排序" width="80" />
@@ -522,7 +522,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
   height: 54px;
   padding: 0 18px;
-  border-bottom: 1px solid var(--fa-border);
+  border-bottom: 1px solid var(--slim-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -537,22 +537,22 @@ onBeforeUnmount(() => {
   width: 3px;
   height: 14px;
   border-radius: 2px;
-  background: var(--fa-primary);
+  background: var(--slim-primary);
 }
 .dyn-banner {
   flex-shrink: 0;
   padding: 10px 18px;
-  background: var(--fa-primary-soft);
-  border-bottom: 1px solid color-mix(in srgb, var(--fa-primary) 20%, var(--fa-border));
+  background: var(--slim-primary-soft);
+  border-bottom: 1px solid color-mix(in srgb, var(--slim-primary) 20%, var(--slim-border));
   font-size: 13px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   line-height: 1.5;
 }
 .dyn-banner code {
   padding: 1px 5px;
   border-radius: 4px;
-  background: var(--fa-bg-surface);
-  color: var(--fa-primary);
+  background: var(--slim-bg-surface);
+  color: var(--slim-primary);
   font-family: ui-monospace, Consolas, monospace;
 }
 .table-body {
@@ -563,16 +563,16 @@ onBeforeUnmount(() => {
 .table-pager {
   flex-shrink: 0;
   padding: 8px 14px;
-  border-top: 1px solid var(--fa-border);
+  border-top: 1px solid var(--slim-border);
 }
 .panel-title {
   font-size: 15px;
   font-weight: 600;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .panel-sub {
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 @media (max-width: 1120px) {
   .dict-split {

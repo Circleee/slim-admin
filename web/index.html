@@ -32,7 +32,7 @@
         font-family: 'Microsoft YaHei', '微软雅黑', -apple-system, BlinkMacSystemFont, sans-serif;
       }
 
-      .fa-boot-splash {
+      .slim-boot-splash {
         position: fixed;
         inset: 0;
         display: flex;
@@ -45,7 +45,7 @@
           var(--boot-canvas);
       }
 
-      .fa-boot-stage {
+      .slim-boot-stage {
         position: relative;
         width: 78px;
         height: 78px;
@@ -54,7 +54,7 @@
         justify-content: center;
       }
 
-      .fa-boot-orbit-outer {
+      .slim-boot-orbit-outer {
         position: absolute;
         inset: 0;
         border-radius: 50%;
@@ -62,7 +62,7 @@
         border-top-color: var(--boot-primary);
       }
 
-      .fa-boot-orbit-inner {
+      .slim-boot-orbit-inner {
         position: absolute;
         inset: 7px;
         border-radius: 50%;
@@ -70,7 +70,7 @@
         border-bottom-color: color-mix(in oklab, var(--boot-primary) 55%, transparent);
       }
 
-      .fa-boot-badge {
+      .slim-boot-badge {
         position: relative;
         z-index: 1;
         width: 44px;
@@ -90,27 +90,27 @@
         justify-content: center;
       }
 
-      .fa-boot-badge svg {
+      .slim-boot-badge svg {
         width: 28px;
         height: 28px;
         display: block;
       }
 
-      .fa-boot-meta {
+      .slim-boot-meta {
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 10px;
       }
 
-      .fa-boot-title {
+      .slim-boot-title {
         font-size: 16px;
         font-weight: 700;
         letter-spacing: 0.04em;
         color: var(--boot-text);
       }
 
-      .fa-boot-rail {
+      .slim-boot-rail {
         position: relative;
         width: 124px;
         height: 3px;
@@ -119,7 +119,7 @@
         background: color-mix(in oklab, var(--boot-primary) 14%, transparent);
       }
 
-      .fa-boot-rail::after {
+      .slim-boot-rail::after {
         content: '';
         position: absolute;
         inset: 0 auto 0 0;
@@ -134,39 +134,39 @@
         transform: translateX(-110%);
       }
 
-      .fa-boot-sub {
+      .slim-boot-sub {
         font-size: 12px;
         letter-spacing: 0.06em;
         color: var(--boot-muted);
       }
 
       @media (prefers-reduced-motion: no-preference) {
-        .fa-boot-orbit-outer {
-          animation: faBootSpin 1.35s linear infinite;
+        .slim-boot-orbit-outer {
+          animation: slimBootSpin 1.35s linear infinite;
         }
 
-        .fa-boot-orbit-inner {
-          animation: faBootSpinRev 2.2s linear infinite;
+        .slim-boot-orbit-inner {
+          animation: slimBootSpinRev 2.2s linear infinite;
         }
 
-        .fa-boot-rail::after {
-          animation: faBootRail 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        .slim-boot-rail::after {
+          animation: slimBootRail 1.3s cubic-bezier(0.4, 0, 0.2, 1) infinite;
         }
       }
 
-      @keyframes faBootSpin {
+      @keyframes slimBootSpin {
         to {
           transform: rotate(360deg);
         }
       }
 
-      @keyframes faBootSpinRev {
+      @keyframes slimBootSpinRev {
         to {
           transform: rotate(-360deg);
         }
       }
 
-      @keyframes faBootRail {
+      @keyframes slimBootRail {
         0% {
           transform: translateX(-110%);
         }
@@ -200,11 +200,11 @@
   </head>
   <body>
     <div id="app">
-      <div class="fa-boot-splash" role="status" aria-live="polite">
-        <div class="fa-boot-stage" aria-hidden="true">
-          <span class="fa-boot-orbit-outer"></span>
-          <span class="fa-boot-orbit-inner"></span>
-          <span class="fa-boot-badge">
+      <div class="slim-boot-splash" role="status" aria-live="polite">
+        <div class="slim-boot-stage" aria-hidden="true">
+          <span class="slim-boot-orbit-outer"></span>
+          <span class="slim-boot-orbit-inner"></span>
+          <span class="slim-boot-badge">
             <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path
                 d="M12.2 9.6 H28.9 C29.9 9.6 30.4 10.7 29.8 11.48 L27.85 14.05 C27.5 14.5 26.95 14.75 26.35 14.75 H15.1 V17.55 H20.15 L17.35 22.45 H12.2 C10.98 22.45 10.0 21.47 10.0 20.25 V11.8 C10.0 10.58 10.98 9.6 12.2 9.6 Z"
@@ -218,10 +218,10 @@
             </svg>
           </span>
         </div>
-        <div class="fa-boot-meta">
-          <div class="fa-boot-title">SlimAdmin</div>
-          <div class="fa-boot-rail" aria-hidden="true"></div>
-          <div class="fa-boot-sub">正在启动工作台</div>
+        <div class="slim-boot-meta">
+          <div class="slim-boot-title">SlimAdmin</div>
+          <div class="slim-boot-rail" aria-hidden="true"></div>
+          <div class="slim-boot-sub">正在启动工作台</div>
         </div>
       </div>
     </div>

@@ -10,7 +10,7 @@ import {
   type UserMessageRecord
 } from '@/api/system'
 import { subscribeSuperviseStream, type SseAlertPayload } from '@/api/supervise/stream'
-import { openDialog } from '@/components/common/FaDialog'
+import { openDialog } from '@/components/common/SlimDialog'
 import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
@@ -72,7 +72,7 @@ async function handleOpenMessage(item: UserMessageRecord) {
             'div',
             {
               style:
-                'margin-bottom: 12px; font-size: 12.5px; color: var(--fa-text-muted); display: flex; gap: 12px;'
+                'margin-bottom: 12px; font-size: 12.5px; color: var(--slim-text-muted); display: flex; gap: 12px;'
             },
             [
               h('span', `${categoryLabel(item.category)} · ${item.senderName || '系统消息'}`),
@@ -98,7 +98,7 @@ async function handleOpenMessage(item: UserMessageRecord) {
             ])
           )
         }
-        return h('div', { style: 'line-height: 1.8; color: var(--fa-text-primary);' }, children)
+        return h('div', { style: 'line-height: 1.8; color: var(--slim-text-primary);' }, children)
       }
     }
   })
@@ -191,7 +191,7 @@ onBeforeUnmount(() => {
     placement="bottom-end"
     :width="380"
     trigger="click"
-    popper-class="fa-bell-popper"
+    popper-class="slim-bell-popper"
     @show="loadInbox"
   >
     <template #reference>
@@ -309,10 +309,10 @@ onBeforeUnmount(() => {
   position: relative;
   width: 34px;
   height: 34px;
-  border-radius: var(--fa-radius);
-  border: 1px solid var(--fa-border);
-  background: var(--fa-bg-subtle);
-  color: var(--fa-text-secondary);
+  border-radius: var(--slim-radius);
+  border: 1px solid var(--slim-border);
+  background: var(--slim-bg-subtle);
+  color: var(--slim-text-secondary);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -323,9 +323,9 @@ onBeforeUnmount(() => {
     background-color 0.16s ease;
 
   &:hover {
-    border-color: var(--fa-primary);
-    color: var(--fa-primary);
-    background: var(--fa-bg-surface);
+    border-color: var(--slim-primary);
+    color: var(--slim-primary);
+    background: var(--slim-bg-surface);
   }
 }
 
@@ -343,7 +343,7 @@ onBeforeUnmount(() => {
   font-weight: 700;
   line-height: 17px;
   text-align: center;
-  box-shadow: 0 0 0 2px var(--fa-bg-surface);
+  box-shadow: 0 0 0 2px var(--slim-bg-surface);
 }
 
 .bell-panel {
@@ -356,7 +356,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   padding-bottom: 10px;
-  border-bottom: 1px solid var(--fa-border);
+  border-bottom: 1px solid var(--slim-border);
 }
 
 .bell-tabs {
@@ -369,8 +369,8 @@ onBeforeUnmount(() => {
   padding: 4px 9px;
   border-radius: 6px;
   background: transparent;
-  color: var(--fa-text-secondary);
-  font-family: var(--fa-font-sans);
+  color: var(--slim-text-secondary);
+  font-family: var(--slim-font-sans);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
@@ -379,8 +379,8 @@ onBeforeUnmount(() => {
   gap: 5px;
 
   &.active {
-    background: var(--fa-primary-soft);
-    color: var(--fa-primary);
+    background: var(--slim-primary-soft);
+    color: var(--slim-primary);
     font-weight: 600;
   }
 }
@@ -389,7 +389,7 @@ onBeforeUnmount(() => {
   min-width: 16px;
   padding: 0 5px;
   border-radius: 999px;
-  background: var(--fa-primary);
+  background: var(--slim-primary);
   color: #ffffff;
   font-size: 11px;
   line-height: 16px;
@@ -403,8 +403,8 @@ onBeforeUnmount(() => {
   border: 0;
   padding: 3px 6px;
   background: transparent;
-  color: var(--fa-primary);
-  font-family: var(--fa-font-sans);
+  color: var(--slim-primary);
+  font-family: var(--slim-font-sans);
   font-size: 12.5px;
   display: inline-flex;
   align-items: center;
@@ -412,7 +412,7 @@ onBeforeUnmount(() => {
   cursor: pointer;
 
   &:disabled {
-    color: var(--fa-text-muted);
+    color: var(--slim-text-muted);
     cursor: not-allowed;
   }
 }
@@ -440,12 +440,12 @@ onBeforeUnmount(() => {
   transition: background-color 0.15s ease;
 
   &:hover {
-    background: var(--fa-bg-subtle);
+    background: var(--slim-bg-subtle);
   }
 
   &.is-unread .item-title {
     font-weight: 600;
-    color: var(--fa-text-primary);
+    color: var(--slim-text-primary);
   }
 }
 
@@ -454,7 +454,7 @@ onBeforeUnmount(() => {
   height: 7px;
   margin-top: 6px;
   border-radius: 50%;
-  background: var(--fa-primary);
+  background: var(--slim-primary);
   flex-shrink: 0;
 
   &.is-warn {
@@ -480,7 +480,7 @@ onBeforeUnmount(() => {
 
 .item-title {
   font-size: 13px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -491,8 +491,8 @@ onBeforeUnmount(() => {
   font-size: 11px;
   padding: 1px 6px;
   border-radius: 4px;
-  background: var(--fa-bg-subtle);
-  color: var(--fa-text-secondary);
+  background: var(--slim-bg-subtle);
+  color: var(--slim-text-secondary);
 
   &.is-warn {
     background: #fef2f2;
@@ -503,27 +503,27 @@ onBeforeUnmount(() => {
 .item-time {
   margin-top: 3px;
   font-size: 11.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
 .bell-empty {
   padding: 36px 12px;
   text-align: center;
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
 .bell-foot {
   padding-top: 8px;
-  border-top: 1px solid var(--fa-border);
+  border-top: 1px solid var(--slim-border);
   text-align: center;
 }
 
 .bell-more {
   border: 0;
   background: transparent;
-  color: var(--fa-primary);
-  font-family: var(--fa-font-sans);
+  color: var(--slim-primary);
+  font-family: var(--slim-font-sans);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;

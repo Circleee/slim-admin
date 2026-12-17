@@ -68,3 +68,11 @@
   pnpm check
   ```
   *(修改任何 `.vue` 模板或执行 `pnpm format` 后，严禁只跑 `pnpm typecheck`，必须通过 `pnpm build` / `pnpm check` 验证 Vite SFC 编译零报错。)*
+
+---
+
+## 4. 协作与运行约束（强制）
+
+- **全新项目原则（禁止兼容性与兜底代码）**：当前项目是**全新项目**，没有历史老库与旧版本包袱。开发与重构时**严禁**编写历史兼容代码、旧字段/旧编码/旧路由重定向兼容、启动时自迁移 `CREATE TABLE` / `ALTER TABLE` / 覆写种子数据的 `ApplicationRunner`、以及掩盖真实错误的无意义兜底逻辑（如 `catch (Exception ignored)` 吞错或把接口失败伪装成 `0`/空数据）；表结构与初始数据统一由 `server/sql/init.sql` 和 `server/sql/demo.sql` 维护，改动直接一步到位。
+- **不要主动启动后台服务**：除非用户明确要求，否则不要自行启动后端服务（如 `mvn spring-boot:run`）或前端开发服务（如 `pnpm dev`）；开发与修改后仅运行编译、测试及静态校验命令，服务启停由用户自行管理。
+- **不要主动询问 Git 操作**：任务完成后直接汇报改动与校验结果，不要主动询问是否需要 `git commit`、`git push`、查看 `git status/diff` 或切分支等 Git 操作；仅在用户明确要求时再执行相关操作。

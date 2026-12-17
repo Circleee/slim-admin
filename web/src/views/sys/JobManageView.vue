@@ -15,9 +15,9 @@ import {
   type JobLogRecord,
   type JobRecord
 } from '@/api/system'
-import FaPageShell from '@/components/common/FaPageShell.vue'
-import FaPagination from '@/components/common/FaPagination.vue'
-import type { TableColumnOption } from '@/components/common/FaTableToolbar.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
+import SlimPagination from '@/components/common/SlimPagination.vue'
+import type { TableColumnOption } from '@/components/common/SlimTableToolbar.vue'
 import { useFormDrawer } from '@/composables/useFormDrawer'
 import { useTablePage } from '@/composables/useTablePage'
 import { useUserStore } from '@/stores/user'
@@ -250,7 +250,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="定时任务"
@@ -314,7 +314,7 @@ onMounted(() => {
           width="155"
         >
           <template #default="{ row }">
-            <span class="fa-mono">{{ row.cronExpression }}</span>
+            <span class="slim-mono">{{ row.cronExpression }}</span>
           </template>
         </el-table-column>
         <el-table-column v-if="isColVisible('enabled')" label="状态" width="100" align="center">
@@ -333,14 +333,14 @@ onMounted(() => {
               <el-tag :type="row.lastRunStatus === 1 ? 'success' : 'danger'" effect="light">
                 {{ row.lastRunStatus === 1 ? '成功' : '失败' }}
               </el-tag>
-              <span class="fa-mono time-sub">{{ row.lastRunTime }}</span>
+              <span class="slim-mono time-sub">{{ row.lastRunTime }}</span>
             </div>
             <span v-else class="muted-text">尚未执行</span>
           </template>
         </el-table-column>
         <el-table-column v-if="isColVisible('nextRunTime')" label="下次执行" width="170">
           <template #default="{ row }">
-            <span v-if="row.nextRunTime" class="fa-mono">{{ row.nextRunTime }}</span>
+            <span v-if="row.nextRunTime" class="slim-mono">{{ row.nextRunTime }}</span>
             <span v-else class="muted-text">已暂停</span>
           </template>
         </el-table-column>
@@ -484,7 +484,7 @@ onMounted(() => {
                   <div class="log-expand">
                     <div>
                       <strong>任务参数：</strong>
-                      <span class="fa-mono">{{ row.jobParam || '无' }}</span>
+                      <span class="slim-mono">{{ row.jobParam || '无' }}</span>
                     </div>
                     <div>
                       <strong>执行结果：</strong>
@@ -521,19 +521,19 @@ onMounted(() => {
               <el-table-column prop="message" label="执行摘要" min-width="220" show-overflow-tooltip />
               <el-table-column label="耗时" width="90" align="right">
                 <template #default="{ row }">
-                  <span class="fa-mono">{{ row.costMs }}ms</span>
+                  <span class="slim-mono">{{ row.costMs }}ms</span>
                 </template>
               </el-table-column>
               <el-table-column prop="startTime" label="执行时间" width="170">
                 <template #default="{ row }">
-                  <span class="fa-mono">{{ row.startTime }}</span>
+                  <span class="slim-mono">{{ row.startTime }}</span>
                 </template>
               </el-table-column>
             </el-table>
           </div>
 
           <div class="log-pager">
-            <FaPagination
+            <SlimPagination
               v-model:page-num="logPageNum"
               v-model:page-size="logPageSize"
               :total="logTotal"
@@ -543,7 +543,7 @@ onMounted(() => {
         </div>
       </el-drawer>
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>
 
 <style lang="scss" scoped>
@@ -554,17 +554,17 @@ onMounted(() => {
 }
 .time-sub {
   font-size: 12.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 .muted-text {
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   font-size: 13px;
 }
 .field-hint {
   margin-top: 6px;
   font-size: 12.5px;
   line-height: 1.5;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .cron-presets {
   margin-top: 8px;
@@ -575,18 +575,18 @@ onMounted(() => {
 .preset-chip {
   padding: 3px 10px;
   border-radius: 99px;
-  border: 1px solid var(--fa-border);
-  background: var(--fa-bg-subtle);
-  color: var(--fa-text-secondary);
+  border: 1px solid var(--slim-border);
+  background: var(--slim-bg-subtle);
+  color: var(--slim-text-secondary);
   font-size: 12px;
   cursor: pointer;
   transition: all 0.14s ease;
 }
 .preset-chip:hover,
 .preset-chip.active {
-  border-color: var(--fa-primary);
-  background: var(--fa-primary-soft);
-  color: var(--fa-primary);
+  border-color: var(--slim-primary);
+  background: var(--slim-primary-soft);
+  color: var(--slim-primary);
 }
 
 .log-drawer-body {
@@ -621,7 +621,7 @@ onMounted(() => {
   flex-direction: column;
   gap: 8px;
   font-size: 13px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 .err-box {
   margin-top: 4px;
@@ -629,10 +629,10 @@ onMounted(() => {
 .err-pre {
   margin: 6px 0 0;
   padding: 10px 12px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
-  color: var(--fa-danger);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
+  color: var(--slim-danger);
   font-size: 12px;
   line-height: 1.5;
   white-space: pre-wrap;

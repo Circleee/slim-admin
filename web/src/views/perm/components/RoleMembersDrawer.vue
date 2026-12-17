@@ -10,8 +10,8 @@ import {
   type RoleMemberRecord,
   type RoleRecord
 } from '@/api/system'
-import FaPagination from '@/components/common/FaPagination.vue'
-import FaOrgTreeSelect from '@/components/common/FaOrgTreeSelect.vue'
+import SlimPagination from '@/components/common/SlimPagination.vue'
+import SlimOrgTreeSelect from '@/components/common/SlimOrgTreeSelect.vue'
 
 const emit = defineEmits<{
   changed: []
@@ -225,7 +225,7 @@ defineExpose({ open })
         style="width: 150px"
         @keyup.enter="searchAssignedMembers"
       />
-      <FaOrgTreeSelect
+      <SlimOrgTreeSelect
         v-model="memberQuery.orgId"
         placeholder="按机构筛选"
         width="180px"
@@ -260,14 +260,14 @@ defineExpose({ open })
       <el-table-column type="selection" width="46" />
       <el-table-column prop="username" label="登录账号" width="120">
         <template #default="{ row }">
-          <strong class="fa-mono">{{ row.username }}</strong>
+          <strong class="slim-mono">{{ row.username }}</strong>
         </template>
       </el-table-column>
       <el-table-column prop="realName" label="姓名" width="105" />
       <el-table-column prop="orgName" label="所属机构" min-width="150" show-overflow-tooltip />
       <el-table-column prop="phone" label="手机号" width="125">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.phone || '-' }}</span>
+          <span class="slim-mono">{{ row.phone || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="状态" width="80">
@@ -293,7 +293,7 @@ defineExpose({ open })
     </el-table>
 
     <div class="drawer-pager">
-      <FaPagination
+      <SlimPagination
         v-model:page-num="memberPageNum"
         v-model:page-size="memberPageSize"
         :total="memberTotal"
@@ -318,7 +318,7 @@ defineExpose({ open })
         style="width: 150px"
         @keyup.enter="searchUnassignedMembers"
       />
-      <FaOrgTreeSelect
+      <SlimOrgTreeSelect
         v-model="unQuery.orgId"
         placeholder="按机构筛选"
         width="180px"
@@ -339,14 +339,14 @@ defineExpose({ open })
       <el-table-column type="selection" width="46" />
       <el-table-column prop="username" label="登录账号" width="125">
         <template #default="{ row }">
-          <strong class="fa-mono">{{ row.username }}</strong>
+          <strong class="slim-mono">{{ row.username }}</strong>
         </template>
       </el-table-column>
       <el-table-column prop="realName" label="姓名" width="110" />
       <el-table-column prop="orgName" label="所属机构" min-width="150" show-overflow-tooltip />
       <el-table-column prop="phone" label="手机号" width="125">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.phone || '-' }}</span>
+          <span class="slim-mono">{{ row.phone || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="状态" width="80">
@@ -359,7 +359,7 @@ defineExpose({ open })
     </el-table>
 
     <div class="drawer-pager">
-      <FaPagination
+      <SlimPagination
         v-model:page-num="unPageNum"
         v-model:page-size="unPageSize"
         :total="unTotal"
@@ -377,7 +377,7 @@ defineExpose({ open })
   <el-dialog v-model="orgGrantVisible" :title="`按机构批量授权 · ${role?.roleName || ''}`" width="460px">
     <el-form label-position="top">
       <el-form-item label="目标机构" required>
-        <FaOrgTreeSelect v-model="orgGrantForm.orgId" placeholder="请选择要批量授权的机构" width="100%" />
+        <SlimOrgTreeSelect v-model="orgGrantForm.orgId" placeholder="请选择要批量授权的机构" width="100%" />
       </el-form-item>
       <el-form-item label="向下包含子机构">
         <el-switch v-model="orgGrantForm.includeChildren" />
@@ -413,11 +413,11 @@ defineExpose({ open })
   float: left;
   line-height: 32px;
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .switch-tip {
   margin-left: 10px;
   font-size: 12.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 </style>

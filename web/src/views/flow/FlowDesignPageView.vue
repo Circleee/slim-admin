@@ -12,7 +12,7 @@ import {
   type FlowTreeNode,
   type FlowVarSchema
 } from '@/api/flow'
-import FaFlowDesigner from '@/components/engines/FaFlow/FaFlowDesigner.vue'
+import SlimFlowDesigner from '@/components/engines/SlimFlow/SlimFlowDesigner.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -22,7 +22,7 @@ const savingDef = ref(false)
 const publishingDef = ref(false)
 const activeTab = ref<'graph' | 'meta'>('graph')
 const categories = ref<FlowCategoryRecord[]>([])
-const designerRef = ref<InstanceType<typeof FaFlowDesigner> | null>(null)
+const designerRef = ref<InstanceType<typeof SlimFlowDesigner> | null>(null)
 
 const designForm = reactive<{
   defId: string | null
@@ -203,7 +203,7 @@ onMounted(loadData)
         <el-button @click="handleBack">返回列表</el-button>
         <div class="title-wrap">
           <strong class="studio-title">{{ pageHeading }}</strong>
-          <span v-if="designForm.flowCode" class="fa-mono code-chip">{{ designForm.flowCode }}</span>
+          <span v-if="designForm.flowCode" class="slim-mono code-chip">{{ designForm.flowCode }}</span>
           <el-tag
             v-if="designForm.defId"
             :type="designForm.isPublish === 1 ? 'success' : 'warning'"
@@ -230,7 +230,7 @@ onMounted(loadData)
 
     <main class="studio-main">
       <div v-show="activeTab === 'graph'" class="graph-pane">
-        <FaFlowDesigner
+        <SlimFlowDesigner
           ref="designerRef"
           v-model="designForm.uiTree"
           :variables="designForm.varSchema"
@@ -244,7 +244,7 @@ onMounted(loadData)
       </div>
 
       <div v-show="activeTab === 'meta'" class="meta-pane">
-        <div class="fa-card meta-card">
+        <div class="slim-card meta-card">
           <div class="meta-section-title">流程基础配置</div>
           <el-form label-position="top">
             <div class="meta-grid">
@@ -288,7 +288,7 @@ onMounted(loadData)
               <el-button
                 type="primary"
                 plain
-                @click="designForm.varSchema.push({ key: '', label: '', type: 'number' })"
+                @click="designForm.varSchema.push({ key: '', label: '', type: 'number', required: true })"
               >
                 + 新增变量
               </el-button>
@@ -296,17 +296,24 @@ onMounted(loadData)
             <div v-for="(v, idx) in designForm.varSchema" :key="idx" class="var-row">
               <el-input v-model="v.key" placeholder="变量键（如 days）" style="width: 200px" />
               <el-input v-model="v.label" placeholder="中文名称（如 请假天数）" style="width: 220px" />
-              <el-select v-model="v.type" style="width: 150px">
+              <el-select v-model="v.type" style="width: 140px">
                 <el-option label="数值" value="number" />
                 <el-option label="文本" value="text" />
                 <el-option label="字典" value="dict" />
+                <el-option label="开关" value="boolean" />
               </el-select>
               <el-input
                 v-if="v.type === 'dict'"
                 v-model="v.dictType"
                 placeholder="字典类型编码"
-                style="width: 200px"
+                style="width: 180px"
               />
+              <el-checkbox
+                :model-value="v.required !== false"
+                @update:model-value="(val: unknown) => (v.required = Boolean(val))"
+              >
+                必填
+              </el-checkbox>
               <el-button link type="danger" @click="designForm.varSchema.splice(idx, 1)">删除</el-button>
             </div>
           </el-form>
@@ -322,15 +329,15 @@ onMounted(loadData)
   height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--fa-bg-canvas);
+  background: var(--slim-bg-canvas);
   overflow: hidden;
 }
 .studio-header {
   flex-shrink: 0;
   height: 58px;
   padding: 0 20px;
-  background: var(--fa-bg-surface);
-  border-bottom: 1px solid var(--fa-border);
+  background: var(--slim-bg-surface);
+  border-bottom: 1px solid var(--slim-border);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
@@ -350,7 +357,7 @@ onMounted(loadData)
 }
 .studio-title {
   font-size: 16px;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -358,10 +365,10 @@ onMounted(loadData)
 .code-chip {
   padding: 2px 8px;
   border-radius: 5px;
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
   font-size: 12.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 .header-center {
   display: flex;
@@ -394,9 +401,9 @@ onMounted(loadData)
 .meta-section-title {
   font-size: 15px;
   font-weight: 600;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
   padding-left: 10px;
-  border-left: 3px solid var(--fa-primary);
+  border-left: 3px solid var(--slim-primary);
   margin-bottom: 16px;
 }
 .meta-grid {

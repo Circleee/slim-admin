@@ -47,6 +47,7 @@ export interface FlowVarSchema {
   label: string
   type: 'text' | 'number' | 'dict' | 'boolean'
   dictType?: string
+  required?: boolean
 }
 
 export interface FlowTreeNode {

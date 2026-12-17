@@ -7,7 +7,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <div class="fa-card err-page">
+  <div class="slim-card err-page">
     <div class="err-code">403</div>
     <h2 class="err-title">{{ t('error.forbiddenTitle') }}</h2>
     <p class="err-desc">{{ t('error.forbiddenDesc') }}</p>
@@ -32,18 +32,18 @@ const { t } = useI18n()
   font-size: 64px;
   font-weight: 700;
   line-height: 1;
-  color: var(--fa-primary);
+  color: var(--slim-primary);
   letter-spacing: 2px;
 }
 .err-title {
   margin: 16px 0 8px;
   font-size: 20px;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .err-desc {
   margin: 0 0 24px;
   font-size: 14px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   max-width: 440px;
 }
 .err-actions {

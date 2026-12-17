@@ -13,7 +13,7 @@ import MenuTreeItems from './components/MenuTreeItems.vue'
 import MenuSearchModal from './components/MenuSearchModal.vue'
 import NotificationBell from './components/NotificationBell.vue'
 import IframeHost from './components/IframeHost.vue'
-import FaBrandLogo from '@/components/common/FaBrandLogo.vue'
+import SlimBrandLogo from '@/components/common/SlimBrandLogo.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -84,14 +84,14 @@ function resolveTabTitle(): string {
 // 单页切换进出场动效类（仅在菜单配置了进/出场动效时启用）
 const enterActiveClass = computed(() => {
   const enter = currentMenu.value?.enterTransition?.trim()
-  if (enter) return `fa-enter-${enter}`
-  if (leavingTransition.value) return 'fa-enter-fade'
+  if (enter) return `slim-enter-${enter}`
+  if (leavingTransition.value) return 'slim-enter-fade'
   return ''
 })
 
 const leaveActiveClass = computed(() => {
-  if (leavingTransition.value) return `fa-leave-${leavingTransition.value}`
-  if (currentMenu.value?.enterTransition?.trim()) return 'fa-leave-fade'
+  if (leavingTransition.value) return `slim-leave-${leavingTransition.value}`
+  if (currentMenu.value?.enterTransition?.trim()) return 'slim-leave-fade'
   return ''
 })
 
@@ -99,7 +99,7 @@ const leaveActiveClass = computed(() => {
 const viewWrapperCache = new Map<string, Component>()
 
 function toCacheName(fullPath: string, rev: number): string {
-  return `FaView_${fullPath.replace(/[^a-zA-Z0-9]/g, '_')}__${rev}`
+  return `SlimView_${fullPath.replace(/[^a-zA-Z0-9]/g, '_')}__${rev}`
 }
 
 const cachedIncludeNames = computed<string[]>(() =>
@@ -122,13 +122,13 @@ function resolveRouteView(comp: Component | undefined): Component | undefined {
   const keepAlive = currentMenu.value?.keepAlive !== false && !isCurrentIframe.value
   const cacheName = keepAlive
     ? toCacheName(fullPath, rev)
-    : `FaNoCache_${fullPath.replace(/[^a-zA-Z0-9]/g, '_')}__${rev}`
+    : `SlimNoCache_${fullPath.replace(/[^a-zA-Z0-9]/g, '_')}__${rev}`
   let wrapped = viewWrapperCache.get(cacheName)
   if (!wrapped) {
     wrapped = defineComponent({
       name: cacheName,
       setup() {
-        return () => h('div', { class: 'fa-route-stage' }, [h(comp)])
+        return () => h('div', { class: 'slim-route-stage' }, [h(comp)])
       }
     })
     if (keepAlive) {
@@ -270,11 +270,11 @@ async function handleLogout() {
     <!-- 左侧二级可折叠导航栏（side / mix 模式） -->
     <aside
       v-if="layout !== 'top'"
-      class="sidebar fa-glass-chrome"
+      class="sidebar slim-glass-chrome"
       :class="{ collapsed: themeStore.config.sidebarCollapsed }"
     >
       <div class="sidebar-brand" @click="router.push('/home')">
-        <FaBrandLogo :size="36" variant="solid" />
+        <SlimBrandLogo :size="36" variant="solid" />
         <div v-if="!themeStore.config.sidebarCollapsed" class="brand-meta">
           <div class="brand-name">SlimAdmin</div>
           <div class="brand-sub">{{ t('layout.subtitle') }}</div>
@@ -284,7 +284,7 @@ async function handleLogout() {
       <div class="nav-scroll">
         <el-menu
           ref="sideMenuRef"
-          class="fa-side-menu"
+          class="slim-side-menu"
           :default-active="activeMenuPath"
           :collapse="themeStore.config.sidebarCollapsed"
           :collapse-transition="false"
@@ -297,10 +297,10 @@ async function handleLogout() {
 
     <!-- 右侧主工作区列 -->
     <div class="main-col">
-      <header class="topbar fa-glass-chrome">
+      <header class="topbar slim-glass-chrome">
         <div class="topbar-left">
           <div v-if="layout === 'top'" class="top-brand" @click="router.push('/home')">
-            <FaBrandLogo :size="34" variant="solid" />
+            <SlimBrandLogo :size="34" variant="solid" />
             <strong class="brand-name">SlimAdmin</strong>
           </div>
 
@@ -321,7 +321,7 @@ async function handleLogout() {
           <el-menu
             v-if="layout === 'top'"
             ref="topMenuRef"
-            class="fa-top-menu"
+            class="slim-top-menu"
             mode="horizontal"
             :default-active="activeMenuPath"
             @select="handleMenuSelect"
@@ -437,8 +437,8 @@ async function handleLogout() {
 
 .sidebar {
   width: 242px;
-  background: var(--fa-bg-sidebar);
-  border-right: 1px solid var(--fa-border);
+  background: var(--slim-bg-sidebar);
+  border-right: 1px solid var(--slim-border);
   box-shadow: 1px 0 0 rgba(15, 23, 42, 0.02);
   display: flex;
   flex-direction: column;
@@ -460,7 +460,7 @@ async function handleLogout() {
 .sidebar-brand {
   height: 56px;
   padding: 0 16px;
-  border-bottom: 1px solid var(--fa-border);
+  border-bottom: 1px solid var(--slim-border);
   display: flex;
   align-items: center;
   gap: 11px;
@@ -483,14 +483,14 @@ async function handleLogout() {
 .brand-name {
   font-size: 16px;
   font-weight: 700;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
   letter-spacing: 0.02em;
   line-height: 1.18;
 }
 
 .brand-sub {
   font-size: 11.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   letter-spacing: 0.04em;
   margin-top: 2px;
 }
@@ -514,8 +514,8 @@ async function handleLogout() {
   @include flex-between(16px);
   height: 56px;
   padding: 0 22px;
-  background: var(--fa-bg-surface);
-  border-bottom: 1px solid var(--fa-border);
+  background: var(--slim-bg-surface);
+  border-bottom: 1px solid var(--slim-border);
   flex-shrink: 0;
 
   &-left {
@@ -539,10 +539,10 @@ async function handleLogout() {
   gap: 8px;
   height: 32px;
   padding: 0 10px 0 11px;
-  border-radius: var(--fa-radius);
-  border: 1px solid var(--fa-border);
-  background: var(--fa-bg-subtle);
-  color: var(--fa-text-muted);
+  border-radius: var(--slim-radius);
+  border: 1px solid var(--slim-border);
+  background: var(--slim-bg-subtle);
+  color: var(--slim-text-muted);
   font-size: 13px;
   cursor: pointer;
   transition:
@@ -551,13 +551,13 @@ async function handleLogout() {
     color 0.15s ease;
 
   &:hover {
-    border-color: color-mix(in oklab, var(--fa-primary) 45%, var(--fa-border));
-    background: var(--fa-bg-surface);
-    color: var(--fa-text-primary);
+    border-color: color-mix(in oklab, var(--slim-primary) 45%, var(--slim-border));
+    background: var(--slim-bg-surface);
+    color: var(--slim-text-primary);
   }
 
   &:focus-visible {
-    outline: 2px solid var(--fa-primary);
+    outline: 2px solid var(--slim-primary);
     outline-offset: 1px;
   }
 
@@ -573,21 +573,21 @@ async function handleLogout() {
 
 .top-search-icon {
   font-size: 14px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 
 .top-search-kbd {
   padding: 1px 5px;
   border-radius: 4px;
-  border: 1px solid var(--fa-border);
-  background: var(--fa-bg-surface);
+  border: 1px solid var(--slim-border);
+  background: var(--slim-bg-surface);
   font-family: Consolas, monospace;
   font-size: 11px;
   line-height: 1.3;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
-.fa-top-menu {
+.slim-top-menu {
   flex: 1;
   min-width: 0;
 }
@@ -604,18 +604,18 @@ async function handleLogout() {
   @include flex-center;
   width: 34px;
   height: 34px;
-  border-radius: var(--fa-radius);
+  border-radius: var(--slim-radius);
   border: 1px solid transparent;
   background: transparent;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   cursor: pointer;
   transition:
     background-color 0.15s ease,
     color 0.15s ease;
 
   &:hover {
-    background: var(--fa-bg-subtle);
-    color: var(--fa-primary);
+    background: var(--slim-bg-subtle);
+    color: var(--slim-primary);
   }
 }
 
@@ -636,10 +636,10 @@ async function handleLogout() {
   white-space: nowrap;
   height: 36px;
   padding: 0 14px;
-  border-radius: var(--fa-radius);
+  border-radius: var(--slim-radius);
   border: none;
   background: transparent;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   font-size: 14px;
   font-weight: 500;
   display: inline-flex;
@@ -651,13 +651,13 @@ async function handleLogout() {
     color 0.15s ease;
 
   &:hover {
-    background: var(--fa-bg-subtle);
-    color: var(--fa-text-primary);
+    background: var(--slim-bg-subtle);
+    color: var(--slim-text-primary);
   }
 
   &.active {
-    background: var(--fa-primary-soft);
-    color: var(--fa-primary);
+    background: var(--slim-primary-soft);
+    color: var(--slim-primary);
     font-weight: 600;
   }
 }
@@ -669,15 +669,15 @@ async function handleLogout() {
   font-size: 14px;
 
   &-group {
-    color: var(--fa-text-muted);
+    color: var(--slim-text-muted);
   }
 
   &-sep {
-    color: var(--fa-border-strong);
+    color: var(--slim-border-strong);
   }
 
   &-current {
-    color: var(--fa-text-primary);
+    color: var(--slim-text-primary);
     font-weight: 600;
   }
 }
@@ -696,8 +696,8 @@ async function handleLogout() {
     background-color 0.16s ease;
 
   &:hover {
-    border-color: var(--fa-border);
-    background: var(--fa-bg-subtle);
+    border-color: var(--slim-border);
+    background: var(--slim-bg-subtle);
   }
 }
 
@@ -706,11 +706,15 @@ async function handleLogout() {
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: linear-gradient(135deg, var(--fa-primary), color-mix(in oklab, var(--fa-primary) 78%, #0f172a));
+  background: linear-gradient(
+    135deg,
+    var(--slim-primary),
+    color-mix(in oklab, var(--slim-primary) 78%, #0f172a)
+  );
   color: #fff;
   font-size: 13px;
   font-weight: 700;
-  box-shadow: 0 2px 6px color-mix(in oklab, var(--fa-primary) 26%, transparent);
+  box-shadow: 0 2px 6px color-mix(in oklab, var(--slim-primary) 26%, transparent);
 }
 
 .top-user-text {
@@ -722,17 +726,17 @@ async function handleLogout() {
 .top-username {
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 
 .top-account {
   font-size: 11.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
 .top-caret {
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
 .workspace {
@@ -740,7 +744,7 @@ async function handleLogout() {
   min-height: 0;
   width: 100%;
   overflow-y: auto;
-  padding: var(--fa-pad, 20px);
+  padding: var(--slim-pad, 20px);
 
   &.is-iframe {
     padding: 0;
@@ -752,7 +756,7 @@ async function handleLogout() {
   width: 100%;
   height: 100%;
 
-  :deep(.fa-route-stage) {
+  :deep(.slim-route-stage) {
     width: 100%;
     height: 100%;
   }

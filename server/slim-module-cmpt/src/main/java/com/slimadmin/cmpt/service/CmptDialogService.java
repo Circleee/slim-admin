@@ -17,6 +17,7 @@ import com.slimadmin.system.service.DynamicDataSourceManager;
 import com.slimadmin.system.service.SystemCacheService;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -29,6 +30,7 @@ import java.util.stream.Collectors;
 /**
  * 自定义选择弹窗模型配置与运行时查询引擎服务
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CmptDialogService {
@@ -440,7 +442,8 @@ public class CmptDialogService {
         if (raw == null || raw.isBlank()) return List.of();
         try {
             return objectMapper.readValue(raw, typeRef);
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            log.warn("解析选择弹窗配置 JSON 失败：raw={}, err={}", raw, e.getMessage());
             return List.of();
         }
     }
@@ -449,7 +452,7 @@ public class CmptDialogService {
         try {
             return objectMapper.writeValueAsString(obj);
         } catch (Exception e) {
-            return "[]";
+            throw new IllegalStateException("序列化选择弹窗配置 JSON 失败", e);
         }
     }
 }

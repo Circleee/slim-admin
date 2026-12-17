@@ -10,8 +10,8 @@ import {
   updateNotifyChannelApi,
   type NotifyChannelRecord
 } from '@/api/system'
-import FaPageShell from '@/components/common/FaPageShell.vue'
-import type { TableColumnOption } from '@/components/common/FaTableToolbar.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
+import type { TableColumnOption } from '@/components/common/SlimTableToolbar.vue'
 import { useFormDrawer } from '@/composables/useFormDrawer'
 import { useTablePage } from '@/composables/useTablePage'
 
@@ -164,7 +164,7 @@ function typeLabel(type: string) {
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="通知通道"
@@ -215,7 +215,7 @@ function typeLabel(type: string) {
         </el-table-column>
         <el-table-column v-if="isColVisible('channelCode')" prop="channelCode" label="通道编码" width="160">
           <template #default="{ row }">
-            <span class="fa-mono">{{ row.channelCode }}</span>
+            <span class="slim-mono">{{ row.channelCode }}</span>
           </template>
         </el-table-column>
         <el-table-column v-if="isColVisible('channelType')" label="通道类型" width="120">
@@ -250,7 +250,7 @@ function typeLabel(type: string) {
         />
         <el-table-column v-if="isColVisible('updateTime')" prop="updateTime" label="更新时间" width="175">
           <template #default="{ row }">
-            <span class="fa-mono">{{ row.updateTime || '-' }}</span>
+            <span class="slim-mono">{{ row.updateTime || '-' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="210" fixed="right">
@@ -344,5 +344,5 @@ function typeLabel(type: string) {
         </template>
       </el-dialog>
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>

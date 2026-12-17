@@ -2,28 +2,28 @@
 import { onMounted, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { fetchLstabPage, type LstabSummary } from '@/api/cmpt'
-import FaLsTab from '@/components/engines/FaLsTab/FaLsTab.vue'
+import SlimLsTab from '@/components/engines/SlimLsTab/SlimLsTab.vue'
 import { copyHelpCode } from './helpUtils'
 
 const lstabOptions = ref<LstabSummary[]>([])
 const demoListCode = ref('demo:user:list')
 const demoActionLog = ref('')
-const demoLsTabRef = ref<InstanceType<typeof FaLsTab> | null>(null)
+const demoLsTabRef = ref<InstanceType<typeof SlimLsTab> | null>(null)
 
 const CODE_LSTAB_BASIC = `<script setup lang="ts">
-import FaLsTab from '@/components/engines/FaLsTab/FaLsTab.vue'
+import SlimLsTab from '@/components/engines/SlimLsTab/SlimLsTab.vue'
 ${'</'}script>
 
 <template>
   <!-- 最简接入：只需传入「列表模型」中配置的 listCode -->
-  <FaLsTab code="demo:user:list" />
+  <SlimLsTab code="demo:user:list" />
 </template>`
 
 const CODE_LSTAB_ADV = `<script setup lang="ts">
 import { ref } from 'vue'
-import FaLsTab from '@/components/engines/FaLsTab/FaLsTab.vue'
+import SlimLsTab from '@/components/engines/SlimLsTab/SlimLsTab.vue'
 
-const tabRef = ref<InstanceType<typeof FaLsTab> | null>(null)
+const tabRef = ref<InstanceType<typeof SlimLsTab> | null>(null)
 const currentOrgId = ref('100001')
 
 function onAction(payload: { code: string; row?: Record<string, unknown>; selection: Record<string, unknown>[] }) {
@@ -38,7 +38,7 @@ function refreshAfterSave() {
 ${'</'}script>
 
 <template>
-  <FaLsTab
+  <SlimLsTab
     ref="tabRef"
     code="demo:user:list"
     :extra-params="{ orgId: currentOrgId }"
@@ -55,7 +55,7 @@ ${'</'}script>
         已选 {{ selection.length }} 条
       </el-button>
     </template>
-  </FaLsTab>
+  </SlimLsTab>
 </template>`
 
 const LSTAB_PROPS = [
@@ -133,7 +133,7 @@ onMounted(loadDemoModels)
 
 <template>
   <div class="doc-stack">
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>1. 三步零代码生成业务列表</h3>
@@ -157,17 +157,17 @@ onMounted(loadDemoModels)
           <div class="step-num">第三步</div>
           <div class="step-title">页面复用或直接挂菜单</div>
           <div class="step-desc">
-            在 Vue 页面引入 &lt;FaLsTab code="列表标识" /&gt;，或在菜单管理直接关联列表模型（路由
+            在 Vue 页面引入 &lt;SlimLsTab code="列表标识" /&gt;，或在菜单管理直接关联列表模型（路由
             /table?key=列表标识）零代码上线。
           </div>
         </div>
       </div>
     </div>
 
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
-        <h3>2. FaLsTab 在线实时演示</h3>
+        <h3>2. SlimLsTab 在线实时演示</h3>
         <div class="demo-switcher">
           <span>选择列表模型：</span>
           <el-select v-model="demoListCode" style="width: 260px">
@@ -192,7 +192,7 @@ onMounted(loadDemoModels)
       </div>
       <div class="live-lstab-wrap">
         <div v-if="demoActionLog" class="action-log-bar">{{ demoActionLog }}</div>
-        <FaLsTab
+        <SlimLsTab
           ref="demoLsTabRef"
           :code="demoListCode"
           :fill-height="false"
@@ -203,7 +203,7 @@ onMounted(loadDemoModels)
     </div>
 
     <div class="code-two-col">
-      <div class="fa-card doc-card">
+      <div class="slim-card doc-card">
         <div class="doc-head">
           <span class="title-bar" />
           <h3>3. 基础接入（3 行代码渲染完整列表）</h3>
@@ -214,7 +214,7 @@ onMounted(loadDemoModels)
         <pre class="code-block"><code>{{ CODE_LSTAB_BASIC }}</code></pre>
       </div>
 
-      <div class="fa-card doc-card">
+      <div class="slim-card doc-card">
         <div class="doc-head">
           <span class="title-bar" />
           <h3>4. 进阶接入（自定义插槽 / 透传参数 / 事件回调）</h3>
@@ -226,10 +226,10 @@ onMounted(loadDemoModels)
       </div>
     </div>
 
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
-        <h3>5. FaLsTab API 参考（Props / Events / Slots / 方法）</h3>
+        <h3>5. SlimLsTab API 参考（Props / Events / Slots / 方法）</h3>
       </div>
       <div class="doc-tables">
         <div class="sub-h4">Props 属性</div>
@@ -263,7 +263,7 @@ onMounted(loadDemoModels)
           </el-table-column>
           <el-table-column prop="params" label="参数 / 作用域" width="240">
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.params }}</span>
+              <span class="slim-mono">{{ row.params }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="desc" label="说明" min-width="240" />

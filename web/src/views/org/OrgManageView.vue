@@ -13,10 +13,10 @@ import {
   type AreaNode,
   type OrgRecord
 } from '@/api/system'
-import FaDictSelect from '@/components/common/FaDictSelect.vue'
-import FaExcelImportDialog from '@/components/common/FaExcelImportDialog.vue'
-import FaPagination from '@/components/common/FaPagination.vue'
-import FaOrgTreeSelect from '@/components/common/FaOrgTreeSelect.vue'
+import SlimDictSelect from '@/components/common/SlimDictSelect.vue'
+import SlimExcelImportDialog from '@/components/common/SlimExcelImportDialog.vue'
+import SlimPagination from '@/components/common/SlimPagination.vue'
+import SlimOrgTreeSelect from '@/components/common/SlimOrgTreeSelect.vue'
 import { useTablePage } from '@/composables/useTablePage'
 import { useUserStore } from '@/stores/user'
 
@@ -27,13 +27,15 @@ let treeSeq = 0
 const saving = ref(false)
 const exporting = ref(false)
 const importVisible = ref(false)
-const activeArea = ref({ id: '', code: '', name: '全部区域' })
+const activeArea = ref({ id: 'ALL', code: '', name: '全部区域' })
 
 const flatAreaOptions = computed(() => {
   const result: { code: string; name: string }[] = []
   const walk = (nodes: AreaNode[]) => {
     for (const n of nodes) {
-      result.push({ code: n.code, name: n.name })
+      if (n.code) {
+        result.push({ code: n.code, name: n.name })
+      }
       if (n.children && n.children.length) walk(n.children)
     }
   }
@@ -207,9 +209,9 @@ onMounted(loadTree)
 
 <template>
   <div class="org-split">
-    <div class="fa-card tree-panel">
+    <div class="slim-card tree-panel">
       <div class="panel-head">
-        <span class="fa-display-title panel-title">行政区划树</span>
+        <span class="slim-display-title panel-title">行政区划树</span>
       </div>
       <div v-loading="treeLoading" class="tree-body">
         <el-tree
@@ -224,7 +226,7 @@ onMounted(loadTree)
           <template #default="{ data }">
             <div class="tree-node">
               <span>{{ data.name }}</span>
-              <span class="fa-mono tree-cnt">{{ data.orgCount }}</span>
+              <span class="slim-mono tree-cnt">{{ data.orgCount }}</span>
             </div>
           </template>
         </el-tree>
@@ -232,7 +234,7 @@ onMounted(loadTree)
     </div>
 
     <div class="right-col">
-      <div class="fa-card filter-bar">
+      <div class="slim-card filter-bar">
         <el-input
           v-model="query.orgCode"
           placeholder="机构编号..."
@@ -257,16 +259,16 @@ onMounted(loadTree)
         </div>
       </div>
 
-      <div class="fa-card table-wrap">
+      <div class="slim-card table-wrap">
         <div class="panel-head">
-          <span class="fa-display-title panel-title">组织机构 · {{ activeArea.name }}</span>
+          <span class="slim-display-title panel-title">组织机构 · {{ activeArea.name }}</span>
           <span class="panel-sub">共 {{ total }} 条</span>
         </div>
         <div class="table-body">
           <el-table v-loading="loading" :data="orgList" height="100%" style="width: 100%" stripe>
             <el-table-column prop="orgCode" label="机构编号" width="150">
               <template #default="{ row }">
-                <span class="fa-mono">{{ row.orgCode }}</span>
+                <span class="slim-mono">{{ row.orgCode }}</span>
               </template>
             </el-table-column>
             <el-table-column prop="orgName" label="机构名称" min-width="200">
@@ -290,7 +292,7 @@ onMounted(loadTree)
             </el-table-column>
             <el-table-column prop="createTime" label="创建时间" width="160">
               <template #default="{ row }">
-                <span class="fa-mono">{{ row.createTime }}</span>
+                <span class="slim-mono">{{ row.createTime }}</span>
               </template>
             </el-table-column>
             <el-table-column label="操作" width="136" fixed="right">
@@ -304,7 +306,7 @@ onMounted(loadTree)
           </el-table>
         </div>
         <div class="table-pager">
-          <FaPagination
+          <SlimPagination
             v-model:page-num="pageNum"
             v-model:page-size="pageSize"
             :total="total"
@@ -322,7 +324,7 @@ onMounted(loadTree)
     >
       <el-form label-position="top">
         <el-form-item label="上级机构">
-          <FaOrgTreeSelect v-model="form.parentId" placeholder="留空表示顶级机构" />
+          <SlimOrgTreeSelect v-model="form.parentId" placeholder="留空表示顶级机构" />
         </el-form-item>
         <el-form-item label="机构编号" required>
           <el-input v-model="form.orgCode" :disabled="isEdit" placeholder="如：ORG-SZ-001" />
@@ -342,7 +344,7 @@ onMounted(loadTree)
           </el-select>
         </el-form-item>
         <el-form-item label="机构类型">
-          <FaDictSelect v-model="form.orgType" dict-type="sys_org_type" placeholder="请选择机构类型" />
+          <SlimDictSelect v-model="form.orgType" dict-type="sys_org_type" placeholder="请选择机构类型" />
         </el-form-item>
         <el-form-item label="机构简称">
           <el-input v-model="form.shortName" placeholder="如：华南研发" />
@@ -357,7 +359,7 @@ onMounted(loadTree)
       </template>
     </el-drawer>
 
-    <FaExcelImportDialog
+    <SlimExcelImportDialog
       v-model="importVisible"
       title="批量导入组织机构"
       hint="支持按「上级机构编号」自动建立层级关系；同一文件中请将上级机构排在子机构之前。"
@@ -386,7 +388,7 @@ onMounted(loadTree)
 .panel-head {
   flex-shrink: 0;
   padding: 14px 18px;
-  border-bottom: 1px solid var(--fa-border);
+  border-bottom: 1px solid var(--slim-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -397,7 +399,7 @@ onMounted(loadTree)
 }
 .panel-sub {
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .tree-body {
   padding: 8px;
@@ -415,7 +417,7 @@ onMounted(loadTree)
 }
 .tree-cnt {
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .right-col {
   display: flex;
@@ -452,6 +454,6 @@ onMounted(loadTree)
 .table-pager {
   flex-shrink: 0;
   padding: 10px 16px;
-  border-top: 1px solid var(--fa-border);
+  border-top: 1px solid var(--slim-border);
 }
 </style>

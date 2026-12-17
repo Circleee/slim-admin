@@ -171,11 +171,11 @@ public class DebeziumEmbeddedAdapter implements CdcCollectorAdapter {
 
         String safeCode = sanitizeName(source.getSourceCode());
         Properties props = new Properties();
-        props.setProperty("name", "fa-debezium-" + safeCode);
+        props.setProperty("name", "slim-debezium-" + safeCode);
         props.setProperty("offset.storage", "org.apache.kafka.connect.storage.FileOffsetBackingStore");
         props.setProperty("offset.storage.file.filename", dataDir.resolve("offsets-" + source.getId() + ".dat").toAbsolutePath().toString());
         props.setProperty("offset.flush.interval.ms", "5000");
-        props.setProperty("topic.prefix", "fa_cdc_" + safeCode);
+        props.setProperty("topic.prefix", "slim_cdc_" + safeCode);
         props.setProperty("database.hostname", spec.host());
         props.setProperty("database.port", String.valueOf(spec.port()));
         props.setProperty("database.user", spec.username());
@@ -198,7 +198,7 @@ public class DebeziumEmbeddedAdapter implements CdcCollectorAdapter {
             props.setProperty("connector.class", "io.debezium.connector.postgresql.PostgresConnector");
             props.setProperty("database.dbname", spec.database());
             props.setProperty("plugin.name", "pgoutput");
-            props.setProperty("slot.name", ("fa_cdc_" + safeCode).toLowerCase(Locale.ROOT));
+            props.setProperty("slot.name", ("slim_cdc_" + safeCode).toLowerCase(Locale.ROOT));
             props.setProperty("publication.autocreate.mode", "filtered");
             props.setProperty("snapshot.mode", "no_data");
         }
@@ -222,7 +222,7 @@ public class DebeziumEmbeddedAdapter implements CdcCollectorAdapter {
                 .build();
 
         ExecutorService executor = Executors.newSingleThreadExecutor(r -> {
-            Thread t = new Thread(r, "fa-debezium-" + safeCode);
+            Thread t = new Thread(r, "slim-debezium-" + safeCode);
             t.setDaemon(true);
             return t;
         });

@@ -17,7 +17,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   'update:visible': [val: boolean]
   changed: [nextModuleCode?: string]
-  'copy-url': [moduleCode: string]
 }>()
 
 const moduleFormVisible = ref(false)
@@ -115,26 +114,24 @@ async function handleDeleteModule(row: MenuModuleRecord) {
     @update:model-value="emit('update:visible', $event)"
   >
     <div class="mod-drawer-head">
-      <span class="mod-drawer-tip">
-        每个菜单模块维护一套独立菜单树，前台应用凭模块编码调用统一菜单权限接口即可完成对接。
-      </span>
+      <span class="mod-drawer-tip">每个菜单模块维护一套独立的菜单与权限树。</span>
       <el-button v-perm="'sys:menu:add'" type="primary" @click="openCreateModule">+ 新增模块</el-button>
     </div>
 
     <el-table :data="modules" stripe style="width: 100%">
-      <el-table-column prop="moduleName" label="模块名称" min-width="130">
+      <el-table-column prop="moduleName" label="模块名称" min-width="140">
         <template #default="{ row }">
           <strong>{{ row.moduleName }}</strong>
         </template>
       </el-table-column>
-      <el-table-column prop="moduleCode" label="模块编码" width="130">
+      <el-table-column prop="moduleCode" label="模块编码" width="120">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.moduleCode }}</span>
+          <span class="slim-mono">{{ row.moduleCode }}</span>
         </template>
       </el-table-column>
       <el-table-column prop="menuCount" label="菜单数" width="85" align="center">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.menuCount }}</span>
+          <span class="slim-mono">{{ row.menuCount }}</span>
         </template>
       </el-table-column>
       <el-table-column label="状态" width="85" align="center">
@@ -144,10 +141,9 @@ async function handleDeleteModule(row: MenuModuleRecord) {
           </el-tag>
         </template>
       </el-table-column>
-      <el-table-column prop="sortNo" label="排序" width="70" align="center" />
-      <el-table-column label="操作" width="170" fixed="right">
+      <el-table-column prop="sortNo" label="排序" width="75" align="center" />
+      <el-table-column label="操作" width="120" align="center">
         <template #default="{ row }">
-          <el-button link type="primary" @click="emit('copy-url', row.moduleCode)">接入地址</el-button>
           <el-button v-perm="'sys:menu:edit'" link type="primary" @click="openEditModule(row)">
             编辑
           </el-button>
@@ -188,12 +184,7 @@ async function handleDeleteModule(row: MenuModuleRecord) {
         <el-switch v-model="moduleForm.disabled" :disabled="moduleForm.moduleCode === 'admin'" />
       </el-form-item>
       <el-form-item label="备注说明">
-        <el-input
-          v-model="moduleForm.remark"
-          type="textarea"
-          :rows="3"
-          placeholder="简要说明该模块对应的前台系统"
-        />
+        <el-input v-model="moduleForm.remark" type="textarea" :rows="3" placeholder="简要说明该模块的用途" />
       </el-form-item>
     </el-form>
     <template #footer>
@@ -213,7 +204,7 @@ async function handleDeleteModule(row: MenuModuleRecord) {
 }
 .mod-drawer-tip {
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   line-height: 1.5;
 }
 </style>

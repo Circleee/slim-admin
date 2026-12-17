@@ -127,7 +127,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="tabs-bar fa-glass-chrome">
+  <div class="tabs-bar slim-glass-chrome">
     <div class="tabs-scroll">
       <div
         v-for="tab in tabsStore.tabs"
@@ -213,8 +213,8 @@ onBeforeUnmount(() => {
 .tabs-bar {
   height: 40px;
   padding: 0 14px 0 18px;
-  border-bottom: 1px solid var(--fa-border);
-  background: var(--fa-bg-subtle);
+  border-bottom: 1px solid var(--slim-border);
+  background: var(--slim-bg-subtle);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -237,14 +237,14 @@ onBeforeUnmount(() => {
 .tab-chip {
   height: 28px;
   padding: 0 11px;
-  border-radius: var(--fa-radius);
+  border-radius: var(--slim-radius);
   border: 1px solid transparent;
   background: transparent;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   cursor: pointer;
   white-space: nowrap;
   user-select: none;
@@ -255,14 +255,14 @@ onBeforeUnmount(() => {
     border-color 0.15s ease;
 
   &:hover {
-    color: var(--fa-text-primary);
-    background: color-mix(in oklab, var(--fa-bg-surface) 72%, transparent);
+    color: var(--slim-text-primary);
+    background: color-mix(in oklab, var(--slim-bg-surface) 72%, transparent);
   }
 
   &.active {
-    background: var(--fa-bg-surface);
-    border-color: var(--fa-border);
-    color: var(--fa-primary);
+    background: var(--slim-bg-surface);
+    border-color: var(--slim-border);
+    color: var(--slim-primary);
     font-weight: 600;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
   }
@@ -279,8 +279,8 @@ onBeforeUnmount(() => {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--fa-primary);
-  box-shadow: 0 0 0 2.5px var(--fa-primary-soft);
+  background: var(--slim-primary);
+  box-shadow: 0 0 0 2.5px var(--slim-primary-soft);
 }
 
 .tab-more {
@@ -303,8 +303,8 @@ onBeforeUnmount(() => {
 
   &:hover {
     opacity: 1 !important;
-    background: var(--fa-border);
-    color: var(--fa-text-primary);
+    background: var(--slim-border);
+    color: var(--slim-text-primary);
   }
 }
 
@@ -323,8 +323,8 @@ onBeforeUnmount(() => {
 
   &:hover {
     opacity: 1;
-    background: var(--fa-border);
-    color: var(--fa-text-primary);
+    background: var(--slim-border);
+    color: var(--slim-text-primary);
   }
 }
 </style>
@@ -337,11 +337,11 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: 5px 0;
   list-style: none;
-  background: var(--fa-bg-surface, #ffffff);
-  border: 1px solid var(--fa-border-strong, #e2e8f0);
-  border-radius: var(--fa-radius, 6px);
+  background: var(--slim-bg-surface, #ffffff);
+  border: 1px solid var(--slim-border-strong, #e2e8f0);
+  border-radius: var(--slim-radius, 6px);
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
-  font-family: var(--fa-font-sans);
+  font-family: var(--slim-font-sans);
   font-size: 13px;
 
   li {
@@ -349,19 +349,19 @@ onBeforeUnmount(() => {
     align-items: center;
     gap: 8px;
     padding: 7px 14px;
-    color: var(--fa-text-primary, #1e293b);
+    color: var(--slim-text-primary, #1e293b);
     cursor: pointer;
     transition:
       background-color 0.12s ease,
       color 0.12s ease;
 
     &:hover:not(.disabled):not(.divider) {
-      background: var(--fa-primary-soft);
-      color: var(--fa-primary);
+      background: var(--slim-primary-soft);
+      color: var(--slim-primary);
     }
 
     &.disabled {
-      color: var(--fa-text-muted, #94a3b8);
+      color: var(--slim-text-muted, #94a3b8);
       opacity: 0.55;
       cursor: not-allowed;
     }
@@ -370,7 +370,7 @@ onBeforeUnmount(() => {
       height: 1px;
       margin: 4px 0;
       padding: 0;
-      background: var(--fa-border, #e2e8f0);
+      background: var(--slim-border, #e2e8f0);
       cursor: default;
     }
   }

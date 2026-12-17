@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import zhCn from 'element-plus/es/locale/lang/zh-cn'
 import en from 'element-plus/es/locale/lang/en'
-import FaDialogHost from '@/components/common/FaDialog/FaDialogHost.vue'
+import SlimDialogHost from '@/components/common/SlimDialog/SlimDialogHost.vue'
 import RouteProgressBar from '@/layout/components/RouteProgressBar.vue'
 import { useThemeStore } from '@/stores/theme'
 
@@ -16,6 +16,6 @@ const elLocale = computed(() => (locale.value === 'en-US' ? en : zhCn))
   <el-config-provider :locale="elLocale">
     <RouteProgressBar />
     <router-view />
-    <FaDialogHost />
+    <SlimDialogHost />
   </el-config-provider>
 </template>

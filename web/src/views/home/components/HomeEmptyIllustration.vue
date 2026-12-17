@@ -168,55 +168,55 @@ withDefaults(
 
 /* 统一线性双色语义 Token（自动适配 4 套视觉风格与自定义主色） */
 .fill-surface {
-  fill: var(--fa-bg-surface);
+  fill: var(--slim-bg-surface);
 }
 .fill-soft {
-  fill: var(--fa-primary-soft);
+  fill: var(--slim-primary-soft);
 }
 .fill-primary {
-  fill: var(--fa-primary);
+  fill: var(--slim-primary);
 }
 .fill-success {
-  fill: var(--fa-success);
+  fill: var(--slim-success);
 }
 .fill-success-soft {
-  fill: var(--fa-success-soft);
+  fill: var(--slim-success-soft);
 }
 .fill-border-strong {
-  fill: var(--fa-border-strong);
+  fill: var(--slim-border-strong);
 }
 .fill-shadow {
-  fill: var(--fa-border);
+  fill: var(--slim-border);
   opacity: 0.72;
 }
 
 .stroke-primary {
-  stroke: var(--fa-primary);
+  stroke: var(--slim-primary);
   stroke-width: 1.65;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .stroke-primary-thin {
-  stroke: var(--fa-primary);
+  stroke: var(--slim-primary);
   stroke-width: 1.35;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .stroke-primary-muted {
-  stroke: var(--fa-primary);
+  stroke: var(--slim-primary);
   stroke-opacity: 0.45;
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .stroke-border {
-  stroke: var(--fa-border);
+  stroke: var(--slim-border);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .stroke-border-strong {
-  stroke: var(--fa-border-strong);
+  stroke: var(--slim-border-strong);
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;

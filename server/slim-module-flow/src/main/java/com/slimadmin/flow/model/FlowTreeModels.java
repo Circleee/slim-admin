@@ -82,6 +82,8 @@ public final class FlowTreeModels {
         /** text / number / dict / boolean */
         private String type = "text";
         private String dictType;
+        /** 默认必填，显式设置为 false 时允许留空 */
+        private Boolean required = true;
     }
 
     @Data

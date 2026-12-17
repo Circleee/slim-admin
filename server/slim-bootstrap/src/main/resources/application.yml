@@ -55,8 +55,9 @@ mybatis-plus:
 # Sa-Token 统一认证配置（当前使用内置内存会话，后续启用 Redis 即可无缝切换）
 sa-token:
   token-name: satoken
-  timeout: 43200
-  active-timeout: 7200
+  timeout: -1
+  active-timeout: 21600
+  auto-renew: true
   is-concurrent: true
   is-share: false
   token-style: uuid

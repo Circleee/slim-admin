@@ -10,7 +10,7 @@ import {
   type RuleSimulateResult
 } from '@/api/cmpt'
 import type { OrgTreeNode } from '@/api/system'
-import FaDialogPicker from '@/components/common/FaDialogPicker.vue'
+import SlimDialogPicker from '@/components/common/SlimDialogPicker.vue'
 import {
   FILTER_OP_OPTIONS,
   RULE_VAR_CHIPS,
@@ -391,7 +391,7 @@ defineExpose({
     </div>
     <div class="sim-pick-bar">
       <div style="flex: 1">
-        <FaDialogPicker v-model="simUserId" code="picker:user" placeholder="点击选择测试用户..." />
+        <SlimDialogPicker v-model="simUserId" code="picker:user" placeholder="点击选择测试用户..." />
       </div>
       <el-button type="primary" :loading="simLoading" @click="runSimulate">执行验权</el-button>
     </div>
@@ -464,11 +464,11 @@ defineExpose({
 .mini-dialog-tip {
   margin-bottom: 12px;
   padding: 9px 12px;
-  border-radius: var(--fa-radius);
-  background: color-mix(in srgb, var(--fa-primary) 6%, var(--fa-bg-subtle));
-  border-left: 3px solid var(--fa-primary);
+  border-radius: var(--slim-radius);
+  background: color-mix(in srgb, var(--slim-primary) 6%, var(--slim-bg-subtle));
+  border-left: 3px solid var(--slim-primary);
   font-size: 12.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 .color-opt {
   display: inline-flex;
@@ -491,8 +491,8 @@ defineExpose({
 .var-chip code {
   padding: 1px 5px;
   border-radius: 4px;
-  background: var(--fa-bg-surface);
-  color: var(--fa-primary);
+  background: var(--slim-bg-surface);
+  color: var(--slim-primary);
   font-family: Consolas, monospace;
 }
 .sim-pick-bar {
@@ -503,9 +503,9 @@ defineExpose({
 }
 .sim-result-box {
   padding: 14px 16px;
-  border-radius: var(--fa-radius);
-  border: 1px solid var(--fa-border);
-  background: var(--fa-bg-subtle);
+  border-radius: var(--slim-radius);
+  border: 1px solid var(--slim-border);
+  background: var(--slim-bg-subtle);
 }
 .sim-summary-grid {
   display: flex;
@@ -520,21 +520,21 @@ defineExpose({
   gap: 6px;
 }
 .sim-k {
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   min-width: 72px;
 }
 .sim-org,
 .sim-muted {
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .sim-total {
   margin-left: 10px;
-  color: var(--fa-primary);
+  color: var(--slim-primary);
 }
 .sim-sub-title {
   font-size: 13px;
   font-weight: 600;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   margin-bottom: 8px;
 }
 </style>

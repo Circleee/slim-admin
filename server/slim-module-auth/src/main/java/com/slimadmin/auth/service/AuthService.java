@@ -10,6 +10,7 @@ import com.slimadmin.framework.i18n.I18nConfig.I18nHelper;
 import com.slimadmin.framework.log.LoginLogEvent;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -23,6 +24,7 @@ import java.util.Map;
 /**
  * 统一认证核心业务服务（账号密码校验、Sa-Token 会话签发、个人资料与密码维护）
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class AuthService {
@@ -108,7 +110,8 @@ public class AuthService {
             tokenSession.set("browser", parseBrowser(ua));
             tokenSession.set("os", parseOs(ua));
             tokenSession.set("loginTime", LocalDateTime.now().format(DT_FMT));
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            log.warn("写入会话终端属性失败：userId={}, err={}", user.getId(), e.getMessage());
         }
         String finalMsg = (okMsg == null || okMsg.isBlank()) ? i18n.msg("auth.login.success", "登录成功") : okMsg;
         publishLoginLog(user.getUsername(), user.getRealName(), ip, ua, 1, finalMsg);
@@ -200,7 +203,8 @@ public class AuthService {
     private void publishLoginLog(String username, String realName, String ip, String ua, int status, String msg) {
         try {
             eventPublisher.publishEvent(new LoginLogEvent(username, realName, ip, ua == null ? "" : ua, status, msg, LocalDateTime.now()));
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            log.warn("发布登录日志事件失败：username={}, err={}", username, e.getMessage());
         }
     }
 

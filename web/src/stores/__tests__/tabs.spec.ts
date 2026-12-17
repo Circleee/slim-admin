@@ -54,7 +54,7 @@ describe('tabs store', () => {
     store.addTab('/docs/api', '接口文档')
 
     store.syncMenuTabs([
-      mockMenu({ id: '1', menuName: '岗位管理', path: '/orgUser/post', fixedTag: true }),
+      mockMenu({ id: '1', menuName: '岗位管理', path: '/perm/post', fixedTag: true }),
       mockMenu({ id: '2', menuName: '隐藏页', path: '/sys/secret', hiddenTag: true }),
       mockMenu({
         id: '3',
@@ -67,7 +67,7 @@ describe('tabs store', () => {
     ])
 
     expect(store.hasPath('/sys/secret')).toBe(false)
-    expect(store.tabs[1].path).toBe('/orgUser/post')
+    expect(store.tabs[1].path).toBe('/perm/post')
     expect(store.tabs[1].affix).toBe(true)
 
     const iframeTab = store.tabs.find((t) => t.path === '/docs/api')
@@ -79,19 +79,19 @@ describe('tabs store', () => {
 
   it('protects affixed tabs across remove/closeLeft/closeRight/closeOthers/closeAll', () => {
     const store = useTabsStore()
-    store.addTab('/orgUser/post', '岗位管理', { fixedTag: true })
-    store.addTab('/orgUser/user', '用户管理')
+    store.addTab('/perm/post', '岗位管理', { fixedTag: true })
+    store.addTab('/perm/user', '用户管理')
     store.addTab('/perm/role', '角色管理')
     store.addTab('/log/oper', '操作日志')
 
     expect(store.removeTab('/home')).toBeNull()
-    expect(store.removeTab('/orgUser/post')).toBeNull()
+    expect(store.removeTab('/perm/post')).toBeNull()
 
     store.closeLeft('/perm/role')
-    expect(store.tabs.map((t) => t.path)).toEqual(['/home', '/orgUser/post', '/perm/role', '/log/oper'])
+    expect(store.tabs.map((t) => t.path)).toEqual(['/home', '/perm/post', '/perm/role', '/log/oper'])
 
     store.closeRight('/perm/role')
-    expect(store.tabs.map((t) => t.path)).toEqual(['/home', '/orgUser/post', '/perm/role'])
+    expect(store.tabs.map((t) => t.path)).toEqual(['/home', '/perm/post', '/perm/role'])
 
     const revBefore = store.getTabRev('/perm/role')
     store.triggerRefresh('/perm/role')
@@ -99,6 +99,6 @@ describe('tabs store', () => {
 
     const fallback = store.closeAll()
     expect(fallback).toBe('/home')
-    expect(store.tabs.map((t) => t.path)).toEqual(['/home', '/orgUser/post'])
+    expect(store.tabs.map((t) => t.path)).toEqual(['/home', '/perm/post'])
   })
 })

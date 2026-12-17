@@ -16,7 +16,7 @@ import {
   type FlowCategoryRecord,
   type FlowDefSummary
 } from '@/api/flow'
-import FaPageShell from '@/components/common/FaPageShell.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
 import { useTablePage } from '@/composables/useTablePage'
 
 const router = useRouter()
@@ -170,7 +170,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="流程模型管理"
@@ -213,7 +213,7 @@ onUnmounted(() => {
       <el-table-column prop="flowName" label="流程名称" min-width="160" />
       <el-table-column prop="flowCode" label="流程编码" min-width="160">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.flowCode }}</span>
+          <span class="slim-mono">{{ row.flowCode }}</span>
         </template>
       </el-table-column>
       <el-table-column prop="catName" label="流程分类" width="120" />
@@ -232,7 +232,7 @@ onUnmounted(() => {
       </el-table-column>
       <el-table-column prop="version" label="版本" width="84">
         <template #default="{ row }">
-          <span class="fa-mono">v{{ row.version }}</span>
+          <span class="slim-mono">v{{ row.version }}</span>
         </template>
       </el-table-column>
       <el-table-column label="状态" width="145">
@@ -247,7 +247,7 @@ onUnmounted(() => {
       </el-table-column>
       <el-table-column prop="updateTime" label="更新时间" width="168">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.updateTime || '-' }}</span>
+          <span class="slim-mono">{{ row.updateTime || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="295" fixed="right">
@@ -281,7 +281,7 @@ onUnmounted(() => {
       <el-table :data="versionList" stripe style="width: 100%">
         <el-table-column prop="version" label="版本" width="80">
           <template #default="{ row }">
-            <span class="fa-mono">v{{ row.version }}</span>
+            <span class="slim-mono">v{{ row.version }}</span>
           </template>
         </el-table-column>
         <el-table-column label="状态" width="100">
@@ -348,7 +348,7 @@ onUnmounted(() => {
         <el-button @click="catDialog = false">取消</el-button>
       </template>
     </el-dialog>
-  </FaPageShell>
+  </SlimPageShell>
 </template>
 
 <style lang="scss" scoped>

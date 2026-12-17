@@ -5,7 +5,8 @@ import HomeEmptyIllustration from './HomeEmptyIllustration.vue'
 
 defineProps<{
   messages: UserMessageRecord[]
-  unreadCount: number
+  unreadCount: number | null
+  loadError?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -54,15 +55,19 @@ function handleDetailJump() {
 </script>
 
 <template>
-  <div class="fa-card panel">
+  <div class="slim-card panel">
     <div class="panel-head">
       <div class="head-left">
         <span class="title-bar" />
         <h3>最新站内消息</h3>
-        <span v-if="unreadCount > 0" class="unread-badge fa-mono">{{ unreadCount }} 未读</span>
+        <span v-if="unreadCount && unreadCount > 0" class="unread-badge slim-mono">
+          {{ unreadCount }} 未读
+        </span>
       </div>
       <div class="head-actions">
-        <el-button v-if="unreadCount > 0" link type="primary" @click="emit('readAll')">全部已读</el-button>
+        <el-button v-if="unreadCount && unreadCount > 0" link type="primary" @click="emit('readAll')">
+          全部已读
+        </el-button>
         <el-button link type="primary" @click="emit('jump', '/sys/message')">全部消息</el-button>
       </div>
     </div>
@@ -85,14 +90,20 @@ function handleDetailJump() {
             {{ categoryLabel(item.category) }}
           </el-tag>
           <span class="msg-title" :title="item.title">{{ item.title }}</span>
-          <span class="msg-time fa-mono">{{ shortTime(item.createTime) }}</span>
+          <span class="msg-time slim-mono">{{ shortTime(item.createTime) }}</span>
         </div>
       </div>
 
       <div v-else class="panel-empty">
         <HomeEmptyIllustration kind="notice-empty" />
-        <div class="empty-title">暂无站内消息</div>
-        <div class="empty-desc">审批待办、数据预警与系统公告将在此统一汇总</div>
+        <div class="empty-title">{{ loadError ? '站内消息加载失败' : '暂无站内消息' }}</div>
+        <div class="empty-desc">
+          {{
+            loadError
+              ? '当前无法获取站内消息，请点击页面右上角「刷新态势」重试'
+              : '审批待办、数据预警与系统公告将在此统一汇总'
+          }}
+        </div>
       </div>
     </div>
 
@@ -103,7 +114,7 @@ function handleDetailJump() {
             {{ categoryLabel(activeItem.category) }}
           </el-tag>
           <span>{{ activeItem.senderName || '系统消息' }}</span>
-          <span class="fa-mono">{{ activeItem.createTime }}</span>
+          <span class="slim-mono">{{ activeItem.createTime }}</span>
         </div>
         <div class="dialog-body">{{ activeItem.content || '（无正文内容）' }}</div>
       </template>
@@ -127,7 +138,7 @@ function handleDetailJump() {
 
 .panel-head {
   padding: 13px 18px;
-  border-bottom: 1px solid var(--fa-border);
+  border-bottom: 1px solid var(--slim-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -144,14 +155,14 @@ function handleDetailJump() {
   width: 3px;
   height: 15px;
   border-radius: 2px;
-  background: var(--fa-primary);
+  background: var(--slim-primary);
 }
 
 .panel-head h3 {
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 
 .unread-badge {
@@ -189,17 +200,17 @@ function handleDetailJump() {
   align-items: center;
   gap: 10px;
   padding: 9px 10px;
-  border-radius: var(--fa-radius);
+  border-radius: var(--slim-radius);
   cursor: pointer;
   transition: background-color 0.14s ease;
 
   &:hover {
-    background: var(--fa-bg-subtle);
+    background: var(--slim-bg-subtle);
   }
 
   &.is-unread .msg-title {
     font-weight: 600;
-    color: var(--fa-text-primary);
+    color: var(--slim-text-primary);
   }
 }
 
@@ -211,7 +222,7 @@ function handleDetailJump() {
   flex-shrink: 0;
 
   &.active {
-    background: var(--fa-primary);
+    background: var(--slim-primary);
   }
 
   &.urgent {
@@ -223,7 +234,7 @@ function handleDetailJump() {
   flex: 1;
   min-width: 0;
   font-size: 13.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -231,7 +242,7 @@ function handleDetailJump() {
 
 .msg-time {
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   flex-shrink: 0;
 }
 
@@ -250,13 +261,13 @@ function handleDetailJump() {
   margin-top: 8px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 
 .empty-desc {
   margin-top: 4px;
   font-size: 12.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
 .dialog-meta {
@@ -265,13 +276,13 @@ function handleDetailJump() {
   gap: 12px;
   margin-bottom: 14px;
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
 .dialog-body {
   white-space: pre-wrap;
   line-height: 1.8;
   font-size: 14px;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 </style>

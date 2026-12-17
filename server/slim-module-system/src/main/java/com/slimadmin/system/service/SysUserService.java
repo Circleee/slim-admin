@@ -2,6 +2,7 @@ package com.slimadmin.system.service;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.slimadmin.auth.domain.SysUserEntity;
 import com.slimadmin.auth.mapper.SysUserMapper;
@@ -28,6 +29,7 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -55,6 +57,7 @@ public class SysUserService {
     private final SysOrgMapper orgMapper;
     private final SystemCacheService cacheService;
     private final DataScopeResolver dataScopeResolver;
+    private final TransactionTemplate transactionTemplate;
 
     public record UserRecord(
             String id,
@@ -229,8 +232,25 @@ public class SysUserService {
         if (req.gender() != null) existing.setGender(req.gender());
         if (req.disabled() != null) existing.setDisabled(req.disabled());
         if (req.remark() != null) existing.setRemark(req.remark());
-        if (req.orgId() != null) fillOrg(existing, req.orgId());
+        boolean clearOrg = false;
+        if (req.orgId() != null) {
+            if (req.orgId().isBlank()) {
+                clearOrg = true;
+                existing.setOrgId(null);
+                existing.setOrgCode(null);
+                existing.setOrgName(null);
+            } else {
+                fillOrg(existing, req.orgId().trim());
+            }
+        }
         sysUserMapper.updateById(existing);
+        if (clearOrg) {
+            sysUserMapper.update(null, new LambdaUpdateWrapper<SysUserEntity>()
+                    .eq(SysUserEntity::getId, existing.getId())
+                    .set(SysUserEntity::getOrgId, null)
+                    .set(SysUserEntity::getOrgCode, null)
+                    .set(SysUserEntity::getOrgName, null));
+        }
 
         if (req.roleIds() != null) {
             replaceUserRoles(existing, req.roleIds());
@@ -562,55 +582,73 @@ public class SysUserService {
                         errors.add(new ExcelImportResult.RowError(rowNum, username, "FAILED", "无权修改数据权限范围之外的已有用户"));
                         continue;
                     }
-                    existing.setRealName(realName);
-                    if (!employeeNo.isEmpty()) existing.setEmployeeNo(employeeNo);
-                    if (!phone.isEmpty()) existing.setPhone(phone);
-                    if (!email.isEmpty()) existing.setEmail(email);
-                    if (!genderText.isEmpty()) existing.setGender(parseGender(genderText));
-                    if (!statusText.isEmpty()) {
-                        boolean nextDisabled = parseDisabled(statusText);
-                        if (StpUtil.getLoginIdAsString().equals(existing.getId()) && nextDisabled) {
-                            failed++;
-                            errors.add(new ExcelImportResult.RowError(rowNum, username, "FAILED", "不可通过导入禁用当前登录账号"));
-                            continue;
+                    Boolean nextDisabled = statusText.isEmpty() ? null : parseDisabled(statusText);
+                    if (StpUtil.getLoginIdAsString().equals(existing.getId()) && Boolean.TRUE.equals(nextDisabled)) {
+                        failed++;
+                        errors.add(new ExcelImportResult.RowError(rowNum, username, "FAILED", "不可通过导入禁用当前登录账号"));
+                        continue;
+                    }
+                    final SysOrgEntity targetOrg = resolvedOrg;
+                    final List<String> targetRoleIds = resolvedRoleIds;
+                    final String existingId = existing.getId();
+                    SysUserEntity saved = transactionTemplate.execute(status -> {
+                        SysUserEntity toUpdate = sysUserMapper.selectById(existingId);
+                        if (toUpdate == null) {
+                            throw new BusinessException(404, "用户不存在或已删除：" + username);
                         }
-                        existing.setDisabled(nextDisabled);
-                    }
-                    if (!remark.isEmpty()) existing.setRemark(remark);
-                    if (resolvedOrg != null) {
-                        existing.setOrgId(resolvedOrg.getId());
-                        existing.setOrgCode(resolvedOrg.getOrgCode());
-                        existing.setOrgName(resolvedOrg.getOrgName());
-                    }
-                    sysUserMapper.updateById(existing);
-                    if (resolvedRoleIds != null) {
-                        replaceUserRoles(existing, resolvedRoleIds);
-                    }
-                    if (Boolean.TRUE.equals(existing.getDisabled())) {
-                        StpUtil.kickout(existing.getId());
+                        toUpdate.setRealName(realName);
+                        if (!employeeNo.isEmpty()) toUpdate.setEmployeeNo(employeeNo);
+                        if (!phone.isEmpty()) toUpdate.setPhone(phone);
+                        if (!email.isEmpty()) toUpdate.setEmail(email);
+                        if (!genderText.isEmpty()) toUpdate.setGender(parseGender(genderText));
+                        if (nextDisabled != null) toUpdate.setDisabled(nextDisabled);
+                        if (!remark.isEmpty()) toUpdate.setRemark(remark);
+                        if (targetOrg != null) {
+                            toUpdate.setOrgId(targetOrg.getId());
+                            toUpdate.setOrgCode(targetOrg.getOrgCode());
+                            toUpdate.setOrgName(targetOrg.getOrgName());
+                        }
+                        sysUserMapper.updateById(toUpdate);
+                        if (targetRoleIds != null) {
+                            replaceUserRoles(toUpdate, targetRoleIds);
+                        }
+                        return toUpdate;
+                    });
+                    if (saved != null) {
+                        userByUsername.put(username, saved);
+                        if (Boolean.TRUE.equals(saved.getDisabled())) {
+                            StpUtil.kickout(saved.getId());
+                        }
                     }
                     updated++;
                 } else {
-                    SysUserEntity entity = new SysUserEntity();
-                    entity.setUsername(username);
-                    entity.setRealName(realName);
-                    entity.setPasswordHash(defaultEncodedPwd);
-                    entity.setEmployeeNo(employeeNo);
-                    entity.setPhone(phone);
-                    entity.setEmail(email);
-                    entity.setGender(parseGender(genderText));
-                    entity.setDisabled(parseDisabled(statusText));
-                    entity.setRemark(remark);
-                    if (resolvedOrg != null) {
-                        entity.setOrgId(resolvedOrg.getId());
-                        entity.setOrgCode(resolvedOrg.getOrgCode());
-                        entity.setOrgName(resolvedOrg.getOrgName());
+                    final SysOrgEntity targetOrg = resolvedOrg;
+                    final List<String> targetRoleIds = resolvedRoleIds;
+                    SysUserEntity createdEntity = transactionTemplate.execute(status -> {
+                        SysUserEntity entity = new SysUserEntity();
+                        entity.setUsername(username);
+                        entity.setRealName(realName);
+                        entity.setPasswordHash(defaultEncodedPwd);
+                        entity.setEmployeeNo(employeeNo);
+                        entity.setPhone(phone);
+                        entity.setEmail(email);
+                        entity.setGender(parseGender(genderText));
+                        entity.setDisabled(parseDisabled(statusText));
+                        entity.setRemark(remark);
+                        if (targetOrg != null) {
+                            entity.setOrgId(targetOrg.getId());
+                            entity.setOrgCode(targetOrg.getOrgCode());
+                            entity.setOrgName(targetOrg.getOrgName());
+                        }
+                        sysUserMapper.insert(entity);
+                        if (targetRoleIds != null && !targetRoleIds.isEmpty()) {
+                            replaceUserRoles(entity.getId(), targetRoleIds);
+                        }
+                        return entity;
+                    });
+                    if (createdEntity != null) {
+                        userByUsername.put(username, createdEntity);
                     }
-                    sysUserMapper.insert(entity);
-                    if (resolvedRoleIds != null && !resolvedRoleIds.isEmpty()) {
-                        replaceUserRoles(entity.getId(), resolvedRoleIds);
-                    }
-                    userByUsername.put(username, entity);
                     created++;
                 }
             } catch (Exception ex) {
@@ -663,14 +701,18 @@ public class SysUserService {
 
     private void fillOrg(SysUserEntity entity, String orgId) {
         if (orgId == null || orgId.isBlank()) {
+            entity.setOrgId(null);
+            entity.setOrgCode(null);
+            entity.setOrgName(null);
             return;
         }
         SysOrgEntity org = orgMapper.selectById(orgId);
-        if (org != null) {
-            entity.setOrgId(org.getId());
-            entity.setOrgCode(org.getOrgCode());
-            entity.setOrgName(org.getOrgName());
+        if (org == null) {
+            throw new BusinessException(400, "所属机构不存在：" + orgId);
         }
+        entity.setOrgId(org.getId());
+        entity.setOrgCode(org.getOrgCode());
+        entity.setOrgName(org.getOrgName());
     }
 
     private void replaceUserRoles(SysUserEntity user, List<String> roleIds) {

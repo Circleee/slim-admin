@@ -18,11 +18,11 @@ import {
   type RoleRecord,
   type UserRecord
 } from '@/api/system'
-import FaDictSelect from '@/components/common/FaDictSelect.vue'
-import FaExcelImportDialog from '@/components/common/FaExcelImportDialog.vue'
-import FaOrgTreeSelect from '@/components/common/FaOrgTreeSelect.vue'
-import FaPageShell from '@/components/common/FaPageShell.vue'
-import type { TableColumnOption } from '@/components/common/FaTableToolbar.vue'
+import SlimDictSelect from '@/components/common/SlimDictSelect.vue'
+import SlimExcelImportDialog from '@/components/common/SlimExcelImportDialog.vue'
+import SlimOrgTreeSelect from '@/components/common/SlimOrgTreeSelect.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
+import type { TableColumnOption } from '@/components/common/SlimTableToolbar.vue'
 import { disabledFilter, useTablePage } from '@/composables/useTablePage'
 import { useUserStore } from '@/stores/user'
 
@@ -266,7 +266,7 @@ onMounted(loadOptions)
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="用户管理"
@@ -293,7 +293,12 @@ onMounted(loadOptions)
         style="width: 170px"
         @keyup.enter="handleSearch"
       />
-      <FaOrgTreeSelect v-model="query.orgId" placeholder="按机构筛选" width="180px" @change="handleSearch" />
+      <SlimOrgTreeSelect
+        v-model="query.orgId"
+        placeholder="按机构筛选"
+        width="180px"
+        @change="handleSearch"
+      />
       <el-select v-model="query.disabled" placeholder="账号状态" clearable style="width: 120px">
         <el-option label="正常" value="false" />
         <el-option label="已禁用" value="true" />
@@ -329,13 +334,13 @@ onMounted(loadOptions)
         <el-table-column type="selection" width="46" />
         <el-table-column v-if="isColVisible('username')" prop="username" label="登录账号" width="125">
           <template #default="{ row }">
-            <strong class="fa-mono">{{ row.username }}</strong>
+            <strong class="slim-mono">{{ row.username }}</strong>
           </template>
         </el-table-column>
         <el-table-column v-if="isColVisible('realName')" prop="realName" label="姓名" width="110" />
         <el-table-column v-if="isColVisible('employeeNo')" prop="employeeNo" label="工号" width="105">
           <template #default="{ row }">
-            <span class="fa-mono">{{ row.employeeNo || '-' }}</span>
+            <span class="slim-mono">{{ row.employeeNo || '-' }}</span>
           </template>
         </el-table-column>
         <el-table-column
@@ -365,7 +370,7 @@ onMounted(loadOptions)
         </el-table-column>
         <el-table-column v-if="isColVisible('phone')" prop="phone" label="手机号" width="125">
           <template #default="{ row }">
-            <span class="fa-mono">{{ row.phone || '-' }}</span>
+            <span class="slim-mono">{{ row.phone || '-' }}</span>
           </template>
         </el-table-column>
         <el-table-column v-if="isColVisible('disabled')" label="状态" width="85">
@@ -377,7 +382,7 @@ onMounted(loadOptions)
         </el-table-column>
         <el-table-column v-if="isColVisible('createTime')" prop="createTime" label="创建时间" width="160">
           <template #default="{ row }">
-            <span class="fa-mono">{{ row.createTime }}</span>
+            <span class="slim-mono">{{ row.createTime }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="275" fixed="right">
@@ -419,10 +424,10 @@ onMounted(loadOptions)
             <el-input v-model="form.password" type="password" show-password placeholder="留空使用默认密码" />
           </el-form-item>
           <el-form-item label="性别">
-            <FaDictSelect v-model="form.gender" dict-type="sys_user_gender" mode="radio" />
+            <SlimDictSelect v-model="form.gender" dict-type="sys_user_gender" mode="radio" />
           </el-form-item>
           <el-form-item label="所属机构">
-            <FaOrgTreeSelect v-model="form.orgId" placeholder="请选择所属机构" />
+            <SlimOrgTreeSelect v-model="form.orgId" placeholder="请选择所属机构" />
           </el-form-item>
           <el-form-item label="所属岗位">
             <el-select v-model="form.postIds" multiple clearable placeholder="请选择岗位" style="width: 100%">
@@ -472,7 +477,7 @@ onMounted(loadOptions)
         <el-checkbox-group v-model="selectedRoleIds" class="role-checks">
           <el-checkbox v-for="r in roleOptions" :key="r.id" :value="r.id">
             <strong>{{ r.roleName }}</strong>
-            <span class="fa-mono" style="margin-left: 6px; font-size: 11px; color: var(--fa-text-muted)">
+            <span class="slim-mono" style="margin-left: 6px; font-size: 11px; color: var(--slim-text-muted)">
               {{ r.roleCode }}
             </span>
           </el-checkbox>
@@ -518,7 +523,10 @@ onMounted(loadOptions)
             <el-checkbox-group v-model="batchRoleIds" class="role-checks">
               <el-checkbox v-for="r in roleOptions" :key="r.id" :value="r.id">
                 <strong>{{ r.roleName }}</strong>
-                <span class="fa-mono" style="margin-left: 6px; font-size: 11px; color: var(--fa-text-muted)">
+                <span
+                  class="slim-mono"
+                  style="margin-left: 6px; font-size: 11px; color: var(--slim-text-muted)"
+                >
                   {{ r.roleCode }}
                 </span>
               </el-checkbox>
@@ -531,7 +539,7 @@ onMounted(loadOptions)
         </template>
       </el-dialog>
 
-      <FaExcelImportDialog
+      <SlimExcelImportDialog
         v-model="importVisible"
         title="批量导入用户"
         hint="下载标准模板按列填写，新增用户初始密码默认为 1，支持按机构编号和角色编码自动关联。"
@@ -541,7 +549,7 @@ onMounted(loadOptions)
         @success="loadTable"
       />
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>
 
 <style lang="scss" scoped>
@@ -552,7 +560,7 @@ onMounted(loadOptions)
 }
 .muted-txt {
   font-size: 11.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .role-checks {
   display: flex;
@@ -562,18 +570,18 @@ onMounted(loadOptions)
 .batch-summary {
   margin-bottom: 14px;
   padding: 10px 12px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
   font-size: 13px;
 }
 .batch-names {
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .mode-hint {
   margin-top: 6px;
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   line-height: 1.4;
 }
 </style>

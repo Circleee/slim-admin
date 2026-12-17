@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { deleteDialogApi, fetchDialogPage, type DialogSummary } from '@/api/cmpt'
-import FaPageShell from '@/components/common/FaPageShell.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
 import { useTablePage } from '@/composables/useTablePage'
 import DialogDesignerDrawer from './components/DialogDesignerDrawer.vue'
 import DialogTestDialog from './components/DialogTestDialog.vue'
@@ -32,7 +32,7 @@ function openTestDialog(row: DialogSummary) {
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="自定义选择弹窗"
@@ -71,7 +71,7 @@ function openTestDialog(row: DialogSummary) {
       <el-table-column prop="dialogName" label="弹窗名称" min-width="180" show-overflow-tooltip />
       <el-table-column prop="dialogCode" label="弹窗标识" min-width="170" show-overflow-tooltip>
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.dialogCode }}</span>
+          <span class="slim-mono">{{ row.dialogCode }}</span>
         </template>
       </el-table-column>
       <el-table-column label="关联数据资源" min-width="170" show-overflow-tooltip>
@@ -91,7 +91,7 @@ function openTestDialog(row: DialogSummary) {
       </el-table-column>
       <el-table-column label="键值 / 显示字段" width="170">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.valueField }} / {{ row.labelField }}</span>
+          <span class="slim-mono">{{ row.valueField }} / {{ row.labelField }}</span>
         </template>
       </el-table-column>
       <el-table-column label="状态" width="90" align="center">
@@ -124,5 +124,5 @@ function openTestDialog(row: DialogSummary) {
       <DialogDesignerDrawer ref="designerRef" @saved="loadTable" />
       <DialogTestDialog v-model="testDialogVisible" :target="testTarget" />
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>

@@ -58,7 +58,7 @@ public class SysFileController {
         return R.ok("上传成功", fileService.upload(file, category, false));
     }
 
-    @Operation(summary = "业务表单通用上传（登录态即可调用，供 FaUpload 组件使用）")
+    @Operation(summary = "业务表单通用上传（登录态即可调用，供 SlimUpload 组件使用）")
     @PostMapping(value = "/common-upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public R<FileRecord> commonUpload(
             @RequestPart("file") MultipartFile file,
@@ -68,7 +68,7 @@ public class SysFileController {
         return R.ok("上传成功", fileService.upload(file, category, imagesOnly));
     }
 
-    @Operation(summary = "按 URL 批量查询文件元数据（供 FaUpload 回显文件名与大小）")
+    @Operation(summary = "按 URL 批量查询文件元数据（供 SlimUpload 回显文件名与大小）")
     @PostMapping("/resolve-meta")
     public R<List<FileRecord>> resolveMeta(@RequestBody List<String> urls) {
         return R.ok(fileService.resolveMeta(urls));

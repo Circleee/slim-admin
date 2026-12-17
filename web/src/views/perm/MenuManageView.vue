@@ -20,7 +20,6 @@ const rawTree = ref<MenuNode[]>([])
 const loading = ref(false)
 const moduleLoading = ref(false)
 const keyword = ref('')
-const expandedAll = ref(true)
 const treeRef = ref<InstanceType<typeof ElTree> | null>(null)
 const editDrawerRef = ref<InstanceType<typeof MenuEditDrawer> | null>(null)
 const moduleDrawerVisible = ref(false)
@@ -96,18 +95,6 @@ function filterTreeNode(value: string, data: Record<string, unknown>) {
   return name.includes(q) || path.includes(q) || perm.includes(q)
 }
 
-function toggleExpandAll() {
-  expandedAll.value = !expandedAll.value
-  const nodesMap = (
-    treeRef.value as unknown as { store?: { nodesMap?: Record<string, { expanded: boolean }> } }
-  )?.store?.nodesMap
-  if (nodesMap) {
-    Object.values(nodesMap).forEach((node) => {
-      node.expanded = expandedAll.value
-    })
-  }
-}
-
 async function selectNode(id: string) {
   activeId.value = id
   await nextTick()
@@ -148,9 +135,7 @@ async function loadTree() {
   }
 }
 
-async function handleSelectModule(code: string) {
-  if (activeModuleCode.value === code) return
-  activeModuleCode.value = code
+async function handleSelectModule() {
   activeId.value = ''
   keyword.value = ''
   await loadTree()
@@ -173,16 +158,6 @@ async function handleMenuSaved(newActiveId?: string) {
     activeId.value = newActiveId
   }
   await Promise.all([loadModules(), loadTree(), userStore.refreshAccess()])
-}
-
-async function copyAccessUrl(code: string) {
-  const url = `/api/sys/menu/user-access?moduleCode=${code}`
-  try {
-    await navigator.clipboard.writeText(url)
-    ElMessage.success(`已复制前台接入接口：${url}`)
-  } catch {
-    ElMessage.info(`前台接入接口：${url}`)
-  }
 }
 
 function openCreate(parent?: MenuNode | null, forceType?: 'M' | 'C' | 'F') {
@@ -226,120 +201,102 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="menu-page">
-    <div v-loading="moduleLoading" class="fa-card module-bar">
-      <div class="module-tabs">
-        <button
-          v-for="mod in modules"
-          :key="mod.moduleCode"
-          type="button"
-          class="module-tab"
-          :class="{ active: activeModuleCode === mod.moduleCode, 'is-disabled': mod.disabled }"
-          @click="handleSelectModule(mod.moduleCode)"
+  <div class="menu-split">
+    <aside class="slim-card tree-panel">
+      <div class="module-switch">
+        <el-select
+          v-model="activeModuleCode"
+          :loading="moduleLoading"
+          class="module-select"
+          placeholder="选择菜单模块"
+          @change="handleSelectModule"
         >
-          <span class="mod-name">{{ mod.moduleName }}</span>
-          <span class="mod-code fa-mono">{{ mod.moduleCode }}</span>
-          <span class="mod-count fa-mono">{{ mod.menuCount }}</span>
-          <el-tag v-if="mod.disabled" type="danger" effect="light">停用</el-tag>
-        </button>
-      </div>
-      <div class="module-actions">
-        <el-button
-          v-if="activeModule && activeModule.moduleCode !== 'admin'"
-          plain
-          @click="copyAccessUrl(activeModule.moduleCode)"
-        >
-          复制前台接入接口
-        </el-button>
+          <el-option
+            v-for="mod in modules"
+            :key="mod.moduleCode"
+            :label="mod.moduleName"
+            :value="mod.moduleCode"
+          >
+            <div class="module-option">
+              <div class="module-option-main">
+                <span class="module-option-name">{{ mod.moduleName }}</span>
+                <span class="module-option-code slim-mono">{{ mod.moduleCode }}</span>
+              </div>
+              <div class="module-option-meta">
+                <span v-if="mod.disabled" class="mini-badge is-danger">停用</span>
+                <span class="module-option-count slim-mono">{{ mod.menuCount }}</span>
+              </div>
+            </div>
+          </el-option>
+        </el-select>
         <el-button @click="moduleDrawerVisible = true">模块管理</el-button>
       </div>
-    </div>
 
-    <div class="fa-card top-bar">
-      <div class="top-left">
-        <el-input
-          v-model="keyword"
-          placeholder="搜索菜单名称 / 路由 / 权限标识..."
-          clearable
-          style="width: 260px"
-        />
-        <el-button @click="toggleExpandAll">{{ expandedAll ? '全部折叠' : '全部展开' }}</el-button>
-        <el-button @click="refreshAll">刷新</el-button>
-      </div>
-      <div class="top-right">
-        <el-button v-perm="'sys:menu:add'" type="primary" @click="openCreate(null, 'M')">
-          + 新增顶级菜单
-        </el-button>
-      </div>
-    </div>
-
-    <div class="menu-split">
-      <aside class="fa-card tree-panel">
-        <div class="panel-head">
-          <div class="panel-head-left">
-            <span class="panel-bar" />
-            <span class="panel-title">{{ activeModule?.moduleName || '导航菜单树' }}</span>
+      <div class="tree-toolbar">
+        <el-input v-model="keyword" placeholder="搜索菜单名称 / 路由 / 权限标识..." clearable />
+        <div class="tree-subbar">
+          <div class="tree-subbar-left">
+            <el-button link @click="refreshAll">刷新</el-button>
           </div>
-          <span class="panel-sub fa-mono">{{ activeModuleCode }}</span>
+          <el-button v-perm="'sys:menu:add'" link type="primary" @click="openCreate(null, 'M')">
+            + 新增顶级菜单
+          </el-button>
         </div>
-        <div v-loading="loading" class="tree-body">
-          <el-tree
-            v-if="navTree.length"
-            ref="treeRef"
-            :data="navTree"
-            node-key="id"
-            highlight-current
-            default-expand-all
-            :expand-on-click-node="false"
-            :props="{ label: 'menuName', children: 'navChildren' }"
-            :filter-node-method="filterTreeNode"
-            @node-click="(data: NavTreeNode) => (activeId = data.id)"
-          >
-            <template #default="{ data }">
-              <div class="tree-node" :class="{ 'is-disabled': data.disabled }">
-                <div class="tree-node-main">
-                  <el-icon class="tree-node-icon" :class="data.menuType === 'M' ? 'is-dir' : 'is-page'">
-                    <component :is="data.icon || (data.menuType === 'M' ? 'Folder' : 'Document')" />
-                  </el-icon>
-                  <span class="tree-node-label" :class="{ 'is-dir': data.menuType === 'M' }">
-                    {{ data.menuName }}
-                  </span>
-                </div>
-                <div class="tree-node-meta">
-                  <span v-if="data.disabled" class="mini-badge is-danger">停用</span>
-                  <span v-else-if="!data.visible" class="mini-badge">隐藏</span>
-                  <span
-                    v-if="data.menuType === 'C' && data.buttonCount > 0"
-                    class="btn-count"
-                    title="按钮权限数"
-                  >
-                    {{ data.buttonCount }}
-                  </span>
-                </div>
+      </div>
+
+      <div v-loading="loading" class="tree-body">
+        <el-tree
+          v-if="navTree.length"
+          ref="treeRef"
+          :data="navTree"
+          node-key="id"
+          highlight-current
+          :expand-on-click-node="false"
+          :props="{ label: 'menuName', children: 'navChildren' }"
+          :filter-node-method="filterTreeNode"
+          @node-click="(data: NavTreeNode) => (activeId = data.id)"
+        >
+          <template #default="{ data }">
+            <div class="tree-node" :class="{ 'is-disabled': data.disabled }">
+              <div class="tree-node-main">
+                <el-icon class="tree-node-icon" :class="data.menuType === 'M' ? 'is-dir' : 'is-page'">
+                  <component :is="data.icon || (data.menuType === 'M' ? 'Folder' : 'Document')" />
+                </el-icon>
+                <span class="tree-node-label" :class="{ 'is-dir': data.menuType === 'M' }">
+                  {{ data.menuName }}
+                </span>
               </div>
-            </template>
-          </el-tree>
-          <div v-else class="empty-holder">
-            <el-empty :image-size="64" description="当前模块暂无菜单">
-              <el-button v-perm="'sys:menu:add'" type="primary" plain @click="openCreate(null, 'M')">
-                + 新增顶级菜单
-              </el-button>
-            </el-empty>
-          </div>
+              <div class="tree-node-meta">
+                <span v-if="data.disabled" class="mini-badge is-danger">停用</span>
+                <span v-else-if="!data.visible" class="mini-badge">隐藏</span>
+                <span
+                  v-if="data.menuType === 'C' && data.buttonCount > 0"
+                  class="btn-count"
+                  title="按钮权限数"
+                >
+                  {{ data.buttonCount }}
+                </span>
+              </div>
+            </div>
+          </template>
+        </el-tree>
+        <div v-else class="empty-holder">
+          <el-empty :image-size="64" description="当前模块暂无菜单" />
         </div>
-      </aside>
+      </div>
+    </aside>
 
-      <MenuDetailPanel
-        :active-node="activeNode"
-        :active-parent-name="activeParentName"
-        :active-buttons="activeButtons"
-        :active-sub-menus="activeSubMenus"
-        @create="openCreate"
-        @edit="openEdit"
-        @delete="handleDelete"
-        @select-node="selectNode"
-      />
-    </div>
+    <MenuDetailPanel
+      :active-node="activeNode"
+      :active-parent-name="activeParentName"
+      :active-buttons="activeButtons"
+      :active-sub-menus="activeSubMenus"
+      @create="openCreate"
+      @create-root="openCreate(null, 'M')"
+      @edit="openEdit"
+      @delete="handleDelete"
+      @select-node="selectNode"
+    />
 
     <MenuEditDrawer
       ref="editDrawerRef"
@@ -355,108 +312,17 @@ onMounted(async () => {
       :modules="modules"
       :active-module-code="activeModuleCode"
       @changed="handleModuleChanged"
-      @copy-url="copyAccessUrl"
     />
   </div>
 </template>
 
 <style lang="scss" scoped>
-.menu-page {
+.menu-split {
   width: 100%;
   height: 100%;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-.module-bar {
-  flex-shrink: 0;
-  padding: 10px 16px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.module-tabs {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  flex: 1;
-  min-width: 0;
-}
-.module-tab {
-  height: 36px;
-  padding: 0 13px;
-  border-radius: var(--fa-radius);
-  border: 1px solid var(--fa-border);
-  background: var(--fa-bg-subtle);
-  color: var(--fa-text-secondary);
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-.module-tab:hover {
-  border-color: var(--fa-primary);
-  color: var(--fa-text-primary);
-}
-.module-tab.active {
-  border-color: var(--fa-primary);
-  background: var(--fa-primary-soft);
-  color: var(--fa-primary);
-}
-.module-tab.is-disabled {
-  opacity: 0.65;
-}
-.mod-name {
-  font-size: 14px;
-  font-weight: 600;
-}
-.mod-code {
-  font-size: 12px;
-  opacity: 0.78;
-}
-.mod-count {
-  min-width: 20px;
-  height: 19px;
-  padding: 0 6px;
-  border-radius: 99px;
-  background: var(--fa-bg-surface);
-  border: 1px solid var(--fa-border);
-  font-size: 11.5px;
-  line-height: 17px;
-  text-align: center;
-}
-.module-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-}
-.top-bar {
-  flex-shrink: 0;
-  padding: 13px 18px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.top-left,
-.top-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-.menu-split {
-  flex: 1;
-  min-height: 0;
   display: grid;
-  grid-template-columns: 310px 1fr;
+  grid-template-columns: 340px 1fr;
   gap: 12px;
 }
 .tree-panel {
@@ -465,38 +331,68 @@ onMounted(async () => {
   min-height: 0;
   overflow: hidden;
 }
-.panel-head {
+.module-switch {
   flex-shrink: 0;
-  padding: 12px 18px;
-  border-bottom: 1px solid var(--fa-border);
+  padding: 12px;
+  border-bottom: 1px solid var(--slim-border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.module-select {
+  flex: 1;
+  min-width: 0;
+}
+.module-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
-.panel-head-left {
+.module-option-main {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
+  min-width: 0;
 }
-.panel-bar {
-  width: 3px;
-  height: 14px;
-  border-radius: 2px;
-  background: var(--fa-primary);
+.module-option-name {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.panel-title {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--fa-text-primary);
+.module-option-code {
+  font-size: 12px;
+  color: var(--slim-text-muted);
 }
-.panel-sub {
-  padding: 2px 10px;
-  border-radius: 99px;
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
-  font-size: 12.5px;
-  color: var(--fa-text-muted);
+.module-option-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.module-option-count {
+  font-size: 12px;
+  color: var(--slim-text-muted);
+}
+.tree-toolbar {
+  flex-shrink: 0;
+  padding: 10px 12px 8px;
+  border-bottom: 1px solid var(--slim-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.tree-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.tree-subbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 .tree-body {
   flex: 1;
@@ -506,13 +402,13 @@ onMounted(async () => {
 }
 .tree-body :deep(.el-tree-node__content) {
   height: 36px;
-  border-radius: var(--fa-radius);
+  border-radius: var(--slim-radius);
   margin-bottom: 2px;
   padding-right: 8px;
 }
 .tree-body :deep(.el-tree--highlight-current .el-tree-node.is-current > .el-tree-node__content) {
-  background: var(--fa-primary-soft);
-  color: var(--fa-primary);
+  background: var(--slim-primary-soft);
+  color: var(--slim-primary);
 }
 .tree-node {
   flex: 1;
@@ -534,10 +430,10 @@ onMounted(async () => {
 .tree-node-icon {
   font-size: 15px;
   flex-shrink: 0;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .tree-node-icon.is-dir {
-  color: var(--fa-primary);
+  color: var(--slim-primary);
 }
 .tree-node-label {
   font-size: 14px;
@@ -559,20 +455,20 @@ onMounted(async () => {
   height: 19px;
   padding: 0 6px;
   border-radius: 99px;
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
   font-size: 11.5px;
   line-height: 17px;
   text-align: center;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   font-family: Consolas, monospace;
 }
 .mini-badge {
   padding: 1px 6px;
   border-radius: 4px;
   font-size: 11px;
-  background: var(--fa-bg-subtle);
-  color: var(--fa-text-muted);
+  background: var(--slim-bg-subtle);
+  color: var(--slim-text-muted);
 }
 .mini-badge.is-danger {
   background: rgba(239, 68, 68, 0.1);

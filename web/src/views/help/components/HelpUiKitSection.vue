@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { defineComponent, h, ref } from 'vue'
 import { ElButton, ElMessage } from 'element-plus'
-import FaPageShell from '@/components/common/FaPageShell.vue'
-import type { TableColumnOption } from '@/components/common/FaTableToolbar.vue'
-import { openDialog, openDialogAsync } from '@/components/common/FaDialog'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
+import type { TableColumnOption } from '@/components/common/SlimTableToolbar.vue'
+import { openDialog, openDialogAsync } from '@/components/common/SlimDialog'
 import DemoDialogForm, { type DemoDialogResult } from './DemoDialogForm.vue'
 
 // 1. 通用表格工具栏试测数据
@@ -116,7 +116,7 @@ const JsonPreviewBody = defineComponent({
                     setup: () => () =>
                       h(
                         'p',
-                        { style: 'margin:0;line-height:1.65;color:var(--fa-text-secondary)' },
+                        { style: 'margin:0;line-height:1.65;color:var(--slim-text-secondary)' },
                         '函数式弹窗栈天然支持多层嵌套，关闭后各自独立销毁，且完全继承全局主题、Pinia 与中文 Locale。'
                       )
                   })
@@ -144,7 +144,7 @@ function handleOpenPreviewDialog() {
           listCode: 'sys_user_list',
           storageKey: 'sys-user',
           features: ['refresh', 'density', 'column-persist', 'pseudo-fullscreen'],
-          dialogStack: 'App.vue -> FaDialogHost'
+          dialogStack: 'App.vue -> SlimDialogHost'
         },
         null,
         2
@@ -154,8 +154,8 @@ function handleOpenPreviewDialog() {
 }
 
 const CODE_TABLE_TOOLBAR = `<script setup lang="ts">
-import FaPageShell from '@/components/common/FaPageShell.vue'
-import type { TableColumnOption } from '@/components/common/FaTableToolbar.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
+import type { TableColumnOption } from '@/components/common/SlimTableToolbar.vue'
 
 const TABLE_COLUMNS: TableColumnOption[] = [
   { key: 'username', label: '登录账号', locked: true }, // 锁定必显
@@ -166,7 +166,7 @@ ${'</'}script>
 
 <template>
   <!-- 传入 columns 或监听 @refresh 即自动在表头右侧开启工具栏 -->
-  <FaPageShell
+  <SlimPageShell
     title="用户列表"
     storage-key="sys-user"
     :columns="TABLE_COLUMNS"
@@ -180,10 +180,10 @@ ${'</'}script>
         <el-table-column v-if="isColVisible('createTime')" prop="createTime" label="创建时间" />
       </el-table>
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>`
 
-const CODE_FUNCTIONAL_DIALOG = `import { openDialog, openDialogAsync } from '@/components/common/FaDialog'
+const CODE_FUNCTIONAL_DIALOG = `import { openDialog, openDialogAsync } from '@/components/common/SlimDialog'
 import AssignRoleForm from './AssignRoleForm.vue'
 
 // 方式 1：回调模式（点击确定自动切 loading，防重复提交）
@@ -212,17 +212,17 @@ if (result) {
 
 const API_ROWS = [
   {
-    target: 'FaPageShell',
+    target: 'SlimPageShell',
     prop: 'columns / storageKey',
     desc: '传入列清单开启列显隐设置，storageKey 自动持久化勾选状态到 localStorage'
   },
   {
-    target: 'FaPageShell',
+    target: 'SlimPageShell',
     prop: '@refresh / :refreshing',
     desc: '绑定 @refresh 后自动显示刷新按钮并联动旋转加载态'
   },
   {
-    target: 'FaPageShell',
+    target: 'SlimPageShell',
     prop: '#default="{ tableSize, isColVisible, isFullscreen }"',
     desc: '作用域插槽暴露当前单表密度、列可见性判定函数与伪全屏状态（支持 Esc 退出）'
   },
@@ -247,14 +247,14 @@ const API_ROWS = [
 <template>
   <div class="doc-stack">
     <!-- 1. 通用表格工具栏在线试测 -->
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>1. 通用表格工具栏在线试测（刷新 / 密度 / 列显隐记忆 / 伪全屏）</h3>
         <span class="raw-hint" style="margin-left: auto">最近刷新：{{ lastRefreshAt }}</span>
       </div>
       <div class="demo-body">
-        <FaPageShell
+        <SlimPageShell
           title="示例任务列表（点右侧图标体验刷新、密度、列显隐与全屏）"
           :fill-height="false"
           storage-key="help-uikit-demo"
@@ -292,12 +292,12 @@ const API_ROWS = [
               />
             </el-table>
           </template>
-        </FaPageShell>
+        </SlimPageShell>
       </div>
     </div>
 
     <!-- 2. 函数式弹窗在线试测 -->
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>2. 函数式弹窗（openDialog / openDialogAsync）在线试测</h3>
@@ -325,10 +325,10 @@ const API_ROWS = [
 
     <!-- 3. 代码示例 -->
     <div class="code-two-col">
-      <div class="fa-card doc-card">
+      <div class="slim-card doc-card">
         <div class="doc-head">
           <span class="title-bar" />
-          <h3>3. FaPageShell 表格工具栏接入示例</h3>
+          <h3>3. SlimPageShell 表格工具栏接入示例</h3>
           <el-button
             v-copy="{ text: CODE_TABLE_TOOLBAR, message: '代码已复制到剪贴板' }"
             link
@@ -341,7 +341,7 @@ const API_ROWS = [
         <pre class="code-block"><code>{{ CODE_TABLE_TOOLBAR }}</code></pre>
       </div>
 
-      <div class="fa-card doc-card">
+      <div class="slim-card doc-card">
         <div class="doc-head">
           <span class="title-bar" />
           <h3>4. openDialog 函数式弹窗调用示例</h3>
@@ -359,7 +359,7 @@ const API_ROWS = [
     </div>
 
     <!-- 4. 配置速查 -->
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>5. 核心属性与方法速查</h3>
@@ -394,7 +394,7 @@ const API_ROWS = [
 .json-preview-pre {
   margin: 0;
   padding: 14px 16px;
-  border-radius: var(--fa-radius);
+  border-radius: var(--slim-radius);
   background: #0f172a;
   color: #e2e8f0;
   font-family: Consolas, monospace;

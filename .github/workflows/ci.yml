@@ -19,7 +19,7 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: slim_admin
+          POSTGRES_DB: slim_admin_test
         ports:
           - 5432:5432
         options: >-
@@ -31,7 +31,13 @@ jobs:
       PGHOST: 127.0.0.1
       PGUSER: postgres
       PGPASSWORD: postgres
-      PGDATABASE: slim_admin
+      PGDATABASE: slim_admin_test
+      TEST_DB_HOST: 127.0.0.1
+      TEST_DB_PORT: 5432
+      TEST_DB_NAME: slim_admin_test
+      TEST_DB_SCHEMA: slim_admin
+      TEST_DB_USER: postgres
+      TEST_DB_PASSWORD: postgres
     steps:
       - uses: actions/checkout@v4
 
@@ -45,30 +51,8 @@ jobs:
         working-directory: server/sql
         run: |
           set -e
-          # 按依赖顺序执行：初始化 -> 增量建表/扩展 -> 种子数据 -> 部分唯一索引加固
-          for f in \
-            init-pg16.sql \
-            upgrade-p0-features.sql \
-            upgrade-lowcode-list.sql \
-            upgrade-lstab-crud-report.sql \
-            upgrade-cmpt-extensions.sql \
-            upgrade-tree-dict-online.sql \
-            upgrade-flow-engine.sql \
-            upgrade-chart-dashboard.sql \
-            upgrade-monitor-and-job.sql \
-            upgrade-message-center.sql \
-            upgrade-menu-modules.sql \
-            upgrade-menu-advanced.sql \
-            upgrade-directives-help.sql \
-            upgrade-uikit-help.sql \
-            upgrade-slim-and-plugins.sql \
-            seed-users-and-drop-post.sql \
-            upgrade-post.sql \
-            app-demo-schema.sql \
-            seed-resources-rich.sql \
-            upgrade-p0-p1-fixes.sql \
-            upgrade-data-supervise.sql
-          do
+          # 依次导入最小必要结构/基线数据与演示测试数据（幂等）
+          for f in init.sql demo.sql; do
             echo "==> $f"
             psql -v ON_ERROR_STOP=1 -q -f "$f"
           done

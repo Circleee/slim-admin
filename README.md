@@ -37,7 +37,7 @@ slim-admin/
 
 ### 本地启动
 
-1. **初始化数据库**：在 PostgreSQL 中创建数据库（默认 `slim_admin`），按需执行 `server/sql/` 下的建表脚本；如需自定义本地连接，可将 `server/slim-bootstrap/src/main/resources/application-local.yml.example` 复制为 `application-local.yml`。
+1. **初始化数据库**：在 PostgreSQL 中创建数据库（默认 `slim_admin`），导入 `server/sql/init.sql` 完成建表与基础数据初始化（如需演示数据，可增量导入 `server/sql/demo.sql`）；如需自定义本地连接，可将 `server/slim-bootstrap/src/main/resources/application-local.yml.example` 复制为 `application-local.yml`。
 2. **启动后端**：
    ```bash
    cd server

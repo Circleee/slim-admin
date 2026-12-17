@@ -23,8 +23,8 @@ vi.mock('element-plus', () => ({
   ElMessageBox: { confirm: confirmDelete }
 }))
 vi.mock('@/stores/dict', () => ({ useDictStore: () => ({ clearCache: vi.fn() }) }))
-vi.mock('@/components/common/FaPagination.vue', () => ({ default: { render: () => null } }))
-vi.mock('@/components/common/FaTableToolbar.vue', () => ({ default: { render: () => null } }))
+vi.mock('@/components/common/SlimPagination.vue', () => ({ default: { render: () => null } }))
+vi.mock('@/components/common/SlimTableToolbar.vue', () => ({ default: { render: () => null } }))
 const edit = vi.hoisted(() => vi.fn())
 vi.mock('../components/DictDataDrawer.vue', () => ({
   default: { render: () => null, methods: { openEdit: edit } }

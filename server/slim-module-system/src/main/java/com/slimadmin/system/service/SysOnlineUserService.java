@@ -7,6 +7,7 @@ import com.slimadmin.auth.mapper.SysUserMapper;
 import com.slimadmin.framework.exception.BusinessException;
 import com.slimadmin.framework.web.PageResult;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
@@ -17,6 +18,7 @@ import java.util.stream.Collectors;
 /**
  * 在线用户会话监控与强制下线服务
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SysOnlineUserService {
@@ -56,8 +58,11 @@ public class SysOnlineUserService {
             if (loginIdObj == null) continue;
             long timeout = StpUtil.getTokenTimeout(token);
             if (timeout == -2L) continue;
+            long activeTimeout = StpUtil.stpLogic.getTokenActiveTimeoutByToken(token);
+            if (activeTimeout == -2L) continue;
+            long remainSeconds = resolveRemainSeconds(timeout, activeTimeout);
             String uid = String.valueOf(loginIdObj);
-            activeSessions.add(new RawSession(token, uid, timeout));
+            activeSessions.add(new RawSession(token, uid, remainSeconds));
             userIds.add(uid);
         }
 
@@ -91,7 +96,8 @@ public class SysOnlineUserService {
                     os = strAttr(tokenSession, "os", "-");
                     loginTime = strAttr(tokenSession, "loginTime", "");
                 }
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                log.debug("读取在线会话扩展属性失败：userId={}, err={}", rs.userId(), e.getMessage());
             }
 
             if (!kwUser.isEmpty() && !uname.toLowerCase(Locale.ROOT).contains(kwUser)) continue;
@@ -184,6 +190,16 @@ public class SysOnlineUserService {
     private String strAttr(SaSession session, String key, String fallback) {
         Object v = session.get(key);
         return (v == null || String.valueOf(v).isBlank()) ? fallback : String.valueOf(v);
+    }
+
+    private long resolveRemainSeconds(long timeout, long activeTimeout) {
+        if (timeout < 0) {
+            return activeTimeout;
+        }
+        if (activeTimeout < 0) {
+            return timeout;
+        }
+        return Math.min(timeout, activeTimeout);
     }
 
     private String safeStr(String s) {

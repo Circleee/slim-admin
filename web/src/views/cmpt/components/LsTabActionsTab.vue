@@ -101,18 +101,18 @@ const emit = defineEmits<{
   gap: 12px;
   margin-bottom: 12px;
   padding: 10px 14px;
-  border-radius: var(--fa-radius);
-  border: 1px solid color-mix(in srgb, var(--fa-primary) 16%, var(--fa-border));
-  border-left: 3px solid var(--fa-primary);
+  border-radius: var(--slim-radius);
+  border: 1px solid color-mix(in srgb, var(--slim-primary) 16%, var(--slim-border));
+  border-left: 3px solid var(--slim-primary);
   background: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--fa-primary) 6%, var(--fa-bg-surface)),
-    var(--fa-bg-subtle)
+    color-mix(in srgb, var(--slim-primary) 6%, var(--slim-bg-surface)),
+    var(--slim-bg-subtle)
   );
 }
 .sub-tip {
   font-size: 13px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 .sub-actions {
   display: flex;
@@ -120,16 +120,16 @@ const emit = defineEmits<{
   flex-shrink: 0;
 }
 .designer-table-card {
-  border: 1px solid var(--fa-border);
-  border-radius: var(--fa-radius);
+  border: 1px solid var(--slim-border);
+  border-radius: var(--slim-radius);
   overflow: hidden;
 }
 .designer-table-card :deep(.el-table th.el-table__cell) {
-  background: color-mix(in srgb, var(--fa-primary) 6%, var(--fa-bg-subtle)) !important;
-  color: var(--fa-text-primary);
+  background: color-mix(in srgb, var(--slim-primary) 6%, var(--slim-bg-subtle)) !important;
+  color: var(--slim-text-primary);
   font-weight: 600;
 }
 .designer-table-card :deep(.el-table__body tr:hover > td.el-table__cell) {
-  background: color-mix(in srgb, var(--fa-primary) 4%, var(--fa-bg-surface)) !important;
+  background: color-mix(in srgb, var(--slim-primary) 4%, var(--slim-bg-surface)) !important;
 }
 </style>

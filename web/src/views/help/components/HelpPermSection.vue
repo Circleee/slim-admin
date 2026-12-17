@@ -107,7 +107,7 @@ const PERM_CHEATSHEET = [
   {
     layer: '低代码列表',
     syntax: '列表模型 → 操作按钮 → 权限标识',
-    desc: '为 FaLsTab 头部/行内按钮配置权限标识后，运行时自动隐藏无权按钮'
+    desc: '为 SlimLsTab 头部/行内按钮配置权限标识后，运行时自动隐藏无权按钮'
   },
   {
     layer: '后端接口',
@@ -124,7 +124,7 @@ const PERM_CHEATSHEET = [
 
 <template>
   <div class="doc-stack">
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>1. 当前登录账号权限与在线试测</h3>
@@ -133,7 +133,7 @@ const PERM_CHEATSHEET = [
         <div class="perm-profile-bar">
           <div class="perm-profile-item">
             <span class="demo-label">当前账号：</span>
-            <strong class="fa-mono">{{ userStore.userInfo?.username || '-' }}</strong>
+            <strong class="slim-mono">{{ userStore.userInfo?.username || '-' }}</strong>
             <span class="raw-hint">
               （{{ userStore.userInfo?.realName || '-' }} ·
               {{ userStore.userInfo?.orgName || '未分配机构' }}）
@@ -211,7 +211,7 @@ const PERM_CHEATSHEET = [
       </div>
     </div>
 
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>2. 新模块权限 4 步接入流程</h3>
@@ -263,7 +263,7 @@ const PERM_CHEATSHEET = [
     </div>
 
     <div class="code-two-col">
-      <div class="fa-card doc-card">
+      <div class="slim-card doc-card">
         <div class="doc-head">
           <span class="title-bar" />
           <h3>3. 前端按钮指令与脚本判断</h3>
@@ -274,7 +274,7 @@ const PERM_CHEATSHEET = [
         <pre class="code-block"><code>{{ CODE_PERM_FRONTEND }}</code></pre>
       </div>
 
-      <div class="fa-card doc-card">
+      <div class="slim-card doc-card">
         <div class="doc-head">
           <span class="title-bar" />
           <h3>4. 后端接口与数据权限注解</h3>
@@ -286,7 +286,7 @@ const PERM_CHEATSHEET = [
       </div>
     </div>
 
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>5. 路由级权限配置示例</h3>
@@ -297,7 +297,7 @@ const PERM_CHEATSHEET = [
       <pre class="code-block"><code>{{ CODE_PERM_ROUTE }}</code></pre>
     </div>
 
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>6. 权限控制方式速查表</h3>

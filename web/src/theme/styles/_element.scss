@@ -1,35 +1,35 @@
 // Element Plus 全局组件主题化与密度联动
 
 .el-table {
-  --el-table-header-bg-color: var(--fa-bg-subtle);
-  --el-table-row-hover-bg-color: color-mix(in oklab, var(--fa-primary) 7%, var(--fa-bg-surface));
-  --el-table-border-color: var(--fa-border);
-  --el-table-bg-color: var(--fa-bg-surface);
-  --el-table-tr-bg-color: var(--fa-bg-surface);
-  font-size: var(--fa-font-size, 14px) !important;
+  --el-table-header-bg-color: var(--slim-bg-subtle);
+  --el-table-row-hover-bg-color: color-mix(in oklab, var(--slim-primary) 7%, var(--slim-bg-surface));
+  --el-table-border-color: var(--slim-border);
+  --el-table-bg-color: var(--slim-bg-surface);
+  --el-table-tr-bg-color: var(--slim-bg-surface);
+  font-size: var(--slim-font-size, 14px) !important;
 
   th.el-table__cell {
-    font-size: var(--fa-font-size, 14px);
+    font-size: var(--slim-font-size, 14px);
     font-weight: 600;
-    color: var(--fa-text-secondary);
-    padding: var(--fa-header-py, 9px) 0;
+    color: var(--slim-text-secondary);
+    padding: var(--slim-header-py, 9px) 0;
   }
 
   td.el-table__cell {
-    padding: var(--fa-cell-py, 8px) 0;
+    padding: var(--slim-cell-py, 8px) 0;
   }
 
   // 固定列使用不透明实底（兼顾玻璃风格半透明 surface 令牌），防止横向滚动时下方单元格文字透底重叠
   th.el-table-fixed-column--left,
   th.el-table-fixed-column--right {
     background-color: #f8fafc;
-    background-image: linear-gradient(var(--fa-bg-subtle), var(--fa-bg-subtle));
+    background-image: linear-gradient(var(--slim-bg-subtle), var(--slim-bg-subtle));
   }
 
   td.el-table-fixed-column--left,
   td.el-table-fixed-column--right {
     background-color: #ffffff;
-    background-image: linear-gradient(var(--fa-bg-surface), var(--fa-bg-surface));
+    background-image: linear-gradient(var(--slim-bg-surface), var(--slim-bg-surface));
   }
 
   .cell {
@@ -41,15 +41,15 @@
   }
 
   &--striped .el-table__body tr.el-table__row--striped td.el-table__cell {
-    background-color: color-mix(in oklab, var(--fa-bg-subtle) 58%, var(--fa-bg-surface));
+    background-color: color-mix(in oklab, var(--slim-bg-subtle) 58%, var(--slim-bg-surface));
   }
 
   &--striped .el-table__body tr.el-table__row--striped td.el-table-fixed-column--left,
   &--striped .el-table__body tr.el-table__row--striped td.el-table-fixed-column--right {
     background-color: #ffffff;
     background-image: linear-gradient(
-      color-mix(in oklab, var(--fa-bg-subtle) 58%, var(--fa-bg-surface)),
-      color-mix(in oklab, var(--fa-bg-subtle) 58%, var(--fa-bg-surface))
+      color-mix(in oklab, var(--slim-bg-subtle) 58%, var(--slim-bg-surface)),
+      color-mix(in oklab, var(--slim-bg-subtle) 58%, var(--slim-bg-surface))
     );
   }
 
@@ -63,7 +63,7 @@
 .el-tag {
   font-size: 12.5px;
   font-weight: 500;
-  border-radius: calc(var(--fa-radius) * 0.75);
+  border-radius: calc(var(--slim-radius) * 0.75);
 
   // 保障所有浅底语义标签文本对比度达到 WCAG AA (≥ 4.5:1)
   &--light {
@@ -92,28 +92,28 @@
 }
 
 .el-button {
-  border-radius: var(--fa-radius);
-  font-family: var(--fa-font-sans);
+  border-radius: var(--slim-radius);
+  font-family: var(--slim-font-sans);
   font-weight: 500;
 
   &:where(:not(.is-link):not(.is-text):not(.el-button--large):not(.el-button--small)) {
-    height: var(--fa-control-height, 32px);
+    height: var(--slim-control-height, 32px);
   }
 
   &.is-circle:where(:not(.el-button--large):not(.el-button--small)) {
-    width: var(--fa-control-height, 32px);
+    width: var(--slim-control-height, 32px);
   }
 }
 
 .el-input__wrapper,
 .el-select__wrapper {
-  border-radius: var(--fa-radius) !important;
+  border-radius: var(--slim-radius) !important;
 }
 
 .el-form-item__label {
   font-size: 14px;
   font-weight: 500;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 
 // 水平表单标签统一单行不折行，避免固定 32px 行高下折行文字向下溢出与下一行重叠
@@ -123,16 +123,16 @@
 
 .el-dialog {
   padding: 0 !important;
-  border-radius: var(--fa-radius-lg) !important;
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius-lg) !important;
+  border: 1px solid var(--slim-border);
   box-shadow: 0 18px 46px rgba(15, 23, 42, 0.16) !important;
   overflow: hidden;
 
   &__header {
     margin-right: 0 !important;
     padding: 15px 22px !important;
-    border-bottom: 1px solid var(--fa-border);
-    background: var(--fa-bg-surface);
+    border-bottom: 1px solid var(--slim-border);
+    background: var(--slim-bg-surface);
     display: flex;
     align-items: center;
   }
@@ -146,18 +146,18 @@
   &__title {
     font-size: 15.5px;
     font-weight: 600;
-    color: var(--fa-text-primary);
+    color: var(--slim-text-primary);
   }
 
   &__body {
     padding: 18px 22px !important;
-    background: var(--fa-bg-surface);
+    background: var(--slim-bg-surface);
   }
 
   &__footer {
     padding: 13px 22px !important;
-    border-top: 1px solid var(--fa-border);
-    background: var(--fa-bg-subtle);
+    border-top: 1px solid var(--slim-border);
+    background: var(--slim-bg-subtle);
   }
 }
 
@@ -166,14 +166,14 @@
   &__header {
     margin-bottom: 0 !important;
     padding: 16px 22px !important;
-    border-bottom: 1px solid var(--fa-border);
-    color: var(--fa-text-primary);
+    border-bottom: 1px solid var(--slim-border);
+    color: var(--slim-text-primary);
   }
 
   &__title {
     font-size: 16px;
     font-weight: 600;
-    color: var(--fa-text-primary);
+    color: var(--slim-text-primary);
   }
 
   &__body {
@@ -182,7 +182,7 @@
 
   &__footer {
     padding: 14px 22px !important;
-    border-top: 1px solid var(--fa-border);
-    background: var(--fa-bg-surface);
+    border-top: 1px solid var(--slim-border);
+    background: var(--slim-bg-surface);
   }
 }

@@ -182,7 +182,7 @@ const RADIUS_OPTIONS = [
   @include flex-between;
   font-size: 13px;
   font-weight: 600;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 
 .style-grid,
@@ -196,7 +196,7 @@ const RADIUS_OPTIONS = [
 .layout-card {
   @include subtle-panel(10px);
   text-align: left;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
   cursor: pointer;
   transition:
     border-color 0.15s ease,
@@ -204,13 +204,13 @@ const RADIUS_OPTIONS = [
     box-shadow 0.15s ease;
 
   &:hover {
-    border-color: var(--fa-primary);
+    border-color: var(--slim-primary);
   }
 
   &.active {
-    border-color: var(--fa-primary);
-    background: var(--fa-primary-soft);
-    box-shadow: inset 0 0 0 1px var(--fa-primary);
+    border-color: var(--slim-primary);
+    background: var(--slim-primary-soft);
+    box-shadow: inset 0 0 0 1px var(--slim-primary);
   }
 }
 
@@ -235,28 +235,28 @@ const RADIUS_OPTIONS = [
 .layout-thumb {
   height: 44px;
   border-radius: 4px;
-  border: 1px solid var(--fa-border-strong);
-  background: var(--fa-bg-surface);
+  border: 1px solid var(--slim-border-strong);
+  background: var(--slim-bg-surface);
   display: flex;
   overflow: hidden;
   margin-bottom: 8px;
 
   &.thumb-top .t-top,
   &.thumb-mix .t-top {
-    background: var(--fa-primary);
+    background: var(--slim-primary);
     opacity: 0.78;
   }
 }
 
 .t-rail {
   width: 10px;
-  background: var(--fa-primary);
+  background: var(--slim-primary);
 }
 
 .t-side {
   width: 24px;
-  background: var(--fa-bg-sidebar);
-  border-right: 1px solid var(--fa-border);
+  background: var(--slim-bg-sidebar);
+  border-right: 1px solid var(--slim-border);
 }
 
 .t-body {
@@ -267,8 +267,8 @@ const RADIUS_OPTIONS = [
 
 .t-top {
   height: 11px;
-  background: var(--fa-bg-subtle);
-  border-bottom: 1px solid var(--fa-border);
+  background: var(--slim-bg-subtle);
+  border-bottom: 1px solid var(--slim-border);
 }
 
 .t-main {
@@ -303,8 +303,8 @@ const RADIUS_OPTIONS = [
   }
 
   &.active {
-    border-color: var(--fa-text-primary);
-    box-shadow: 0 0 0 2px var(--fa-bg-surface) inset;
+    border-color: var(--slim-text-primary);
+    box-shadow: 0 0 0 2px var(--slim-bg-surface) inset;
   }
 }
 
@@ -317,7 +317,7 @@ const RADIUS_OPTIONS = [
 .seg-btn {
   @include subtle-panel;
   height: 30px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   font-size: 11.5px;
   cursor: pointer;
   transition:
@@ -326,9 +326,9 @@ const RADIUS_OPTIONS = [
     color 0.14s ease;
 
   &.active {
-    background: var(--fa-primary);
+    background: var(--slim-primary);
     color: #fff;
-    border-color: var(--fa-primary);
+    border-color: var(--slim-primary);
     font-weight: 600;
   }
 }
@@ -342,6 +342,6 @@ const RADIUS_OPTIONS = [
 .switch-row {
   @include flex-between;
   font-size: 12.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 </style>

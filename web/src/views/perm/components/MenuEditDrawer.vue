@@ -9,7 +9,7 @@ import {
   type MenuModuleRecord,
   type MenuNode
 } from '@/api/system'
-import FaIconPicker from '@/components/common/FaIconPicker.vue'
+import SlimIconPicker from '@/components/common/SlimIconPicker.vue'
 
 export interface NavTreeNode extends MenuNode {
   buttonCount: number
@@ -364,7 +364,7 @@ defineExpose({ openCreate, openEdit })
         <el-form-item label="路由地址">
           <el-input
             v-model="form.path"
-            placeholder="如：/orgUser/user 或 /table?key=userlist"
+            placeholder="如：/perm/user 或 /table?key=userlist"
             @input="handlePathInput"
           />
         </el-form-item>
@@ -405,7 +405,7 @@ defineExpose({ openCreate, openEdit })
       <!-- 图标与右侧附加图标/徽标 -->
       <div v-if="form.menuType !== 'F'" class="two-col">
         <el-form-item label="菜单图标">
-          <FaIconPicker v-model="form.icon" placeholder="点击选择图标" />
+          <SlimIconPicker v-model="form.icon" placeholder="点击选择图标" />
         </el-form-item>
         <el-form-item label="右侧附加图标 / 徽标">
           <el-select
@@ -559,14 +559,14 @@ defineExpose({ openCreate, openEdit })
 
 .lstab-opt-code {
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   font-family: Consolas, monospace;
 }
 
 .adv-details {
   margin-top: 4px;
-  border-radius: var(--fa-radius);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  border: 1px solid var(--slim-border);
   overflow: hidden;
 
   &[open] .adv-arrow {
@@ -579,8 +579,8 @@ defineExpose({ openCreate, openEdit })
   padding: 11px 14px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--fa-text-secondary);
-  background: var(--fa-bg-subtle);
+  color: var(--slim-text-secondary);
+  background: var(--slim-bg-subtle);
   cursor: pointer;
   list-style: none;
   user-select: none;
@@ -592,7 +592,7 @@ defineExpose({ openCreate, openEdit })
 
 .adv-arrow {
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 
   @include motion-ok {
     transition: transform 0.16s ease;
@@ -601,7 +601,7 @@ defineExpose({ openCreate, openEdit })
 
 .adv-body {
   padding: 14px 14px 4px;
-  border-top: 1px solid var(--fa-border);
-  background: var(--fa-bg-surface);
+  border-top: 1px solid var(--slim-border);
+  background: var(--slim-bg-surface);
 }
 </style>

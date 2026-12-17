@@ -11,6 +11,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   addSearchField: []
+  removeSearchField: [index: number]
 }>()
 
 function onSearchFieldPick(sf: DialogSearchItem) {
@@ -81,7 +82,7 @@ function onSearchFieldPick(sf: DialogSearchItem) {
       </el-table-column>
       <el-table-column label="操作" width="76" fixed="right">
         <template #default="{ $index }">
-          <el-button link type="danger" @click="searchFields.splice($index, 1)">删除</el-button>
+          <el-button link type="danger" @click="emit('removeSearchField', $index)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>

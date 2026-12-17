@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import type { DialogSummary } from '@/api/cmpt'
-import FaDialogPicker, { type DialogConfirmPayload } from '@/components/common/FaDialogPicker.vue'
+import SlimDialogPicker, { type DialogConfirmPayload } from '@/components/common/SlimDialogPicker.vue'
 
 const props = defineProps<{
   target: DialogSummary | null
@@ -30,7 +30,7 @@ watch([visible, () => props.target], ([open, target]) => {
   >
     <div v-if="target" class="test-box">
       <div class="test-label">点击下方选择器体验实际业务表单中的弹窗效果：</div>
-      <FaDialogPicker
+      <SlimDialogPicker
         v-model="testValue"
         :code="target.dialogCode"
         :placeholder="`点击选择${target.dialogName}`"
@@ -38,7 +38,7 @@ watch([visible, () => props.target], ([open, target]) => {
       />
       <div class="test-kv">
         <span class="test-k">当前绑定值：</span>
-        <code class="fa-mono">{{ JSON.stringify(testValue) }}</code>
+        <code class="slim-mono">{{ JSON.stringify(testValue) }}</code>
       </div>
       <div v-if="testResult" class="test-json-wrap">
         <div class="test-label">回调返回数据（共 {{ testResult.rows.length }} 条）：</div>
@@ -60,19 +60,19 @@ watch([visible, () => props.target], ([open, target]) => {
 
 .test-label {
   font-size: 13.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 
 .test-kv {
   padding: 10px 12px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
   font-size: 13px;
 }
 
 .test-k {
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   margin-right: 6px;
 }
 
@@ -81,9 +81,9 @@ watch([visible, () => props.target], ([open, target]) => {
   padding: 10px 12px;
   max-height: 220px;
   overflow: auto;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
   font-size: 12px;
   line-height: 1.5;
 }

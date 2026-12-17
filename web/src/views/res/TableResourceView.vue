@@ -18,8 +18,8 @@ import {
   type ResourceRecord,
   type SyncDiffPreview
 } from '@/api/cmpt'
-import FaPageShell from '@/components/common/FaPageShell.vue'
-import type { TableColumnOption } from '@/components/common/FaTableToolbar.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
+import type { TableColumnOption } from '@/components/common/SlimTableToolbar.vue'
 import { useTablePage } from '@/composables/useTablePage'
 import TableCodegenDialog from './components/TableCodegenDialog.vue'
 
@@ -254,7 +254,7 @@ onMounted(loadDsOptions)
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="数据表管理"
@@ -312,13 +312,13 @@ onMounted(loadDsOptions)
           min-width="160"
         >
           <template #default="{ row }">
-            <span class="fa-mono">{{ row.tableName }}</span>
+            <span class="slim-mono">{{ row.tableName }}</span>
             <el-tag v-if="row.isView" type="info" effect="light" style="margin-left: 6px">视图</el-tag>
           </template>
         </el-table-column>
         <el-table-column v-if="isColVisible('resCode')" prop="resCode" label="资源编码" min-width="170">
           <template #default="{ row }">
-            <span class="fa-mono">{{ row.resCode }}</span>
+            <span class="slim-mono">{{ row.resCode }}</span>
           </template>
         </el-table-column>
         <el-table-column
@@ -336,7 +336,7 @@ onMounted(loadDsOptions)
           align="center"
         >
           <template #default="{ row }">
-            <span class="fa-mono">{{ row.pkField }}</span>
+            <span class="slim-mono">{{ row.pkField }}</span>
           </template>
         </el-table-column>
         <el-table-column
@@ -352,7 +352,7 @@ onMounted(loadDsOptions)
         </el-table-column>
         <el-table-column v-if="isColVisible('createTime')" prop="createTime" label="创建时间" width="165">
           <template #default="{ row }">
-            <span class="fa-mono">{{ row.createTime }}</span>
+            <span class="slim-mono">{{ row.createTime }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="270" fixed="right">
@@ -405,7 +405,7 @@ onMounted(loadDsOptions)
         >
           <el-table-column prop="tableName" label="表 / 视图名称" min-width="200">
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.tableName }}</span>
+              <span class="slim-mono">{{ row.tableName }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="tableType" label="类型" width="100" align="center">
@@ -485,7 +485,7 @@ onMounted(loadDsOptions)
         <el-table v-loading="fieldLoading" :data="fieldList" stripe style="width: 100%">
           <el-table-column prop="fieldName" label="字段名" width="160">
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.fieldName }}</span>
+              <span class="slim-mono">{{ row.fieldName }}</span>
             </template>
           </el-table-column>
           <el-table-column label="中文名称" min-width="160">
@@ -581,7 +581,7 @@ onMounted(loadDsOptions)
 
       <TableCodegenDialog ref="codegenDialogRef" />
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>
 
 <style lang="scss" scoped>
@@ -605,7 +605,7 @@ onMounted(loadDsOptions)
 .field-tip,
 .muted-txt {
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .sync-body {
   display: flex;
@@ -615,7 +615,7 @@ onMounted(loadDsOptions)
 .sync-title {
   font-weight: 600;
   margin-bottom: 8px;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .sync-tags {
   display: flex;

@@ -69,7 +69,7 @@ class SuperviseRuleEngineTest {
         rule.setRuleName("合同金额骤增");
         rule.setRuleType("CDC_CONDITION");
         rule.setOpTypes("UPDATE");
-        rule.setSeverity("CRITICAL");
+        rule.setSeverity("RED");
         rule.setMessageTemplate("表 ${table} 主键 ${pk} 金额 ${before.amount} -> ${after.amount}，密码脱敏=${after.password}");
         rule.setConfigJson("""
                 {

@@ -339,13 +339,13 @@ defineExpose({ open })
   align-items: center;
   gap: 10px;
   padding: 14px 16px;
-  border-bottom: 1px solid var(--fa-border);
-  background: var(--fa-bg-surface);
+  border-bottom: 1px solid var(--slim-border);
+  background: var(--slim-bg-surface);
 }
 
 .search-prefix-icon {
   font-size: 17px;
-  color: var(--fa-primary);
+  color: var(--slim-primary);
   flex-shrink: 0;
 }
 
@@ -355,12 +355,12 @@ defineExpose({ open })
   border: none;
   outline: none;
   background: transparent;
-  font-family: var(--fa-font-sans);
+  font-family: var(--slim-font-sans);
   font-size: 14.5px;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 
   &::placeholder {
-    color: var(--fa-text-muted);
+    color: var(--slim-text-muted);
   }
 
   &::-webkit-search-cancel-button {
@@ -372,9 +372,9 @@ defineExpose({ open })
   flex-shrink: 0;
   padding: 2px 7px;
   border-radius: 5px;
-  border: 1px solid var(--fa-border);
-  background: var(--fa-bg-subtle);
-  color: var(--fa-text-muted);
+  border: 1px solid var(--slim-border);
+  background: var(--slim-bg-subtle);
+  color: var(--slim-text-muted);
   font-family: Consolas, monospace;
   font-size: 11px;
   cursor: pointer;
@@ -391,7 +391,7 @@ defineExpose({ open })
   gap: 5px;
   font-size: 12px;
   font-weight: 600;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
 .clear-recent-btn {
@@ -399,12 +399,12 @@ defineExpose({ open })
   border: none;
   background: transparent;
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   cursor: pointer;
   transition: color 0.14s ease;
 
   &:hover {
-    color: var(--fa-primary);
+    color: var(--slim-primary);
   }
 }
 
@@ -420,7 +420,7 @@ defineExpose({ open })
 .search-item {
   width: 100%;
   padding: 9px 12px;
-  border-radius: var(--fa-radius);
+  border-radius: var(--slim-radius);
   border: 1px solid transparent;
   background: transparent;
   display: flex;
@@ -433,16 +433,16 @@ defineExpose({ open })
     border-color 0.12s ease;
 
   &.active {
-    background: var(--fa-primary-soft);
-    border-color: color-mix(in oklab, var(--fa-primary) 26%, var(--fa-border));
+    background: var(--slim-primary-soft);
+    border-color: color-mix(in oklab, var(--slim-primary) 26%, var(--slim-border));
 
     .item-icon-box {
-      background: var(--fa-primary);
+      background: var(--slim-primary);
       color: #ffffff;
     }
 
     .item-title {
-      color: var(--fa-primary);
+      color: var(--slim-primary);
     }
   }
 }
@@ -452,9 +452,9 @@ defineExpose({ open })
   width: 32px;
   height: 32px;
   flex-shrink: 0;
-  border-radius: calc(var(--fa-radius) * 0.85);
-  background: var(--fa-bg-subtle);
-  color: var(--fa-text-secondary);
+  border-radius: calc(var(--slim-radius) * 0.85);
+  background: var(--slim-bg-subtle);
+  color: var(--slim-text-secondary);
   font-size: 15px;
   transition:
     background-color 0.12s ease,
@@ -475,28 +475,28 @@ defineExpose({ open })
   gap: 8px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 
 .item-py {
   font-family: Consolas, monospace;
   font-size: 11px;
   font-weight: 500;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   opacity: 0.78;
 }
 
 .item-meta {
   @include ellipsis;
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
 .item-ext-icon,
 .item-enter-hint {
   flex-shrink: 0;
   font-size: 13px;
-  color: var(--fa-primary);
+  color: var(--slim-primary);
   font-weight: 600;
 }
 
@@ -509,10 +509,10 @@ defineExpose({ open })
   align-items: center;
   gap: 16px;
   padding: 9px 16px;
-  border-top: 1px solid var(--fa-border);
-  background: var(--fa-bg-subtle);
+  border-top: 1px solid var(--slim-border);
+  background: var(--slim-bg-subtle);
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
 .foot-tip {
@@ -523,11 +523,11 @@ defineExpose({ open })
   kbd {
     padding: 1px 5px;
     border-radius: 4px;
-    border: 1px solid var(--fa-border);
-    background: var(--fa-bg-surface);
+    border: 1px solid var(--slim-border);
+    background: var(--slim-bg-surface);
     font-family: Consolas, monospace;
     font-size: 11px;
-    color: var(--fa-text-secondary);
+    color: var(--slim-text-secondary);
   }
 }
 </style>

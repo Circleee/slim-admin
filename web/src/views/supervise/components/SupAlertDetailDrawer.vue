@@ -45,10 +45,8 @@ function resolveLevelDisplay(row: SupAlertRecord) {
   if (hit) return { label: hit.levelName, color: hit.colorHex }
   switch (row.severity) {
     case 'RED':
-    case 'CRITICAL':
       return { label: '红色预警', color: '#dc2626' }
     case 'ORANGE':
-    case 'WARN':
       return { label: '橙色预警', color: '#ea580c' }
     case 'YELLOW':
       return { label: '黄色预警', color: '#ca8a04' }
@@ -151,10 +149,10 @@ async function submitHandle() {
             {{ statusMeta(alert.status).label }}
           </el-tag>
           <el-tag v-if="alert.overdue" type="danger" effect="dark">已超处置时限</el-tag>
-          <span class="fa-mono dh-time">{{ alert.createTime }}</span>
+          <span class="slim-mono dh-time">{{ alert.createTime }}</span>
         </div>
         <div class="dh-summary">{{ alert.summary }}</div>
-        <div class="dh-meta fa-mono">
+        <div class="dh-meta slim-mono">
           <span>对象：{{ alert.tableName }}</span>
           <span>·</span>
           <span>动作：{{ alert.opType }}</span>
@@ -173,7 +171,7 @@ async function submitHandle() {
       <div v-if="activeTrace.length" class="block-section">
         <div class="block-title">规则命中轨迹</div>
         <div class="trace-box">
-          <div v-for="(line, i) in activeTrace" :key="i" class="trace-line fa-mono">{{ line }}</div>
+          <div v-for="(line, i) in activeTrace" :key="i" class="trace-line slim-mono">{{ line }}</div>
         </div>
       </div>
 
@@ -192,11 +190,11 @@ async function submitHandle() {
           </thead>
           <tbody>
             <tr v-for="d in activeDiffRows" :key="d.field" :class="{ 'is-changed': d.changed }">
-              <td class="fa-mono">
+              <td class="slim-mono">
                 <strong>{{ d.field }}</strong>
               </td>
-              <td class="fa-mono" :class="{ 'cell-old': d.changed }">{{ d.before ?? 'null' }}</td>
-              <td class="fa-mono" :class="{ 'cell-new': d.changed }">{{ d.after ?? 'null' }}</td>
+              <td class="slim-mono" :class="{ 'cell-old': d.changed }">{{ d.before ?? 'null' }}</td>
+              <td class="slim-mono" :class="{ 'cell-new': d.changed }">{{ d.after ?? 'null' }}</td>
             </tr>
           </tbody>
         </table>
@@ -285,9 +283,9 @@ async function submitHandle() {
 }
 .detail-header-card {
   padding: 14px 16px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -301,12 +299,12 @@ async function submitHandle() {
 .dh-time {
   margin-left: auto;
   font-size: 12.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .dh-summary {
   font-size: 14px;
   font-weight: 600;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
   line-height: 1.5;
 }
 .dh-meta {
@@ -314,11 +312,11 @@ async function submitHandle() {
   flex-wrap: wrap;
   gap: 8px;
   font-size: 12.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 .dh-owner {
   font-size: 12.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .lvl-pill {
   display: inline-flex;
@@ -350,18 +348,18 @@ async function submitHandle() {
 .block-title {
   font-size: 13.5px;
   font-weight: 700;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .trace-box {
   padding: 10px 12px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
 }
 .trace-line {
   font-size: 12.5px;
   line-height: 1.65;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 .diff-table {
   width: 100%;
@@ -371,28 +369,28 @@ async function submitHandle() {
 .diff-table th,
 .diff-table td {
   padding: 7px 10px;
-  border: 1px solid var(--fa-border);
+  border: 1px solid var(--slim-border);
   text-align: left;
   word-break: break-all;
 }
 .diff-table th {
-  background: var(--fa-bg-subtle);
-  color: var(--fa-text-secondary);
+  background: var(--slim-bg-subtle);
+  color: var(--slim-text-secondary);
 }
 .cell-old {
-  background: color-mix(in srgb, var(--fa-danger) 10%, transparent);
-  color: var(--fa-danger);
+  background: color-mix(in srgb, var(--slim-danger) 10%, transparent);
+  color: var(--slim-danger);
 }
 .cell-new {
-  background: color-mix(in srgb, var(--fa-success) 10%, transparent);
-  color: var(--fa-success);
+  background: color-mix(in srgb, var(--slim-success) 10%, transparent);
+  color: var(--slim-success);
 }
 .handle-box {
   padding-top: 8px;
-  border-top: 1px solid var(--fa-border);
+  border-top: 1px solid var(--slim-border);
 }
 .muted-txt {
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 </style>

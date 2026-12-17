@@ -13,12 +13,12 @@ vi.mock('@/api/system', () => ({
   fetchPostOptions: vi.fn(async () => []),
   fetchRoleList: vi.fn(async () => [])
 }))
-vi.mock('@/components/common/FaPageShell.vue', () => ({
+vi.mock('@/components/common/SlimPageShell.vue', () => ({
   default: { template: '<div><slot name="filter" /><slot name="toolbar" /></div>' }
 }))
-vi.mock('@/components/common/FaOrgTreeSelect.vue', () => ({ default: { render: () => null } }))
-vi.mock('@/components/common/FaDictSelect.vue', () => ({ default: {} }))
-vi.mock('@/components/common/FaExcelImportDialog.vue', () => ({ default: {} }))
+vi.mock('@/components/common/SlimOrgTreeSelect.vue', () => ({ default: { render: () => null } }))
+vi.mock('@/components/common/SlimDictSelect.vue', () => ({ default: {} }))
+vi.mock('@/components/common/SlimExcelImportDialog.vue', () => ({ default: {} }))
 
 it.each(['user', 'post'])('sends only explicit %s status selections on search and export', async (kind) => {
   const users = kind === 'user'

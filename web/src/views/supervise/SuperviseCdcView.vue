@@ -9,7 +9,7 @@ import {
   toggleCdcSourceStatusApi,
   type CdcSourceRecord
 } from '@/api/supervise'
-import FaPageShell from '@/components/common/FaPageShell.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
 import { useSuperviseStream } from '@/composables/useSuperviseStream'
 import { useTablePage } from '@/composables/useTablePage'
 import { useUserStore } from '@/stores/user'
@@ -88,7 +88,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="CDC 采集源"
@@ -130,7 +130,7 @@ onMounted(() => {
         <template #default="{ row }">
           <div class="name-cell">
             <strong>{{ row.sourceName }}</strong>
-            <span class="fa-mono sub-code">{{ row.sourceCode }}</span>
+            <span class="slim-mono sub-code">{{ row.sourceCode }}</span>
           </div>
         </template>
       </el-table-column>
@@ -167,12 +167,12 @@ onMounted(() => {
       </el-table-column>
       <el-table-column label="累计捕获" width="105" align="right">
         <template #default="{ row }">
-          <strong class="fa-mono">{{ row.totalEvents }}</strong>
+          <strong class="slim-mono">{{ row.totalEvents }}</strong>
         </template>
       </el-table-column>
       <el-table-column label="最近事件时间" width="170">
         <template #default="{ row }">
-          <span v-if="row.lastEventTime" class="fa-mono">{{ row.lastEventTime }}</span>
+          <span v-if="row.lastEventTime" class="slim-mono">{{ row.lastEventTime }}</span>
           <span v-else class="muted-txt">暂无事件</span>
         </template>
       </el-table-column>
@@ -211,7 +211,7 @@ onMounted(() => {
       <SupCdcHelperDialogs ref="helperDialogsRef" />
       <SupCdcEventsDrawer ref="eventsDrawerRef" />
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>
 
 <style lang="scss" scoped>
@@ -222,13 +222,13 @@ onMounted(() => {
   padding: 4px 10px;
   border-radius: 99px;
   font-size: 12.5px;
-  background: var(--fa-bg-subtle);
-  color: var(--fa-text-muted);
-  border: 1px solid var(--fa-border);
+  background: var(--slim-bg-subtle);
+  color: var(--slim-text-muted);
+  border: 1px solid var(--slim-border);
 }
 .sse-chip.online {
-  background: var(--fa-success-soft);
-  color: var(--fa-success);
+  background: var(--slim-success-soft);
+  color: var(--slim-success);
   border-color: transparent;
 }
 .sse-dot {
@@ -244,7 +244,7 @@ onMounted(() => {
 }
 .sub-code {
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .status-cell {
   display: flex;
@@ -253,7 +253,7 @@ onMounted(() => {
   gap: 6px;
 }
 .muted-txt {
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   font-size: 13px;
 }
 </style>

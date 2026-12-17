@@ -1,9 +1,10 @@
-# 集成测试专用配置：支持通过 TEST_DB_HOST / TEST_DB_SCHEMA 指向独立测试库或测试 Schema，避免污染开发数据
+# 集成测试专用配置：默认强制指向独立测试库 slim_admin_test，避免误连开发库污染业务数据
+# 可通过 TEST_DB_HOST / TEST_DB_PORT / TEST_DB_NAME / TEST_DB_SCHEMA / TEST_DB_USER / TEST_DB_PASSWORD 覆盖
 spring:
   datasource:
-    url: jdbc:postgresql://${TEST_DB_HOST:${DB_HOST:127.0.0.1}}:${TEST_DB_PORT:${DB_PORT:5432}}/${TEST_DB_NAME:${DB_NAME:slim_admin}}?currentSchema=${TEST_DB_SCHEMA:${DB_SCHEMA:slim_admin}}&stringtype=unspecified
-    username: ${TEST_DB_USER:${DB_USER:postgres}}
-    password: ${TEST_DB_PASSWORD:${DB_PASSWORD:postgres}}
+    url: jdbc:postgresql://${TEST_DB_HOST:127.0.0.1}:${TEST_DB_PORT:5432}/${TEST_DB_NAME:slim_admin_test}?currentSchema=${TEST_DB_SCHEMA:slim_admin}&stringtype=unspecified
+    username: ${TEST_DB_USER:postgres}
+    password: ${TEST_DB_PASSWORD:postgres}
 
 logging:
   level:

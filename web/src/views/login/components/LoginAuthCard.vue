@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { nextTick, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox, type InputInstance } from 'element-plus'
 import { Lock, Right, User, WarningFilled } from '@element-plus/icons-vue'
@@ -29,7 +29,6 @@ const userStore = useUserStore()
 const submitting = ref(false)
 const externalLoadingCode = ref('')
 const externalProviders = ref<ExternalAuthProviderMeta[]>([])
-const errorText = ref('')
 const rememberUsername = ref(true)
 const capsLockOn = ref(false)
 
@@ -98,15 +97,6 @@ onMounted(async () => {
   }
 })
 
-watch(
-  () => [form.username, form.password],
-  () => {
-    if (errorText.value) {
-      errorText.value = ''
-    }
-  }
-)
-
 function handleCapsLock(event: Event) {
   if (event instanceof KeyboardEvent) {
     capsLockOn.value = event.getModifierState('CapsLock')
@@ -130,13 +120,12 @@ async function completeExternalLogin(
 ) {
   submitting.value = true
   externalLoadingCode.value = providerCode
-  errorText.value = ''
   try {
     const res = await userStore.loginExternal(providerCode, payload)
     ElMessage.success(`欢迎回来，${res.realName}`)
     router.replace(resolveSafeRedirect(route.query.redirect))
   } catch (err: unknown) {
-    errorText.value = err instanceof Error && err.message.trim() ? err.message : '第三方身份认证失败'
+    ElMessage.error(err instanceof Error && err.message.trim() ? err.message : '第三方身份认证失败')
   } finally {
     submitting.value = false
     externalLoadingCode.value = ''
@@ -156,7 +145,7 @@ async function handleExternalProvider(provider: ExternalAuthProviderMeta) {
       }
       window.location.href = authorizeUrl
     } catch (err: unknown) {
-      errorText.value = err instanceof Error ? err.message : '获取授权地址失败'
+      ElMessage.error(err instanceof Error && err.message.trim() ? err.message : '获取授权地址失败')
     } finally {
       externalLoadingCode.value = ''
     }
@@ -179,15 +168,14 @@ async function handleExternalProvider(provider: ExternalAuthProviderMeta) {
 
 async function handleLogin() {
   if (submitting.value) return
-  errorText.value = ''
   const username = form.username.trim()
   if (!username) {
-    errorText.value = '请输入登录账号'
+    ElMessage.warning('请输入登录账号')
     usernameInputRef.value?.focus()
     return
   }
   if (!form.password.trim()) {
-    errorText.value = '请输入登录密码'
+    ElMessage.warning('请输入登录密码')
     passwordInputRef.value?.focus()
     return
   }
@@ -206,7 +194,7 @@ async function handleLogin() {
     ElMessage.success(`欢迎回来，${res.realName}`)
     router.replace(resolveSafeRedirect(route.query.redirect))
   } catch (err: unknown) {
-    errorText.value = err instanceof Error && err.message.trim() ? err.message : '登录失败，请检查账号或密码'
+    ElMessage.error(err instanceof Error && err.message.trim() ? err.message : '登录失败，请检查账号或密码')
   } finally {
     submitting.value = false
   }
@@ -280,13 +268,6 @@ async function handleLogin() {
             </el-checkbox>
             <button type="button" class="forgot-btn" @click="handleForgotPassword">忘记密码？</button>
           </div>
-
-          <transition name="err-fade">
-            <div v-if="errorText" class="err-banner" role="alert">
-              <el-icon class="err-icon"><WarningFilled /></el-icon>
-              <span>{{ errorText }}</span>
-            </div>
-          </transition>
 
           <el-button type="primary" native-type="submit" class="submit-btn" :loading="submitting">
             <span class="btn-content">
@@ -466,7 +447,7 @@ async function handleLogin() {
   padding: 4px 6px;
   background: transparent;
   color: var(--lg-primary);
-  font-family: var(--fa-font-sans);
+  font-family: var(--slim-font-sans);
   font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
@@ -483,26 +464,6 @@ async function handleLogin() {
     outline-offset: 2px;
     border-radius: 3px;
   }
-}
-
-.err-banner {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-  padding: 10px 12px;
-  border-radius: 9px;
-  background: #fff1f2;
-  border: 1px solid #fecdd3;
-  color: #be123c;
-  font-size: 13px;
-  line-height: 1.45;
-}
-
-.err-icon {
-  flex-shrink: 0;
-  font-size: 15px;
-  color: #e11d48;
 }
 
 .submit-btn {
@@ -607,7 +568,7 @@ async function handleLogin() {
   border: 1px solid #cbd5e1;
   background: #f8fafc;
   color: #334155;
-  font-family: var(--fa-font-sans);
+  font-family: var(--slim-font-sans);
   font-size: 13px;
   font-weight: 500;
   display: inline-flex;
@@ -697,10 +658,6 @@ async function handleLogin() {
 
   .forgot-btn {
     color: var(--ed-accent);
-  }
-
-  .err-banner {
-    border-radius: 4px;
   }
 
   .submit-btn {

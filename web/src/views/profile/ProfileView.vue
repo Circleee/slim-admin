@@ -101,7 +101,7 @@ onMounted(async () => {
 <template>
   <div class="profile-grid">
     <!-- 左侧个人名片 + 基本资料编辑 -->
-    <div class="fa-card panel">
+    <div class="slim-card panel">
       <div class="profile-banner">
         <el-upload
           :show-file-list="false"
@@ -120,8 +120,8 @@ onMounted(async () => {
           </div>
         </el-upload>
         <div>
-          <h2 class="fa-display-title">{{ userStore.userInfo?.realName || '管理员' }}</h2>
-          <div class="sub-line fa-mono">
+          <h2 class="slim-display-title">{{ userStore.userInfo?.realName || '管理员' }}</h2>
+          <div class="sub-line slim-mono">
             {{ userStore.userInfo?.username }} · {{ userStore.userInfo?.orgName || '未分配机构' }}
           </div>
           <div class="role-row">
@@ -159,7 +159,7 @@ onMounted(async () => {
     </div>
 
     <!-- 右侧安全设置：修改密码 -->
-    <div class="fa-card panel">
+    <div class="slim-card panel">
       <h3 class="sec-title">修改登录密码</h3>
       <p class="sec-desc">建议定期更新登录密码以保障账号安全。</p>
       <el-form label-position="top">
@@ -237,7 +237,7 @@ onMounted(async () => {
   width: 60px;
   height: 60px;
   border-radius: 50%;
-  background: var(--fa-primary);
+  background: var(--slim-primary);
   color: #fff;
   font-size: 22px;
   font-weight: 700;
@@ -252,7 +252,7 @@ onMounted(async () => {
 }
 .sub-line {
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   margin-bottom: 6px;
 }
 .role-row {
@@ -268,7 +268,7 @@ onMounted(async () => {
 .sec-desc {
   margin: -6px 0 14px;
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .form-grid {
   display: grid;

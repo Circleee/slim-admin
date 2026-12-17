@@ -2,13 +2,14 @@
 import { computed, defineAsyncComponent, type Component } from 'vue'
 import { useRoute } from 'vue-router'
 
-type HelpSection = 'dict' | 'lstab' | 'dialog' | 'upload' | 'flow' | 'directive' | 'uikit' | 'perm'
+type HelpSection = 'dict' | 'lstab' | 'dialog' | 'upload' | 'menu' | 'flow' | 'directive' | 'uikit' | 'perm'
 
 const SECTION_COMPONENTS: Record<HelpSection, Component> = {
   dict: defineAsyncComponent(() => import('./components/HelpDictSection.vue')),
   lstab: defineAsyncComponent(() => import('./components/HelpLsTabSection.vue')),
   dialog: defineAsyncComponent(() => import('./components/HelpDialogSection.vue')),
   upload: defineAsyncComponent(() => import('./components/HelpUploadSection.vue')),
+  menu: defineAsyncComponent(() => import('./components/HelpMenuSection.vue')),
   directive: defineAsyncComponent(() => import('./components/HelpDirectiveSection.vue')),
   uikit: defineAsyncComponent(() => import('./components/HelpUiKitSection.vue')),
   perm: defineAsyncComponent(() => import('./components/HelpPermSection.vue')),
@@ -17,23 +18,27 @@ const SECTION_COMPONENTS: Record<HelpSection, Component> = {
 
 const SECTION_META: Record<HelpSection, { title: string; desc: string }> = {
   dict: {
-    title: '字典组件（FaDictSelect / FaDictTag）',
+    title: '字典组件（SlimDictSelect / SlimDictTag）',
     desc: '基于平台数据字典（支持静态字典、动态表字典与树形字典）的前后端联动组件，开箱支持平铺/树形表单选择与表格语义标签自动翻译。'
   },
   lstab: {
-    title: '低代码列表组件（FaLsTab）',
+    title: '低代码列表组件（SlimLsTab）',
     desc: '前后端一体化低代码列表组件，传入列表模型编码即可自动驱动查询栏、快捷筛选、行级数据权限、排序、分页、字典翻译与导出。'
   },
   dialog: {
-    title: '自定义选择弹窗组件（FaDialogPicker）',
+    title: '自定义选择弹窗组件（SlimDialogPicker）',
     desc: '面向业务表单的数据选择放大镜组件，按「常用组件 → 选择弹窗」中的模型编码驱动单选/多选分页弹窗与编辑态名称自动回显。'
   },
   upload: {
-    title: '通用上传与预览组件（FaUpload）',
+    title: '通用上传与预览组件（SlimUpload）',
     desc: '内置附件列表、拖拽上传、照片墙、头像上传、按钮触发与只读预览模式，自动对接平台文件中心并支持文件名与大小回显。'
   },
+  menu: {
+    title: '多模块导航菜单组件（SlimMenu）',
+    desc: '支持横版与竖版一键切换的通用导航菜单组件，传入菜单模块编码即可按当前用户权限自动渲染多级菜单、动态列表页、内嵌页面与外部链接。'
+  },
   flow: {
-    title: '审批流组件（FaFlowDesigner / FaFlowStartButton / FaFlowPanel / FaFlowTimeline）',
+    title: '审批流组件（SlimFlowDesigner / SlimFlowStartButton / SlimFlowPanel / SlimFlowTimeline）',
     desc: '独立解耦的企业级审批引擎前端组件体系，无需绑定动态表单，任意业务页面一行标签即可嵌入流程设计、一键发起审批、待办处理与进度高亮图。'
   },
   directive: {
@@ -41,7 +46,7 @@ const SECTION_META: Record<HelpSection, { title: string; desc: string }> = {
     desc: '汇总平台全局注册的全部 Vue 自定义指令，涵盖一键/双击复制、防抖防连点、固定间隔节流与按钮级 RBAC 权限控制，提供在线试测与标准写法速查。'
   },
   uikit: {
-    title: '表格工具栏与函数式弹窗（FaTableToolbar / openDialog）',
+    title: '表格工具栏与函数式弹窗（SlimTableToolbar / openDialog）',
     desc: '为普通管理页提供统一的刷新、单表密度切换、列显隐持久化与区域全屏工具栏，并提供零样板代码的函数式弹窗调用引擎。'
   },
   perm: {
@@ -58,6 +63,7 @@ const activeTab = computed<HelpSection>(() => {
     sec === 'lstab' ||
     sec === 'dialog' ||
     sec === 'upload' ||
+    sec === 'menu' ||
     sec === 'flow' ||
     sec === 'directive' ||
     sec === 'uikit' ||
@@ -74,7 +80,7 @@ const currentSectionComponent = computed(() => SECTION_COMPONENTS[activeTab.valu
 
 <template>
   <div class="help-page">
-    <div class="fa-card help-banner">
+    <div class="slim-card help-banner">
       <div>
         <h2 class="help-title">{{ currentMeta.title }}</h2>
         <p class="help-desc">{{ currentMeta.desc }}</p>
@@ -104,11 +110,11 @@ const currentSectionComponent = computed(() => SECTION_COMPONENTS[activeTab.valu
   margin: 0 0 6px;
   font-size: 19px;
   font-weight: 700;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .help-desc {
   margin: 0;
   font-size: 13.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 </style>

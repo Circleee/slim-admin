@@ -40,6 +40,7 @@ public class SysOrgService {
     private static final DateTimeFormatter DT_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
     private static final DateTimeFormatter FILE_TS_FMT = DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
     private static final int MAX_EXPORT_ROWS = 10000;
+    private static final String ALL_AREA_NODE_ID = "ALL";
 
     private final SysAreaMapper sysAreaMapper;
     private final SysOrgMapper sysOrgMapper;
@@ -126,37 +127,13 @@ public class SysOrgService {
 
     public List<OrgUserStat> queryOrgUserStats(int limit) {
         int safeLimit = Math.max(1, Math.min(limit, 30));
-        List<SysOrgEntity> orgs = sysOrgMapper.selectList(
-                new LambdaQueryWrapper<SysOrgEntity>().orderByAsc(SysOrgEntity::getSortNo)
-        );
-        Map<String, String> orgNameById = new HashMap<>();
-        for (SysOrgEntity o : orgs) {
-            orgNameById.put(o.getId(), o.getOrgName());
-        }
-
-        List<SysUserEntity> users = sysUserMapper.selectList(
-                new LambdaQueryWrapper<SysUserEntity>()
-                        .select(SysUserEntity::getOrgId, SysUserEntity::getOrgName, SysUserEntity::getDisabled)
-        );
-
-        Map<String, long[]> counts = new LinkedHashMap<>();
-        Map<String, String> names = new LinkedHashMap<>();
-        for (SysUserEntity u : users) {
-            String oid = (u.getOrgId() == null || u.getOrgId().isBlank()) ? "unassigned" : u.getOrgId();
-            String oname = orgNameById.getOrDefault(oid,
-                    (u.getOrgName() != null && !u.getOrgName().isBlank()) ? u.getOrgName() : "未分配机构");
-            names.putIfAbsent(oid, oname);
-            long[] arr = counts.computeIfAbsent(oid, k -> new long[2]);
-            arr[0] += 1;
-            if (!Boolean.TRUE.equals(u.getDisabled())) {
-                arr[1] += 1;
-            }
-        }
-
-        return counts.entrySet().stream()
-                .map(e -> new OrgUserStat(e.getKey(), names.getOrDefault(e.getKey(), "未分配机构"), e.getValue()[0], e.getValue()[1]))
-                .sorted(Comparator.comparingLong(OrgUserStat::userCount).reversed().thenComparing(OrgUserStat::orgName))
-                .limit(safeLimit)
+        return sysOrgMapper.selectOrgUserStats(safeLimit).stream()
+                .map(row -> new OrgUserStat(
+                        row.orgId(),
+                        row.orgName() == null || row.orgName().isBlank() ? "未分配机构" : row.orgName(),
+                        row.userCount(),
+                        row.activeCount()
+                ))
                 .toList();
     }
 
@@ -164,12 +141,14 @@ public class SysOrgService {
         List<SysAreaEntity> areas = sysAreaMapper.selectList(
                 new LambdaQueryWrapper<SysAreaEntity>().orderByAsc(SysAreaEntity::getSortNo)
         );
-        List<SysOrgEntity> orgs = sysOrgMapper.selectList(null);
+        List<SysOrgEntity> orgs = sysOrgMapper.selectList(
+                new LambdaQueryWrapper<SysOrgEntity>().select(SysOrgEntity::getAreaCode)
+        );
 
         Map<String, Long> countByArea = new HashMap<>();
         for (SysOrgEntity org : orgs) {
-            if (org.getAreaCode() != null) {
-                countByArea.merge(org.getAreaCode(), 1L, Long::sum);
+            if (org.getAreaCode() != null && !org.getAreaCode().isBlank()) {
+                countByArea.merge(org.getAreaCode().trim(), 1L, Long::sum);
             }
         }
         long totalOrgs = orgs.size();
@@ -179,7 +158,8 @@ public class SysOrgService {
             String pid = a.getParentId() == null ? "0" : a.getParentId();
             byParent.computeIfAbsent(pid, k -> new ArrayList<>()).add(a);
         }
-        return buildAreaTree("0", byParent, countByArea, totalOrgs);
+        List<AreaNode> children = buildAreaTree("0", byParent, countByArea, new HashSet<>());
+        return List.of(new AreaNode(ALL_AREA_NODE_ID, "", "全部区域", totalOrgs, children));
     }
 
     @DataScope(table = "sys_org", orgColumn = "id", userColumn = "create_by")
@@ -517,13 +497,53 @@ public class SysOrgService {
     }
 
     private LambdaQueryWrapper<SysOrgEntity> buildOrgQuery(String areaCode, String orgCode, String orgName) {
-        return new LambdaQueryWrapper<SysOrgEntity>()
-                .eq(areaCode != null && !areaCode.isBlank() && !"440300".equals(areaCode),
-                        SysOrgEntity::getAreaCode, areaCode)
-                .like(orgCode != null && !orgCode.isBlank(), SysOrgEntity::getOrgCode, orgCode == null ? null : orgCode.trim())
+        LambdaQueryWrapper<SysOrgEntity> qw = new LambdaQueryWrapper<>();
+        if (areaCode != null && !areaCode.isBlank()) {
+            Set<String> areaCodes = collectAreaCodesWithDescendants(areaCode.trim());
+            if (areaCodes.size() == 1) {
+                qw.eq(SysOrgEntity::getAreaCode, areaCodes.iterator().next());
+            } else {
+                qw.in(SysOrgEntity::getAreaCode, areaCodes);
+            }
+        }
+        return qw.like(orgCode != null && !orgCode.isBlank(), SysOrgEntity::getOrgCode, orgCode == null ? null : orgCode.trim())
                 .like(orgName != null && !orgName.isBlank(), SysOrgEntity::getOrgName, orgName == null ? null : orgName.trim())
                 .orderByAsc(SysOrgEntity::getSortNo)
                 .orderByDesc(SysOrgEntity::getCreateTime);
+    }
+
+    /**
+     * 按实际行政区划树收集指定区划及其全部下级区划编码，避免对特定城市编码硬编码
+     */
+    private Set<String> collectAreaCodesWithDescendants(String targetAreaCode) {
+        Set<String> codes = new LinkedHashSet<>();
+        codes.add(targetAreaCode);
+        List<SysAreaEntity> areas = sysAreaMapper.selectList(
+                new LambdaQueryWrapper<SysAreaEntity>()
+                        .select(SysAreaEntity::getId, SysAreaEntity::getAreaCode, SysAreaEntity::getParentId)
+        );
+        Map<String, List<SysAreaEntity>> byParent = new HashMap<>();
+        List<SysAreaEntity> matchedRoots = new ArrayList<>();
+        for (SysAreaEntity a : areas) {
+            String pid = a.getParentId() == null ? "0" : a.getParentId();
+            byParent.computeIfAbsent(pid, k -> new ArrayList<>()).add(a);
+            if (targetAreaCode.equals(a.getAreaCode())) {
+                matchedRoots.add(a);
+            }
+        }
+        Deque<SysAreaEntity> queue = new ArrayDeque<>(matchedRoots);
+        Set<String> visitedIds = new HashSet<>();
+        while (!queue.isEmpty()) {
+            SysAreaEntity cur = queue.poll();
+            if (!visitedIds.add(cur.getId())) continue;
+            if (cur.getAreaCode() != null && !cur.getAreaCode().isBlank()) {
+                codes.add(cur.getAreaCode().trim());
+            }
+            for (SysAreaEntity child : byParent.getOrDefault(cur.getId(), List.of())) {
+                queue.offer(child);
+            }
+        }
+        return codes;
     }
 
     private List<OrgTreeNode> buildOrgTree(String parentId, Map<String, List<SysOrgEntity>> byParent, Set<String> visited) {
@@ -539,16 +559,16 @@ public class SysOrgService {
             String parentId,
             Map<String, List<SysAreaEntity>> byParent,
             Map<String, Long> countByArea,
-            long totalOrgs
+            Set<String> visited
     ) {
         List<SysAreaEntity> childrenEntities = byParent.getOrDefault(parentId, List.of());
         List<AreaNode> nodes = new ArrayList<>();
         for (SysAreaEntity a : childrenEntities) {
-            List<AreaNode> children = buildAreaTree(a.getId(), byParent, countByArea, totalOrgs);
-            long cnt = "0".equals(parentId)
-                    ? totalOrgs
-                    : countByArea.getOrDefault(a.getAreaCode(), 0L);
-            nodes.add(new AreaNode(a.getId(), a.getAreaCode(), a.getAreaName(), cnt, children));
+            if (!visited.add(a.getId())) continue;
+            List<AreaNode> children = buildAreaTree(a.getId(), byParent, countByArea, visited);
+            long selfCount = a.getAreaCode() == null ? 0L : countByArea.getOrDefault(a.getAreaCode().trim(), 0L);
+            long descendantCount = children.stream().mapToLong(AreaNode::orgCount).sum();
+            nodes.add(new AreaNode(a.getId(), a.getAreaCode(), a.getAreaName(), selfCount + descendantCount, children));
         }
         return nodes;
     }

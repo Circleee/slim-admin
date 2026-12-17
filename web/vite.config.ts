@@ -6,7 +6,7 @@ const BUILD_VERSION = String(Date.now())
 
 function emitBuildVersionPlugin(version: string): Plugin {
   return {
-    name: 'fa-emit-build-version',
+    name: 'slim-emit-build-version',
     apply: 'build',
     generateBundle() {
       this.emitFile({

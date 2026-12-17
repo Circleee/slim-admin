@@ -195,7 +195,7 @@ public class SupAlertService {
     public SseEmitter subscribeStream() {
         String userId = StpUtil.getLoginIdAsString();
         String clientId = userId + "-" + UUID.randomUUID().toString().substring(0, 8);
-        return sseBroker.subscribe(clientId);
+        return sseBroker.subscribe(userId, clientId);
     }
 
     public PageResult<AlertRecord> pageAlerts(

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import FaUpload from '@/components/common/FaUpload.vue'
+import SlimUpload from '@/components/common/SlimUpload.vue'
 import { copyHelpCode } from './helpUtils'
 
 const demoUploadFiles = ref<string[]>([])
@@ -10,7 +10,7 @@ const demoUploadReadonly = ref(false)
 
 const CODE_UPLOAD_DEMO = `<script setup lang="ts">
 import { ref } from 'vue'
-import FaUpload from '@/components/common/FaUpload.vue'
+import SlimUpload from '@/components/common/SlimUpload.vue'
 
 const attachments = ref<string[]>([])
 const photos = ref<string[]>([])
@@ -19,16 +19,16 @@ ${'</'}script>
 
 <template>
   <!-- 1. 拖拽附件上传（自动限制大小与数量，支持下载与删除） -->
-  <FaUpload v-model="attachments" mode="file" drag :limit="5" :max-size-mb="10" category="biz_doc" />
+  <SlimUpload v-model="attachments" mode="file" drag :limit="5" :max-size-mb="10" category="biz_doc" />
 
   <!-- 2. 照片墙模式（自带全屏大图预览） -->
-  <FaUpload v-model="photos" mode="image" :limit="6" category="biz_photo" />
+  <SlimUpload v-model="photos" mode="image" :limit="6" category="biz_photo" />
 
   <!-- 3. 头像单图上传（v-model 直接绑定单个 URL 字符串） -->
-  <FaUpload v-model="avatarUrl" mode="avatar" category="avatar" />
+  <SlimUpload v-model="avatarUrl" mode="avatar" category="avatar" />
 
   <!-- 4. 详情页只读预览模式 -->
-  <FaUpload :model-value="attachments" mode="file" readonly />
+  <SlimUpload :model-value="attachments" mode="file" readonly />
 </template>`
 
 const UPLOAD_PROPS = [
@@ -83,7 +83,7 @@ const UPLOAD_EVENTS = [
 
 <template>
   <div class="doc-stack">
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>1. 在线交互演示</h3>
@@ -96,7 +96,7 @@ const UPLOAD_EVENTS = [
         <div class="demo-grid">
           <div class="demo-box">
             <div class="demo-box-title">拖拽附件上传（mode="file" + drag）</div>
-            <FaUpload
+            <SlimUpload
               v-model="demoUploadFiles"
               mode="file"
               drag
@@ -108,7 +108,7 @@ const UPLOAD_EVENTS = [
 
           <div class="demo-box">
             <div class="demo-box-title">照片墙与大图预览（mode="image"）</div>
-            <FaUpload
+            <SlimUpload
               v-model="demoUploadImages"
               mode="image"
               :limit="6"
@@ -120,7 +120,7 @@ const UPLOAD_EVENTS = [
 
           <div class="demo-box">
             <div class="demo-box-title">头像单图上传（mode="avatar"）</div>
-            <FaUpload
+            <SlimUpload
               v-model="demoUploadAvatar"
               mode="avatar"
               :readonly="demoUploadReadonly"
@@ -132,7 +132,7 @@ const UPLOAD_EVENTS = [
       </div>
     </div>
 
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>2. 代码接入示例</h3>
@@ -143,7 +143,7 @@ const UPLOAD_EVENTS = [
       <pre class="code-block"><code>{{ CODE_UPLOAD_DEMO }}</code></pre>
     </div>
 
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>3. Props 与事件回调说明</h3>
@@ -175,7 +175,7 @@ const UPLOAD_EVENTS = [
           </el-table-column>
           <el-table-column prop="params" label="回调参数" width="220">
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.params }}</span>
+              <span class="slim-mono">{{ row.params }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="desc" label="说明" min-width="260" />

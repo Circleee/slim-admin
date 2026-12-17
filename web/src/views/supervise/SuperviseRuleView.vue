@@ -15,7 +15,7 @@ import {
   type SupAlertLevelRecord,
   type SupRuleRecord
 } from '@/api/supervise'
-import FaPageShell from '@/components/common/FaPageShell.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
 import { useTablePage } from '@/composables/useTablePage'
 import { useUserStore } from '@/stores/user'
 import SupRuleEditDrawer from './components/SupRuleEditDrawer.vue'
@@ -62,10 +62,8 @@ function resolveLevelDisplay(row: { severity: string; severityName?: string; sev
   if (hit) return { label: hit.levelName, color: hit.colorHex }
   switch (row.severity) {
     case 'RED':
-    case 'CRITICAL':
       return { label: '红色预警', color: '#dc2626' }
     case 'ORANGE':
-    case 'WARN':
       return { label: '橙色预警', color: '#ea580c' }
     case 'YELLOW':
       return { label: '黄色预警', color: '#ca8a04' }
@@ -126,7 +124,7 @@ onMounted(loadOptions)
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="监督规则"
@@ -173,7 +171,7 @@ onMounted(loadOptions)
         <template #default="{ row }">
           <div class="name-col">
             <strong>{{ row.ruleName }}</strong>
-            <span class="fa-mono sub-code">{{ row.ruleCode }}</span>
+            <span class="slim-mono sub-code">{{ row.ruleCode }}</span>
           </div>
         </template>
       </el-table-column>
@@ -194,7 +192,7 @@ onMounted(loadOptions)
       </el-table-column>
       <el-table-column label="监听源 / 巡检周期" min-width="175" show-overflow-tooltip>
         <template #default="{ row }">
-          <span v-if="row.ruleType === 'SQL_SCHEDULE'" class="fa-mono">
+          <span v-if="row.ruleType === 'SQL_SCHEDULE'" class="slim-mono">
             {{ row.cronExpression || '仅手动触发' }}
           </span>
           <span v-else>{{ row.sourceName || row.sourceId || '-' }}</span>
@@ -218,12 +216,12 @@ onMounted(loadOptions)
       </el-table-column>
       <el-table-column label="累计触发" width="95" align="right">
         <template #default="{ row }">
-          <strong class="fa-mono">{{ row.triggerCount }}</strong>
+          <strong class="slim-mono">{{ row.triggerCount }}</strong>
         </template>
       </el-table-column>
       <el-table-column label="最近触发" width="170">
         <template #default="{ row }">
-          <span v-if="row.lastTriggerTime" class="fa-mono">{{ row.lastTriggerTime }}</span>
+          <span v-if="row.lastTriggerTime" class="slim-mono">{{ row.lastTriggerTime }}</span>
           <span v-else class="muted-txt">尚未触发</span>
         </template>
       </el-table-column>
@@ -265,7 +263,7 @@ onMounted(loadOptions)
       />
       <SupRuleSandboxDialog ref="sandboxRef" />
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>
 
 <style lang="scss" scoped>
@@ -276,10 +274,10 @@ onMounted(loadOptions)
 }
 .sub-code {
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .muted-txt {
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   font-size: 13px;
 }
 .lvl-pill {

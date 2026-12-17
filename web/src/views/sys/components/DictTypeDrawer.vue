@@ -334,17 +334,17 @@ defineExpose({ openCreate, openEdit })
 .dyn-config-card {
   margin-bottom: 16px;
   padding: 14px 16px 4px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
 }
 .dyn-config-title {
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
   margin-bottom: 12px;
   padding-left: 8px;
-  border-left: 3px solid var(--fa-primary);
+  border-left: 3px solid var(--slim-primary);
 }
 .dyn-cols-grid {
   display: grid;

@@ -51,7 +51,7 @@ watch(
       <el-table-column prop="ruleName" label="规则名称" min-width="160" show-overflow-tooltip />
       <el-table-column prop="pkValue" label="豁免主键" width="120">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.pkValue }}</span>
+          <span class="slim-mono">{{ row.pkValue }}</span>
         </template>
       </el-table-column>
       <el-table-column prop="reason" label="豁免原因" min-width="160" show-overflow-tooltip />

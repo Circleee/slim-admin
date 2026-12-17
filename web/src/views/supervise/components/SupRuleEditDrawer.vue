@@ -592,9 +592,9 @@ defineExpose({ openAdd, openEdit })
 .rule-section {
   margin-bottom: 18px;
   padding: 14px 16px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -605,7 +605,7 @@ defineExpose({ openAdd, openEdit })
   justify-content: space-between;
   gap: 12px;
   font-size: 13.5px;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .cond-row {
   display: flex;
@@ -621,27 +621,27 @@ defineExpose({ openAdd, openEdit })
 }
 .snippet-label {
   font-size: 12.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .auto-resolve-hint {
   font-size: 12.5px;
   line-height: 1.5;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 .chip-btn {
   padding: 3px 10px;
   border-radius: 99px;
-  border: 1px solid var(--fa-border-strong);
-  background: var(--fa-bg-surface);
-  color: var(--fa-text-secondary);
+  border: 1px solid var(--slim-border-strong);
+  background: var(--slim-bg-surface);
+  color: var(--slim-text-secondary);
   font-size: 12px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 .chip-btn:hover {
-  border-color: var(--fa-primary);
-  color: var(--fa-primary);
-  background: var(--fa-primary-soft);
+  border-color: var(--slim-primary);
+  color: var(--slim-primary);
+  background: var(--slim-primary-soft);
 }
 .pill-dot,
 .opt-dot {
@@ -663,16 +663,16 @@ defineExpose({ openAdd, openEdit })
 }
 .opt-sla {
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .level-policy-hint {
   margin: -6px 0 14px 126px;
   padding: 7px 12px;
-  border-radius: var(--fa-radius);
-  border-left: 3px solid var(--lv-color, var(--fa-primary));
-  background: color-mix(in srgb, var(--lv-color, var(--fa-primary)) 7%, var(--fa-bg-subtle));
+  border-radius: var(--slim-radius);
+  border-left: 3px solid var(--lv-color, var(--slim-primary));
+  background: color-mix(in srgb, var(--lv-color, var(--slim-primary)) 7%, var(--slim-bg-subtle));
   font-size: 12.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   display: flex;
   align-items: center;
   gap: 8px;

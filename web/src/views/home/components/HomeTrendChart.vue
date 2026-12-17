@@ -101,7 +101,7 @@ function shouldShowXLabel(index: number): boolean {
 </script>
 
 <template>
-  <div v-loading="loading" class="fa-card panel">
+  <div v-loading="loading" class="slim-card panel">
     <div class="panel-head">
       <div class="head-left">
         <span class="title-bar" />
@@ -110,12 +110,12 @@ function shouldShowXLabel(index: number): boolean {
           <span class="legend-item">
             <i class="legend-dot dot-oper" />
             <span>操作频次</span>
-            <strong class="fa-mono">{{ totalOpers }}</strong>
+            <strong class="slim-mono">{{ totalOpers }}</strong>
           </span>
           <span class="legend-item">
             <i class="legend-dot dot-login" />
             <span>登录人次</span>
-            <strong class="fa-mono">{{ totalLogins }}</strong>
+            <strong class="slim-mono">{{ totalLogins }}</strong>
           </span>
         </div>
       </div>
@@ -143,9 +143,9 @@ function shouldShowXLabel(index: number): boolean {
     <div class="chart-wrap" @mouseleave="hoverIndex = null">
       <svg class="trend-svg" :viewBox="`0 0 ${W} ${H}`" preserveAspectRatio="none">
         <defs>
-          <linearGradient id="faTrendAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="var(--fa-primary)" stop-opacity="0.22" />
-            <stop offset="100%" stop-color="var(--fa-primary)" stop-opacity="0.01" />
+          <linearGradient id="slimTrendAreaGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--slim-primary)" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="var(--slim-primary)" stop-opacity="0.01" />
           </linearGradient>
         </defs>
 
@@ -159,11 +159,11 @@ function shouldShowXLabel(index: number): boolean {
             class="grid-line"
             :stroke-dasharray="t.val === 0 ? undefined : '3 4'"
           />
-          <text :x="PAD_L - 8" :y="t.y + 4" text-anchor="end" class="axis-label fa-mono">{{ t.val }}</text>
+          <text :x="PAD_L - 8" :y="t.y + 4" text-anchor="end" class="axis-label slim-mono">{{ t.val }}</text>
         </g>
 
         <!-- 操作频次渐变面积与曲线 -->
-        <path v-if="operAreaPath" :d="operAreaPath" fill="url(#faTrendAreaGrad)" />
+        <path v-if="operAreaPath" :d="operAreaPath" fill="url(#slimTrendAreaGrad)" />
         <path v-if="operLinePath" :d="operLinePath" class="line-oper" fill="none" />
 
         <!-- 登录人次曲线 -->
@@ -188,7 +188,7 @@ function shouldShowXLabel(index: number): boolean {
             :x="c.x"
             :y="H - 8"
             text-anchor="middle"
-            class="axis-label fa-mono"
+            class="axis-label slim-mono"
           >
             {{ c.raw.label }}
           </text>
@@ -210,20 +210,20 @@ function shouldShowXLabel(index: number): boolean {
         class="chart-tooltip"
         :style="{ left: `${Math.min(76, Math.max(8, (hoveredCoord.x / W) * 100))}%` }"
       >
-        <div class="tt-date fa-mono">{{ hoveredCoord.raw.date }}</div>
+        <div class="tt-date slim-mono">{{ hoveredCoord.raw.date }}</div>
         <div class="tt-row">
           <i class="legend-dot dot-oper" />
           <span>操作频次</span>
-          <strong class="fa-mono">{{ hoveredCoord.raw.operCount }}</strong>
+          <strong class="slim-mono">{{ hoveredCoord.raw.operCount }}</strong>
         </div>
         <div class="tt-row">
           <i class="legend-dot dot-login" />
           <span>登录人次</span>
-          <strong class="fa-mono">{{ hoveredCoord.raw.loginCount }}</strong>
+          <strong class="slim-mono">{{ hoveredCoord.raw.loginCount }}</strong>
         </div>
         <div v-if="hoveredCoord.raw.failLoginCount > 0" class="tt-row is-fail">
           <span>失败登录</span>
-          <strong class="fa-mono">{{ hoveredCoord.raw.failLoginCount }}</strong>
+          <strong class="slim-mono">{{ hoveredCoord.raw.failLoginCount }}</strong>
         </div>
       </div>
     </div>
@@ -240,7 +240,7 @@ function shouldShowXLabel(index: number): boolean {
 
 .panel-head {
   padding: 13px 18px;
-  border-bottom: 1px solid var(--fa-border);
+  border-bottom: 1px solid var(--slim-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -259,14 +259,14 @@ function shouldShowXLabel(index: number): boolean {
   width: 3px;
   height: 15px;
   border-radius: 2px;
-  background: var(--fa-primary);
+  background: var(--slim-primary);
 }
 
 .panel-head h3 {
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 
 .legend-group {
@@ -274,7 +274,7 @@ function shouldShowXLabel(index: number): boolean {
   align-items: center;
   gap: 14px;
   font-size: 12.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 
 .legend-item {
@@ -283,7 +283,7 @@ function shouldShowXLabel(index: number): boolean {
   gap: 5px;
 
   strong {
-    color: var(--fa-text-primary);
+    color: var(--slim-text-primary);
   }
 }
 
@@ -294,7 +294,7 @@ function shouldShowXLabel(index: number): boolean {
   border-radius: 50%;
 
   &.dot-oper {
-    background: var(--fa-primary);
+    background: var(--slim-primary);
   }
 
   &.dot-login {
@@ -305,9 +305,9 @@ function shouldShowXLabel(index: number): boolean {
 .period-switch {
   display: inline-flex;
   padding: 2px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
   gap: 2px;
 }
 
@@ -315,15 +315,15 @@ function shouldShowXLabel(index: number): boolean {
   border: 0;
   background: transparent;
   padding: 4px 10px;
-  border-radius: calc(var(--fa-radius) - 2px);
-  font-family: var(--fa-font-sans);
+  border-radius: calc(var(--slim-radius) - 2px);
+  font-family: var(--slim-font-sans);
   font-size: 12.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   cursor: pointer;
 
   &.active {
-    background: var(--fa-bg-surface);
-    color: var(--fa-primary);
+    background: var(--slim-bg-surface);
+    color: var(--slim-primary);
     font-weight: 600;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   }
@@ -345,17 +345,17 @@ function shouldShowXLabel(index: number): boolean {
 }
 
 .grid-line {
-  stroke: var(--fa-border);
+  stroke: var(--slim-border);
   stroke-width: 1;
 }
 
 .axis-label {
   font-size: 11px;
-  fill: var(--fa-text-muted);
+  fill: var(--slim-text-muted);
 }
 
 .line-oper {
-  stroke: var(--fa-primary);
+  stroke: var(--slim-primary);
   stroke-width: 2.4;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -369,21 +369,21 @@ function shouldShowXLabel(index: number): boolean {
 }
 
 .dot-oper-svg {
-  fill: var(--fa-bg-surface);
-  stroke: var(--fa-primary);
+  fill: var(--slim-bg-surface);
+  stroke: var(--slim-primary);
   stroke-width: 2;
   transition: r 0.14s ease;
 }
 
 .dot-login-svg {
-  fill: var(--fa-bg-surface);
+  fill: var(--slim-bg-surface);
   stroke: #10b981;
   stroke-width: 2;
   transition: r 0.14s ease;
 }
 
 .hover-guide {
-  stroke: var(--fa-border-strong);
+  stroke: var(--slim-border-strong);
   stroke-width: 1;
   stroke-dasharray: 3 3;
 }
@@ -398,9 +398,9 @@ function shouldShowXLabel(index: number): boolean {
   transform: translateX(-20%);
   min-width: 142px;
   padding: 9px 12px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-surface);
-  border: 1px solid var(--fa-border-strong);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-surface);
+  border: 1px solid var(--slim-border-strong);
   box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12);
   pointer-events: none;
   z-index: 4;
@@ -409,7 +409,7 @@ function shouldShowXLabel(index: number): boolean {
 .tt-date {
   font-size: 12px;
   font-weight: 600;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
   margin-bottom: 6px;
 }
 
@@ -418,12 +418,12 @@ function shouldShowXLabel(index: number): boolean {
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   line-height: 1.7;
 
   strong {
     margin-left: auto;
-    color: var(--fa-text-primary);
+    color: var(--slim-text-primary);
   }
 
   &.is-fail strong {

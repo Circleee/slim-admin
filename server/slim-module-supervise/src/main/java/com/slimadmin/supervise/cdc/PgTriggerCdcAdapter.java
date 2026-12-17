@@ -42,7 +42,7 @@ public class PgTriggerCdcAdapter implements CdcCollectorAdapter {
 
     private final Map<String, ActiveTriggerSource> activeSources = new ConcurrentHashMap<>();
     private final ScheduledExecutorService poller = Executors.newSingleThreadScheduledExecutor(r -> {
-        Thread t = new Thread(r, "fa-pg-trigger-consumer");
+        Thread t = new Thread(r, "slim-pg-trigger-consumer");
         t.setDaemon(true);
         return t;
     });
@@ -127,7 +127,7 @@ public class PgTriggerCdcAdapter implements CdcCollectorAdapter {
         String dropSql = "DROP TRIGGER IF EXISTS \"" + triggerName + "\" ON " + qualifiedTable;
         String createSql = "CREATE TRIGGER \"" + triggerName + "\" "
                 + "AFTER INSERT OR UPDATE OR DELETE ON " + qualifiedTable + " "
-                + "FOR EACH ROW EXECUTE FUNCTION slim_admin.fa_sup_cdc_trigger_fn('" + sanitizeId(source.getId()) + "')";
+                + "FOR EACH ROW EXECUTE FUNCTION slim_admin.slim_sup_cdc_trigger_fn('" + sanitizeId(source.getId()) + "')";
 
         primaryJdbcTemplate.execute(dropSql);
         primaryJdbcTemplate.execute(createSql);
@@ -234,23 +234,23 @@ public class PgTriggerCdcAdapter implements CdcCollectorAdapter {
 
     private void ensureTriggerFunction() {
         primaryJdbcTemplate.execute("""
-                CREATE OR REPLACE FUNCTION slim_admin.fa_sup_cdc_trigger_fn()
+                CREATE OR REPLACE FUNCTION slim_admin.slim_sup_cdc_trigger_fn()
                 RETURNS TRIGGER AS $$
                 BEGIN
                     IF (TG_OP = 'INSERT') THEN
                         INSERT INTO slim_admin.sup_cdc_trigger_queue (source_id, schema_name, table_name, op_type, before_json, after_json)
                         VALUES (TG_ARGV[0], TG_TABLE_SCHEMA, TG_TABLE_NAME, 'INSERT', NULL, row_to_json(NEW)::text);
-                        PERFORM pg_notify('fa_sup_cdc', TG_ARGV[0]);
+                        PERFORM pg_notify('slim_sup_cdc', TG_ARGV[0]);
                         RETURN NEW;
                     ELSIF (TG_OP = 'UPDATE') THEN
                         INSERT INTO slim_admin.sup_cdc_trigger_queue (source_id, schema_name, table_name, op_type, before_json, after_json)
                         VALUES (TG_ARGV[0], TG_TABLE_SCHEMA, TG_TABLE_NAME, 'UPDATE', row_to_json(OLD)::text, row_to_json(NEW)::text);
-                        PERFORM pg_notify('fa_sup_cdc', TG_ARGV[0]);
+                        PERFORM pg_notify('slim_sup_cdc', TG_ARGV[0]);
                         RETURN NEW;
                     ELSIF (TG_OP = 'DELETE') THEN
                         INSERT INTO slim_admin.sup_cdc_trigger_queue (source_id, schema_name, table_name, op_type, before_json, after_json)
                         VALUES (TG_ARGV[0], TG_TABLE_SCHEMA, TG_TABLE_NAME, 'DELETE', row_to_json(OLD)::text, NULL);
-                        PERFORM pg_notify('fa_sup_cdc', TG_ARGV[0]);
+                        PERFORM pg_notify('slim_sup_cdc', TG_ARGV[0]);
                         RETURN OLD;
                     END IF;
                     RETURN NULL;

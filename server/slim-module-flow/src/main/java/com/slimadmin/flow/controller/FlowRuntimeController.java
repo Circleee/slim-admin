@@ -1,7 +1,7 @@
 package com.slimadmin.flow.controller;
 
-import com.slimadmin.flow.service.FaFlowRuntimeService;
-import com.slimadmin.flow.service.FaFlowRuntimeService.*;
+import com.slimadmin.flow.service.SlimFlowRuntimeService;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.*;
 import com.slimadmin.framework.log.OperLog;
 import com.slimadmin.framework.web.R;
 import io.swagger.v3.oas.annotations.Operation;
@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class FlowRuntimeController {
 
-    private final FaFlowRuntimeService runtimeService;
+    private final SlimFlowRuntimeService runtimeService;
 
     public record InstanceOpReq(Long instanceId, String comment) {}
 
@@ -31,28 +31,28 @@ public class FlowRuntimeController {
     }
 
     @Operation(summary = "发起审批流程")
-    @OperLog(module = "审批中心", action = "发起审批")
+    @OperLog(module = "流程管理", action = "发起审批")
     @PostMapping("/start")
     public R<FlowStartResult> start(@RequestBody FlowStartRequest req) {
         return R.ok("发起成功", runtimeService.start(req));
     }
 
     @Operation(summary = "执行审批动作（同意/退回/拒绝终止/同意办结/转办/加签/减签）")
-    @OperLog(module = "审批中心", action = "审批处理")
+    @OperLog(module = "流程管理", action = "审批处理")
     @PostMapping("/action")
     public R<InstanceDetailView> action(@RequestBody FlowActionRequest req) {
         return R.ok("处理成功", runtimeService.executeAction(req));
     }
 
     @Operation(summary = "撤回上一环节审批")
-    @OperLog(module = "审批中心", action = "撤回审批")
+    @OperLog(module = "流程管理", action = "撤回审批")
     @PostMapping("/withdraw")
     public R<InstanceDetailView> withdraw(@RequestBody InstanceOpReq req) {
         return R.ok("已撤回", runtimeService.withdraw(req.instanceId(), req.comment()));
     }
 
     @Operation(summary = "发起人撤销申请")
-    @OperLog(module = "审批中心", action = "撤销申请")
+    @OperLog(module = "流程管理", action = "撤销申请")
     @PostMapping("/cancel")
     public R<InstanceDetailView> cancel(@RequestBody InstanceOpReq req) {
         return R.ok("已撤销", runtimeService.cancel(req.instanceId(), req.comment()));

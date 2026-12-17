@@ -1,53 +1,46 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import {
-  cleanOperLogsApi,
-  deleteOperLogApi,
-  exportOperLogsExcel,
-  fetchOperLogPage,
-  type OperLogRecord
-} from '@/api/system'
-import FaPageShell from '@/components/common/FaPageShell.vue'
-import type { TableColumnOption } from '@/components/common/FaTableToolbar.vue'
-import { useTablePage } from '@/composables/useTablePage'
+import { cleanOperLogsApi, deleteOperLogApi } from '@/api/system'
+import SlimLsTab from '@/components/engines/SlimLsTab/SlimLsTab.vue'
 
-const OPER_LOG_COLUMNS: TableColumnOption[] = [
-  { key: 'module', label: '业务模块', locked: true },
-  { key: 'action', label: '操作动作', locked: true },
-  { key: 'requestUrl', label: '请求地址' },
-  { key: 'operUser', label: '操作人' },
-  { key: 'operIp', label: '客户端地址' },
-  { key: 'status', label: '状态' },
-  { key: 'costMs', label: '耗时' },
-  { key: 'operTime', label: '操作时间' }
-]
-
+const tabRef = ref<InstanceType<typeof SlimLsTab> | null>(null)
 const detailVisible = ref(false)
-const activeRow = ref<OperLogRecord | null>(null)
-const exporting = ref(false)
+const activeRow = ref<Record<string, unknown> | null>(null)
+const cleaning = ref(false)
 
-const { list, total, loading, query, pageNum, pageSize, loadTable, handleSearch, resetQuery, confirmDelete } =
-  useTablePage({
-    defaultQuery: () => ({ module: '', operUsername: '', status: '' as '' | '1' | '0' }),
-    fetcher: (q) =>
-      fetchOperLogPage({
-        module: q.module,
-        operUsername: q.operUsername,
-        status: q.status === '' ? undefined : Number(q.status),
-        pageNum: q.pageNum,
-        pageSize: q.pageSize
-      }),
-    errorText: '加载操作日志失败'
-  })
-
-function openDetail(row: OperLogRecord) {
+function openDetail(row: Record<string, unknown>) {
   activeRow.value = row
   detailVisible.value = true
 }
 
-function handleDelete(row: OperLogRecord) {
-  confirmDelete(`${row.module} · ${row.action}`, () => deleteOperLogApi(row.id))
+async function handleAction(payload: { code: string; row?: Record<string, unknown> }) {
+  const row = payload.row
+  if (!row) return
+  if (payload.code === 'view') {
+    openDetail(row)
+    return
+  }
+  if (payload.code === 'delete') {
+    const id = String(row.id ?? '')
+    const label = `${String(row.module ?? '')} · ${String(row.action ?? '')}`
+    try {
+      await ElMessageBox.confirm(`确认删除操作日志「${label}」吗？`, '删除确认', {
+        confirmButtonText: '确认删除',
+        cancelButtonText: '取消',
+        type: 'warning'
+      })
+    } catch {
+      return
+    }
+    try {
+      await deleteOperLogApi(id)
+      ElMessage.success('删除成功')
+      tabRef.value?.reload()
+    } catch (err: unknown) {
+      ElMessage.error(err instanceof Error ? err.message : '删除失败')
+    }
+  }
 }
 
 async function handleClean() {
@@ -60,157 +53,83 @@ async function handleClean() {
   } catch {
     return
   }
+  cleaning.value = true
   try {
     await cleanOperLogsApi()
     ElMessage.success('操作日志已清空')
-    await loadTable()
+    tabRef.value?.reload(true)
   } catch (err: unknown) {
     ElMessage.error(err instanceof Error ? err.message : '清空失败')
-  }
-}
-
-async function handleExport() {
-  exporting.value = true
-  try {
-    await exportOperLogsExcel({
-      module: query.module || undefined,
-      operUsername: query.operUsername || undefined,
-      status: query.status === '' ? undefined : Number(query.status)
-    })
-    ElMessage.success('导出文件已开始下载')
-  } catch (err: unknown) {
-    ElMessage.error(err instanceof Error ? err.message : '导出失败')
   } finally {
-    exporting.value = false
+    cleaning.value = false
   }
 }
 </script>
 
 <template>
-  <FaPageShell
-    v-model:page-num="pageNum"
-    v-model:page-size="pageSize"
-    title="操作日志"
-    :total="total"
-    show-pager
-    storage-key="log-oper"
-    :columns="OPER_LOG_COLUMNS"
-    :refreshing="loading"
-    @page-change="loadTable"
-    @refresh="loadTable"
-  >
-    <template #filter>
-      <el-input
-        v-model="query.module"
-        placeholder="业务模块..."
-        clearable
-        style="width: 170px"
-        @keyup.enter="handleSearch"
-      />
-      <el-input
-        v-model="query.operUsername"
-        placeholder="操作账号..."
-        clearable
-        style="width: 170px"
-        @keyup.enter="handleSearch"
-      />
-      <el-select v-model="query.status" placeholder="执行状态" clearable style="width: 130px">
-        <el-option label="成功" value="1" />
-        <el-option label="失败" value="0" />
-      </el-select>
-      <el-button type="primary" @click="handleSearch">查询</el-button>
-      <el-button @click="resetQuery">重置</el-button>
-    </template>
+  <div class="oper-log-page">
+    <SlimLsTab ref="tabRef" code="sys:oper-log" @action="handleAction">
+      <template #toolbar-extra>
+        <el-button v-perm="'sys:operlog:delete'" type="danger" plain :loading="cleaning" @click="handleClean">
+          清空日志
+        </el-button>
+      </template>
 
-    <template #toolbar>
-      <el-button v-perm="'sys:operlog:list'" :loading="exporting" @click="handleExport">导出</el-button>
-      <el-button v-perm="'sys:operlog:delete'" type="danger" plain @click="handleClean">清空日志</el-button>
-    </template>
+      <template #col:request_url="{ row }">
+        <el-tag v-if="row.http_method" type="info" effect="light" style="margin-right: 6px">
+          {{ row.http_method }}
+        </el-tag>
+        <span class="slim-mono">{{ row.request_url || '-' }}</span>
+      </template>
 
-    <template #default="{ tableSize, isColVisible }">
-      <el-table v-loading="loading" :data="list" :size="tableSize" height="100%" style="width: 100%" stripe>
-        <el-table-column v-if="isColVisible('module')" prop="module" label="业务模块" width="120" />
-        <el-table-column v-if="isColVisible('action')" prop="action" label="操作动作" width="130" />
-        <el-table-column
-          v-if="isColVisible('requestUrl')"
-          label="请求地址"
-          min-width="200"
-          show-overflow-tooltip
-        >
-          <template #default="{ row }">
-            <el-tag type="info" effect="light" style="margin-right: 6px">{{ row.httpMethod }}</el-tag>
-            <span class="fa-mono">{{ row.requestUrl }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column v-if="isColVisible('operUser')" label="操作人" width="140">
-          <template #default="{ row }">
-            <span>{{ row.operRealName || row.operUsername || '-' }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column v-if="isColVisible('operIp')" prop="operIp" label="客户端地址" width="135">
-          <template #default="{ row }">
-            <span class="fa-mono">{{ row.operIp || '-' }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column v-if="isColVisible('status')" label="状态" width="90">
-          <template #default="{ row }">
-            <el-tag :type="row.status === 1 ? 'success' : 'danger'" effect="light">
-              {{ row.status === 1 ? '成功' : '失败' }}
-            </el-tag>
-          </template>
-        </el-table-column>
-        <el-table-column v-if="isColVisible('costMs')" label="耗时" width="95">
-          <template #default="{ row }">
-            <span class="fa-mono">{{ row.costMs }} ms</span>
-          </template>
-        </el-table-column>
-        <el-table-column v-if="isColVisible('operTime')" prop="operTime" label="操作时间" width="170">
-          <template #default="{ row }">
-            <span class="fa-mono">{{ row.operTime }}</span>
-          </template>
-        </el-table-column>
-        <el-table-column label="操作" width="130" fixed="right">
-          <template #default="{ row }">
-            <el-button link type="primary" @click="openDetail(row)">详情</el-button>
-            <el-button v-perm="'sys:operlog:delete'" link type="danger" @click="handleDelete(row)">
-              删除
-            </el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-    </template>
+      <template #col:oper_real_name="{ row }">
+        <span>{{ row.oper_real_name || row.oper_username || '-' }}</span>
+      </template>
 
-    <template #extra>
-      <el-drawer v-model="detailVisible" title="操作日志详情" size="520px">
-        <el-descriptions v-if="activeRow" :column="1" border>
-          <el-descriptions-item label="业务模块">
-            {{ activeRow.module }} · {{ activeRow.action }}
-          </el-descriptions-item>
-          <el-descriptions-item label="请求方式">
-            {{ activeRow.httpMethod }} {{ activeRow.requestUrl }}
-          </el-descriptions-item>
-          <el-descriptions-item label="处理方法">{{ activeRow.method }}</el-descriptions-item>
-          <el-descriptions-item label="操作人员">
-            {{ activeRow.operRealName }} ({{ activeRow.operUsername }}) / {{ activeRow.operOrgName || '-' }}
-          </el-descriptions-item>
-          <el-descriptions-item label="客户端地址">{{ activeRow.operIp }}</el-descriptions-item>
-          <el-descriptions-item label="执行耗时">{{ activeRow.costMs }} ms</el-descriptions-item>
-          <el-descriptions-item label="请求参数">
-            <pre class="log-pre">{{ activeRow.requestParams || '-' }}</pre>
-          </el-descriptions-item>
-          <el-descriptions-item label="响应摘要">
-            <pre class="log-pre">{{ activeRow.responseSummary || '-' }}</pre>
-          </el-descriptions-item>
-          <el-descriptions-item v-if="activeRow.errorMsg" label="异常信息">
-            <pre class="log-pre err">{{ activeRow.errorMsg }}</pre>
-          </el-descriptions-item>
-        </el-descriptions>
-      </el-drawer>
-    </template>
-  </FaPageShell>
+      <template #col:oper_ip="{ row }">
+        <span class="slim-mono">{{ row.oper_ip || '-' }}</span>
+      </template>
+
+      <template #col:cost_ms="{ row }">
+        <span class="slim-mono">{{ row.cost_ms ?? 0 }} ms</span>
+      </template>
+    </SlimLsTab>
+
+    <el-drawer v-model="detailVisible" title="操作日志详情" size="520px">
+      <el-descriptions v-if="activeRow" :column="1" border>
+        <el-descriptions-item label="业务模块">
+          {{ activeRow.module }} · {{ activeRow.action }}
+        </el-descriptions-item>
+        <el-descriptions-item label="请求方式">
+          {{ activeRow.http_method }} {{ activeRow.request_url }}
+        </el-descriptions-item>
+        <el-descriptions-item label="处理方法">{{ activeRow.method || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="操作人员">
+          {{ activeRow.oper_real_name || '-' }} ({{ activeRow.oper_username || '-' }}) /
+          {{ activeRow.oper_org_name || '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item label="客户端地址">{{ activeRow.oper_ip || '-' }}</el-descriptions-item>
+        <el-descriptions-item label="执行耗时">{{ activeRow.cost_ms ?? 0 }} ms</el-descriptions-item>
+        <el-descriptions-item label="请求参数">
+          <pre class="log-pre">{{ activeRow.request_params || '-' }}</pre>
+        </el-descriptions-item>
+        <el-descriptions-item label="响应摘要">
+          <pre class="log-pre">{{ activeRow.response_summary || '-' }}</pre>
+        </el-descriptions-item>
+        <el-descriptions-item v-if="activeRow.error_msg" label="异常信息">
+          <pre class="log-pre err">{{ activeRow.error_msg }}</pre>
+        </el-descriptions-item>
+      </el-descriptions>
+    </el-drawer>
+  </div>
 </template>
 
 <style lang="scss" scoped>
+.oper-log-page {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
 .log-pre {
   margin: 0;
   white-space: pre-wrap;

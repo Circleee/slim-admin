@@ -67,6 +67,7 @@ export function createEmptyLstabForm(): LstabFullConfig {
     showSummary: false,
     operColWidth: 160,
     fixedOper: true,
+    builtin: false,
     disabled: false,
     remark: '',
     columns: [],

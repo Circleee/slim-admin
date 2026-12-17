@@ -4,7 +4,7 @@ import { routeProgressState } from '@/utils/routeProgress'
 
 <template>
   <div
-    class="fa-route-progress"
+    class="slim-route-progress"
     :class="{
       'is-visible': routeProgressState.visible,
       'is-failed': routeProgressState.failed
@@ -12,14 +12,14 @@ import { routeProgressState } from '@/utils/routeProgress'
     aria-hidden="true"
   >
     <div
-      class="fa-route-progress-bar"
+      class="slim-route-progress-bar"
       :style="{ transform: `scaleX(${routeProgressState.percent / 100})` }"
     />
   </div>
 </template>
 
 <style lang="scss" scoped>
-.fa-route-progress {
+.slim-route-progress {
   position: fixed;
   top: 0;
   left: 0;
@@ -34,20 +34,20 @@ import { routeProgressState } from '@/utils/routeProgress'
     opacity: 1;
   }
 
-  &.is-failed .fa-route-progress-bar {
+  &.is-failed .slim-route-progress-bar {
     background: linear-gradient(
       90deg,
-      color-mix(in oklab, var(--fa-danger) 55%, transparent) 0%,
-      var(--fa-danger) 75%,
-      color-mix(in oklab, var(--fa-danger) 55%, #ffffff) 100%
+      color-mix(in oklab, var(--slim-danger) 55%, transparent) 0%,
+      var(--slim-danger) 75%,
+      color-mix(in oklab, var(--slim-danger) 55%, #ffffff) 100%
     );
     box-shadow:
-      0 0 10px color-mix(in oklab, var(--fa-danger) 60%, transparent),
-      0 1px 4px color-mix(in oklab, var(--fa-danger) 35%, transparent);
+      0 0 10px color-mix(in oklab, var(--slim-danger) 60%, transparent),
+      0 1px 4px color-mix(in oklab, var(--slim-danger) 35%, transparent);
   }
 }
 
-.fa-route-progress-bar {
+.slim-route-progress-bar {
   position: relative;
   width: 100%;
   height: 100%;
@@ -55,13 +55,13 @@ import { routeProgressState } from '@/utils/routeProgress'
   border-radius: 0 99px 99px 0;
   background: linear-gradient(
     90deg,
-    color-mix(in oklab, var(--fa-primary) 42%, transparent) 0%,
-    var(--fa-primary) 68%,
-    color-mix(in oklab, var(--fa-primary) 45%, #ffffff) 100%
+    color-mix(in oklab, var(--slim-primary) 42%, transparent) 0%,
+    var(--slim-primary) 68%,
+    color-mix(in oklab, var(--slim-primary) 45%, #ffffff) 100%
   );
   box-shadow:
-    0 0 12px color-mix(in oklab, var(--fa-primary) 58%, transparent),
-    0 1px 4px color-mix(in oklab, var(--fa-primary) 34%, transparent);
+    0 0 12px color-mix(in oklab, var(--slim-primary) 58%, transparent),
+    0 1px 4px color-mix(in oklab, var(--slim-primary) 34%, transparent);
 
   // 末端微光彗星头
   &::after {
@@ -75,7 +75,7 @@ import { routeProgressState } from '@/utils/routeProgress'
     background: radial-gradient(
       ellipse at right center,
       rgba(255, 255, 255, 0.92) 0%,
-      color-mix(in oklab, var(--fa-primary) 55%, transparent) 55%,
+      color-mix(in oklab, var(--slim-primary) 55%, transparent) 55%,
       transparent 100%
     );
     pointer-events: none;

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import FaBrandLogo from '@/components/common/FaBrandLogo.vue'
+import SlimBrandLogo from '@/components/common/SlimBrandLogo.vue'
 import type { LoginThemePalette, LoginVisualMode } from '../loginTheme'
 
 defineProps<{
@@ -20,7 +20,7 @@ const MODE_OPTIONS: { id: LoginVisualMode; label: string }[] = [
 <template>
   <header class="top-bar" :class="{ 'is-editorial': visualMode === 'editorial' }">
     <div class="brand-logo">
-      <FaBrandLogo
+      <SlimBrandLogo
         class="logo-mark"
         :size="visualMode === 'isometric' ? 40 : 36"
         variant="light"
@@ -118,7 +118,7 @@ const MODE_OPTIONS: { id: LoginVisualMode; label: string }[] = [
   border-radius: 999px;
   background: transparent;
   color: rgba(255, 255, 255, 0.8);
-  font-family: var(--fa-font-sans);
+  font-family: var(--slim-font-sans);
   font-size: 12.5px;
   font-weight: 500;
   line-height: 1.3;

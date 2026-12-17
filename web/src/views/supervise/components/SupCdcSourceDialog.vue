@@ -186,7 +186,7 @@ defineExpose({ openAdd, openEdit })
 .field-hint {
   margin-top: 6px;
   font-size: 12.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   line-height: 1.45;
 }
 </style>

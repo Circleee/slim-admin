@@ -168,7 +168,7 @@ defineExpose({ open })
         </div>
         <div class="trace-list">
           <div class="trace-title">规则判定轨迹：</div>
-          <div v-for="(line, idx) in result.hitTrace" :key="idx" class="trace-line fa-mono">
+          <div v-for="(line, idx) in result.hitTrace" :key="idx" class="trace-line slim-mono">
             {{ line }}
           </div>
         </div>
@@ -182,7 +182,7 @@ defineExpose({ open })
 
 <style lang="scss" scoped>
 .muted-txt {
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   font-size: 13px;
 }
 .sim-body {
@@ -217,36 +217,36 @@ defineExpose({ open })
 .json-label {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   margin-bottom: 6px;
 }
 .mono-input :deep(textarea) {
-  font-family: var(--fa-font-mono);
+  font-family: var(--slim-font-mono);
   font-size: 12.5px;
 }
 .sim-result {
   padding: 12px 14px;
-  border-radius: var(--fa-radius);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  border: 1px solid var(--slim-border);
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 .sim-result.hit {
-  background: color-mix(in srgb, var(--fa-danger) 8%, transparent);
-  border-color: color-mix(in srgb, var(--fa-danger) 35%, transparent);
+  background: color-mix(in srgb, var(--slim-danger) 8%, transparent);
+  border-color: color-mix(in srgb, var(--slim-danger) 35%, transparent);
 }
 .sim-result.miss {
-  background: var(--fa-success-soft);
+  background: var(--slim-success-soft);
   border-color: transparent;
 }
 .sim-res-head {
   font-size: 14px;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .sim-rendered {
   font-size: 13px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -254,12 +254,12 @@ defineExpose({ open })
 .trace-title {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   margin-bottom: 4px;
 }
 .trace-line {
   font-size: 12.5px;
   line-height: 1.65;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 </style>

@@ -23,7 +23,7 @@ public class SupAlertEntity {
     private String eventId;
     private String opType;
     private String pkValue;
-    /** INFO / WARN / CRITICAL */
+    /** RED / ORANGE / YELLOW / BLUE */
     private String severity;
     private String title;
     private String summary;

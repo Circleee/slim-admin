@@ -3,13 +3,19 @@ package com.slimadmin.framework.crypto;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.slimadmin.framework.config.MybatisPlusConfig;
 import com.slimadmin.framework.config.SecurityStartupGuard;
+import com.slimadmin.framework.domain.BaseEntity;
 import com.slimadmin.framework.excel.SlimExcelUtil;
 import com.slimadmin.framework.exception.BusinessException;
+import org.apache.ibatis.reflection.MetaObject;
+import org.apache.ibatis.reflection.SystemMetaObject;
 import org.junit.jupiter.api.Test;
 
 import java.io.ByteArrayInputStream;
+import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -41,12 +47,14 @@ class FrameworkCoreTest {
     }
 
     @Test
-    void secretCryptoShouldEncryptDecryptAndKeepPlainCompat() {
+    void secretCryptoShouldEncryptDecryptAndRejectPlainText() {
         String encrypted = SecretCryptoUtil.encrypt("pg_secret_123");
         assertTrue(encrypted.startsWith("ENC:"));
         assertNotEquals("pg_secret_123", encrypted);
         assertEquals("pg_secret_123", SecretCryptoUtil.decrypt(encrypted));
-        assertEquals("legacy_plain", SecretCryptoUtil.decrypt("legacy_plain"));
+        assertEquals("", SecretCryptoUtil.decrypt(""));
+        assertEquals("", SecretCryptoUtil.decrypt(null));
+        assertThrows(IllegalStateException.class, () -> SecretCryptoUtil.decrypt("legacy_plain"));
     }
 
     @Test
@@ -66,6 +74,33 @@ class FrameworkCoreTest {
         assertEquals("测试用户", row.get("姓名"));
         assertEquals("13800138000", row.get("手机号"));
         assertEquals("正常", row.get("状态"));
+    }
+
+    static class DummyAuditEntity extends BaseEntity {
+    }
+
+    static class DummyDateAuditEntity {
+        private Date updateTime;
+
+        public Date getUpdateTime() {
+            return updateTime;
+        }
+
+        public void setUpdateTime(Date updateTime) {
+            this.updateTime = updateTime;
+        }
+    }
+
+    static class DummyUnsupportedAuditEntity {
+        private Long updateTime;
+
+        public Long getUpdateTime() {
+            return updateTime;
+        }
+
+        public void setUpdateTime(Long updateTime) {
+            this.updateTime = updateTime;
+        }
     }
 
     @Test
@@ -94,5 +129,43 @@ class FrameworkCoreTest {
             }
             verify(mapper, times(count / 500 + 1)).selectPage(any(), same(query));
         }
+    }
+
+    @Test
+    void updateFillShouldOverwriteExistingNonNullUpdateTimeAcrossConsecutiveUpdates() throws Exception {
+        MybatisPlusConfig handler = new MybatisPlusConfig();
+        DummyAuditEntity entity = new DummyAuditEntity();
+        LocalDateTime original = LocalDateTime.now().minusHours(2);
+        entity.setUpdateTime(original);
+
+        MetaObject meta1 = SystemMetaObject.forObject(entity);
+        handler.updateFill(meta1);
+        LocalDateTime firstUpdated = entity.getUpdateTime();
+        assertNotNull(firstUpdated);
+        assertTrue(firstUpdated.isAfter(original));
+
+        Thread.sleep(15L);
+        MetaObject meta2 = SystemMetaObject.forObject(entity);
+        handler.updateFill(meta2);
+        LocalDateTime secondUpdated = entity.getUpdateTime();
+        assertNotNull(secondUpdated);
+        assertTrue(secondUpdated.isAfter(firstUpdated));
+    }
+
+    @Test
+    void updateFillShouldSupportDateEntitiesAndSkipUnsupportedTypes() {
+        MybatisPlusConfig handler = new MybatisPlusConfig();
+
+        DummyDateAuditEntity dateEntity = new DummyDateAuditEntity();
+        Date oldDate = new Date(System.currentTimeMillis() - 60_000L);
+        dateEntity.setUpdateTime(oldDate);
+        handler.updateFill(SystemMetaObject.forObject(dateEntity));
+        assertNotNull(dateEntity.getUpdateTime());
+        assertTrue(dateEntity.getUpdateTime().after(oldDate));
+
+        DummyUnsupportedAuditEntity unsupported = new DummyUnsupportedAuditEntity();
+        unsupported.setUpdateTime(123L);
+        assertDoesNotThrow(() -> handler.updateFill(SystemMetaObject.forObject(unsupported)));
+        assertEquals(123L, unsupported.getUpdateTime());
     }
 }

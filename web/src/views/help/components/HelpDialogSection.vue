@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import FaDialogPicker, { type DialogConfirmPayload } from '@/components/common/FaDialogPicker.vue'
+import SlimDialogPicker, { type DialogConfirmPayload } from '@/components/common/SlimDialogPicker.vue'
 import { copyHelpCode } from './helpUtils'
 
 const demoPickerUser = ref('')
@@ -10,7 +10,7 @@ const demoPickerLastPayload = ref<DialogConfirmPayload | null>(null)
 
 const CODE_DIALOG_BASIC = `<script setup lang="ts">
 import { ref } from 'vue'
-import FaDialogPicker, { type DialogConfirmPayload } from '@/components/common/FaDialogPicker.vue'
+import SlimDialogPicker, { type DialogConfirmPayload } from '@/components/common/SlimDialogPicker.vue'
 
 const ownerId = ref('')
 const memberIds = ref<string[]>([])
@@ -24,13 +24,13 @@ ${'</'}script>
 
 <template>
   <!-- 1. 单选人员弹窗（编辑态自动按主键反查姓名回显） -->
-  <FaDialogPicker v-model="ownerId" code="picker:user" placeholder="选择负责人" @confirm="onUserConfirm" />
+  <SlimDialogPicker v-model="ownerId" code="picker:user" placeholder="选择负责人" @confirm="onUserConfirm" />
 
   <!-- 2. 多选人员弹窗（支持跨页勾选与已选标签托盘） -->
-  <FaDialogPicker v-model="memberIds" code="picker:user-multi" placeholder="选择项目成员" />
+  <SlimDialogPicker v-model="memberIds" code="picker:user-multi" placeholder="选择项目成员" />
 
   <!-- 3. 组织机构选择弹窗 -->
-  <FaDialogPicker v-model="orgId" code="picker:org" placeholder="选择归属机构" />
+  <SlimDialogPicker v-model="orgId" code="picker:org" placeholder="选择归属机构" />
 </template>`
 
 const DIALOG_PROPS = [
@@ -85,7 +85,7 @@ const DIALOG_EVENTS_METHODS = [
 
 <template>
   <div class="doc-stack">
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>1. 在线交互演示</h3>
@@ -94,7 +94,7 @@ const DIALOG_EVENTS_METHODS = [
         <div class="demo-grid">
           <div class="demo-box">
             <div class="demo-box-title">人员选择器（单选 · picker:user）</div>
-            <FaDialogPicker
+            <SlimDialogPicker
               v-model="demoPickerUser"
               code="picker:user"
               placeholder="点击选择负责人"
@@ -108,7 +108,7 @@ const DIALOG_EVENTS_METHODS = [
 
           <div class="demo-box">
             <div class="demo-box-title">人员选择器（多选 · picker:user-multi）</div>
-            <FaDialogPicker
+            <SlimDialogPicker
               v-model="demoPickerUsers"
               code="picker:user-multi"
               placeholder="点击批量选择参与人"
@@ -122,7 +122,7 @@ const DIALOG_EVENTS_METHODS = [
 
           <div class="demo-box">
             <div class="demo-box-title">组织机构选择器（单选 · picker:org）</div>
-            <FaDialogPicker
+            <SlimDialogPicker
               v-model="demoPickerOrg"
               code="picker:org"
               placeholder="点击选择归属机构"
@@ -143,7 +143,7 @@ const DIALOG_EVENTS_METHODS = [
       </div>
     </div>
 
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>2. 代码接入示例</h3>
@@ -154,7 +154,7 @@ const DIALOG_EVENTS_METHODS = [
       <pre class="code-block"><code>{{ CODE_DIALOG_BASIC }}</code></pre>
     </div>
 
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>3. Props / 事件回调与实例方法</h3>
@@ -188,7 +188,7 @@ const DIALOG_EVENTS_METHODS = [
           </el-table-column>
           <el-table-column prop="params" label="参数 / 返回值" width="260">
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.params }}</span>
+              <span class="slim-mono">{{ row.params }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="desc" label="说明" min-width="240" />

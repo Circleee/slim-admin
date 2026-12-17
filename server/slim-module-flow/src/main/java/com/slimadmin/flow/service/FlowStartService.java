@@ -3,19 +3,20 @@ package com.slimadmin.flow.service;
 import cn.dev33.satoken.stp.StpUtil;
 import com.slimadmin.auth.domain.SysUserEntity;
 import com.slimadmin.auth.mapper.SysUserMapper;
-import com.slimadmin.flow.domain.FaFlowDefExtEntity;
-import com.slimadmin.flow.domain.FaFlowInstanceExtEntity;
-import com.slimadmin.flow.engine.FaApproverResolver;
-import com.slimadmin.flow.engine.FaConditionEvaluator;
-import com.slimadmin.flow.engine.FaFlowExtHelper;
+import com.slimadmin.flow.domain.SlimFlowDefExtEntity;
+import com.slimadmin.flow.domain.SlimFlowInstanceExtEntity;
 import com.slimadmin.flow.engine.FlowTreeCompiler;
-import com.slimadmin.flow.mapper.FaFlowInstanceExtMapper;
+import com.slimadmin.flow.engine.SlimApproverResolver;
+import com.slimadmin.flow.engine.SlimConditionEvaluator;
+import com.slimadmin.flow.engine.SlimFlowExtHelper;
+import com.slimadmin.flow.mapper.SlimFlowInstanceExtMapper;
 import com.slimadmin.flow.model.FlowTreeModels.FlowTreeNode;
+import com.slimadmin.flow.model.FlowTreeModels.FlowVarSchema;
 import com.slimadmin.flow.model.FlowTreeModels.NodeExtConfig;
-import com.slimadmin.flow.service.FaFlowRuntimeService.FlowStartRequest;
-import com.slimadmin.flow.service.FaFlowRuntimeService.FlowStartResult;
-import com.slimadmin.flow.service.FaFlowRuntimeService.PreviewNextRequest;
-import com.slimadmin.flow.service.FaFlowRuntimeService.PreviewNextResult;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.FlowStartRequest;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.FlowStartResult;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.PreviewNextRequest;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.PreviewNextResult;
 import com.slimadmin.framework.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.dromara.warm.flow.core.dto.FlowParams;
@@ -34,6 +35,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
@@ -49,11 +51,11 @@ public class FlowStartService {
     private final DefService defService;
     private final InsService insService;
     private final TaskService taskService;
-    private final FaFlowInstanceExtMapper instanceExtMapper;
+    private final SlimFlowInstanceExtMapper instanceExtMapper;
     private final SysUserMapper sysUserMapper;
-    private final FaFlowExtHelper extHelper;
-    private final FaApproverResolver approverResolver;
-    private final FaConditionEvaluator conditionEvaluator;
+    private final SlimFlowExtHelper extHelper;
+    private final SlimApproverResolver approverResolver;
+    private final SlimConditionEvaluator conditionEvaluator;
     private final FlowRuntimeSupport support;
     private final FlowTreeCompiler compiler;
 
@@ -75,7 +77,7 @@ public class FlowStartService {
                 throw new BusinessException(409, "该待办已失效，请刷新列表");
             }
             fromNodeCode = task.getNodeCode();
-            FaFlowInstanceExtEntity insExt = support.getInsExt(task.getInstanceId());
+            SlimFlowInstanceExtEntity insExt = support.getInsExt(task.getInstanceId());
             if (insExt == null || !"RUNNING".equals(insExt.getBizStatus())) {
                 throw new BusinessException(409, "该待办已失效，请刷新列表");
             }
@@ -90,13 +92,16 @@ public class FlowStartService {
             fromNodeCode = "start";
         }
 
-        FaFlowDefExtEntity ext = extHelper.getByDefId(defId);
+        SlimFlowDefExtEntity ext = extHelper.getByDefId(defId);
+        if (req.taskId() == null) {
+            validateAndNormalizeVariables(extHelper.parseVarSchema(ext), vars);
+        }
         NodeExtConfig nextExt = findNextPreviewNode(ext, fromNodeCode, vars, extHelper.parseNodeExtMap(ext));
         if (nextExt == null) {
             return new PreviewNextResult("end", "流程结束", "END", "OR", "AUTO", List.of());
         }
         List<String> candidateIds = approverResolver.resolveRules(nextExt.getApproverRules(),
-                new FaApproverResolver.ResolveContext(starterId, starterOrgId, prevOrgId, vars, List.of()));
+                new SlimApproverResolver.ResolveContext(starterId, starterOrgId, prevOrgId, vars, List.of()));
         return new PreviewNextResult(
                 nextExt.getNodeCode(),
                 nextExt.getNodeName(),
@@ -119,7 +124,7 @@ public class FlowStartService {
         if (Objects.equals(pubDef.getActivityStatus(), ActivityStatus.SUSPENDED.getKey())) {
             throw new BusinessException(400, "该流程已停用挂起，暂不可发起");
         }
-        FaFlowDefExtEntity defExt = extHelper.getByDefId(pubDef.getId());
+        SlimFlowDefExtEntity defExt = extHelper.getByDefId(pubDef.getId());
         if (defExt == null) {
             throw new BusinessException(400, "流程扩展配置缺失");
         }
@@ -137,11 +142,12 @@ public class FlowStartService {
 
         Map<String, Object> vars = new LinkedHashMap<>();
         if (req.variables() != null) vars.putAll(req.variables());
-        vars.put(FaFlowExtHelper.VAR_DEF_ID, pubDef.getId());
-        vars.put(FaFlowExtHelper.VAR_STARTER_ID, starterId);
-        vars.put(FaFlowExtHelper.VAR_STARTER_ORG_ID, starterOrgId);
-        vars.put(FaFlowExtHelper.VAR_PREV_ORG_ID, starterOrgId);
-        vars.keySet().removeIf(key -> key.startsWith(FaFlowExtHelper.VAR_SELECTED_PREFIX));
+        validateAndNormalizeVariables(extHelper.parseVarSchema(defExt), vars);
+        vars.put(SlimFlowExtHelper.VAR_DEF_ID, pubDef.getId());
+        vars.put(SlimFlowExtHelper.VAR_STARTER_ID, starterId);
+        vars.put(SlimFlowExtHelper.VAR_STARTER_ORG_ID, starterOrgId);
+        vars.put(SlimFlowExtHelper.VAR_PREV_ORG_ID, starterOrgId);
+        vars.keySet().removeIf(key -> key.startsWith(SlimFlowExtHelper.VAR_SELECTED_PREFIX));
         String selection = bindSelection(defExt, "start", vars, req.selectedNextAssignees());
 
         FlowParams startParams = FlowParams.build()
@@ -165,7 +171,7 @@ public class FlowStartService {
         }
 
         String instanceNo = "FL" + LocalDateTime.now().format(FlowRuntimeSupport.NO_FMT) + ThreadLocalRandom.current().nextInt(100, 999);
-        FaFlowInstanceExtEntity insExt = new FaFlowInstanceExtEntity();
+        SlimFlowInstanceExtEntity insExt = new SlimFlowInstanceExtEntity();
         insExt.setInstanceId(ins.getId());
         insExt.setInstanceNo(instanceNo);
         insExt.setDefId(pubDef.getId());
@@ -199,7 +205,67 @@ public class FlowStartService {
         );
     }
 
-    String bindSelection(FaFlowDefExtEntity definition, String from, Map<String, Object> vars, List<String> selected) {
+    /**
+     * 按流程变量定义统一校验必填项与基本类型（发起预演与正式发起共用）
+     */
+    public static void validateAndNormalizeVariables(List<FlowVarSchema> schemas, Map<String, Object> vars) {
+        if (schemas == null || schemas.isEmpty()) {
+            return;
+        }
+        for (FlowVarSchema schema : schemas) {
+            if (schema == null || schema.getKey() == null || schema.getKey().isBlank()) {
+                continue;
+            }
+            String key = schema.getKey().trim();
+            String label = (schema.getLabel() == null || schema.getLabel().isBlank()) ? key : schema.getLabel().trim();
+            boolean required = !Boolean.FALSE.equals(schema.getRequired());
+            Object raw = vars.get(key);
+            boolean empty = raw == null || (raw instanceof String s && s.isBlank());
+            if (empty) {
+                if (required) {
+                    throw new BusinessException(400, "请填写必填项：" + label);
+                }
+                vars.remove(key);
+                continue;
+            }
+            String type = schema.getType() == null ? "text" : schema.getType().trim().toLowerCase(Locale.ROOT);
+            switch (type) {
+                case "number" -> {
+                    if (raw instanceof Number num) {
+                        double d = num.doubleValue();
+                        if (!Double.isFinite(d)) {
+                            throw new BusinessException(400, "「" + label + "」必须为有效数字");
+                        }
+                    } else {
+                        String text = String.valueOf(raw).trim();
+                        try {
+                            BigDecimal parsed = new BigDecimal(text);
+                            vars.put(key, parsed);
+                        } catch (NumberFormatException ex) {
+                            throw new BusinessException(400, "「" + label + "」必须为有效数字");
+                        }
+                    }
+                }
+                case "boolean" -> {
+                    if (!(raw instanceof Boolean)) {
+                        String text = String.valueOf(raw).trim().toLowerCase(Locale.ROOT);
+                        if ("true".equals(text) || "false".equals(text)) {
+                            vars.put(key, Boolean.parseBoolean(text));
+                        } else {
+                            throw new BusinessException(400, "「" + label + "」必须为布尔值");
+                        }
+                    }
+                }
+                default -> {
+                    if (raw instanceof String s) {
+                        vars.put(key, s.trim());
+                    }
+                }
+            }
+        }
+    }
+
+    String bindSelection(SlimFlowDefExtEntity definition, String from, Map<String, Object> vars, List<String> selected) {
         if (selected == null || selected.isEmpty()) return null;
         NodeExtConfig next = findNextPreviewNode(definition, from, vars, extHelper.parseNodeExtMap(definition));
         if (next == null) {
@@ -208,20 +274,20 @@ public class FlowStartService {
         return bindSelection(next, vars, selected);
     }
 
-    Map<String, Object> taskVariables(FaFlowInstanceExtEntity instance, String operatorOrgId, Map<String, Object> input) {
+    Map<String, Object> taskVariables(SlimFlowInstanceExtEntity instance, String operatorOrgId, Map<String, Object> input) {
         Instance running = insService.getById(instance.getInstanceId());
         Map<String, Object> vars = new LinkedHashMap<>(extHelper.parseJsonMap(running == null ? null : running.getVariable()));
         if (input != null) vars.putAll(input);
-        vars.put(FaFlowExtHelper.VAR_DEF_ID, instance.getDefId());
-        vars.put(FaFlowExtHelper.VAR_STARTER_ID, instance.getStarterId());
-        vars.put(FaFlowExtHelper.VAR_STARTER_ORG_ID, instance.getStarterOrgId());
-        vars.put(FaFlowExtHelper.VAR_PREV_ORG_ID, operatorOrgId);
-        vars.keySet().removeIf(key -> key.startsWith(FaFlowExtHelper.VAR_SELECTED_PREFIX));
+        vars.put(SlimFlowExtHelper.VAR_DEF_ID, instance.getDefId());
+        vars.put(SlimFlowExtHelper.VAR_STARTER_ID, instance.getStarterId());
+        vars.put(SlimFlowExtHelper.VAR_STARTER_ORG_ID, instance.getStarterOrgId());
+        vars.put(SlimFlowExtHelper.VAR_PREV_ORG_ID, operatorOrgId);
+        vars.keySet().removeIf(key -> key.startsWith(SlimFlowExtHelper.VAR_SELECTED_PREFIX));
         return vars;
     }
 
     String bindSelection(NodeExtConfig next, Map<String, Object> vars, List<String> selected) {
-        String key = FaFlowExtHelper.VAR_SELECTED_PREFIX + next.getNodeCode();
+        String key = SlimFlowExtHelper.VAR_SELECTED_PREFIX + next.getNodeCode();
         vars.put(key, selected);
         return key;
     }
@@ -232,7 +298,7 @@ public class FlowStartService {
         insService.removeVariables(instanceId, key);
     }
 
-    NodeExtConfig findNextPreviewNode(FaFlowDefExtEntity definition, String from, Map<String, Object> vars,
+    NodeExtConfig findNextPreviewNode(SlimFlowDefExtEntity definition, String from, Map<String, Object> vars,
                                       Map<String, NodeExtConfig> configs) {
         FlowTreeNode root = extHelper.parseUiTree(definition);
         if (root == null) return null;

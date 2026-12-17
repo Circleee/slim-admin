@@ -13,8 +13,8 @@ import {
   markMessageReadApi,
   type UserMessageRecord
 } from '@/api/system'
-import FaPageShell from '@/components/common/FaPageShell.vue'
-import type { TableColumnOption } from '@/components/common/FaTableToolbar.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
+import type { TableColumnOption } from '@/components/common/SlimTableToolbar.vue'
 import { useTablePage } from '@/composables/useTablePage'
 
 const router = useRouter()
@@ -265,7 +265,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="我的消息"
@@ -370,7 +370,7 @@ onBeforeUnmount(() => {
         </el-table-column>
         <el-table-column v-if="isColVisible('createTime')" prop="createTime" label="接收时间" width="175">
           <template #default="{ row }">
-            <span class="fa-mono">{{ row.createTime || '-' }}</span>
+            <span class="slim-mono">{{ row.createTime || '-' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="220" fixed="right">
@@ -396,7 +396,7 @@ onBeforeUnmount(() => {
               {{ levelLabel(detailItem.level) }}
             </el-tag>
             <span>来源：{{ detailItem.senderName || '系统消息' }}</span>
-            <span class="fa-mono">{{ detailItem.createTime }}</span>
+            <span class="slim-mono">{{ detailItem.createTime }}</span>
           </div>
           <div class="detail-body">{{ detailItem.content || '（无正文内容）' }}</div>
         </template>
@@ -412,7 +412,7 @@ onBeforeUnmount(() => {
         </template>
       </el-drawer>
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>
 
 <style lang="scss" scoped>
@@ -421,19 +421,19 @@ onBeforeUnmount(() => {
   align-items: center;
   gap: 6px;
   padding: 2px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
 }
 
 .cat-tab {
   border: 0;
   background: transparent;
   padding: 5px 12px;
-  border-radius: calc(var(--fa-radius) - 2px);
-  font-family: var(--fa-font-sans);
+  border-radius: calc(var(--slim-radius) - 2px);
+  font-family: var(--slim-font-sans);
   font-size: 13.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -443,8 +443,8 @@ onBeforeUnmount(() => {
     color 0.15s ease;
 
   &.active {
-    background: var(--fa-bg-surface);
-    color: var(--fa-primary);
+    background: var(--slim-bg-surface);
+    color: var(--slim-primary);
     font-weight: 600;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   }
@@ -472,7 +472,7 @@ onBeforeUnmount(() => {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--fa-primary);
+  background: var(--slim-primary);
   flex-shrink: 0;
 
   &.hidden {
@@ -491,15 +491,15 @@ onBeforeUnmount(() => {
   gap: 10px;
   padding-bottom: 14px;
   margin-bottom: 16px;
-  border-bottom: 1px solid var(--fa-border);
+  border-bottom: 1px solid var(--slim-border);
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
 .detail-body {
   white-space: pre-wrap;
   line-height: 1.8;
   font-size: 14px;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 </style>

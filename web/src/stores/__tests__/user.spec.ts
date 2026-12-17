@@ -72,36 +72,36 @@ describe('user store access & menu metadata', () => {
     store.authorizedMenus = [
       makeNode({
         id: '2',
-        menuName: '组织与用户',
+        menuName: '组织权限',
         menuType: 'M',
-        path: '/orgUser',
+        path: '/perm',
         children: [
           makeNode({
             id: '205',
             parentId: '2',
             menuName: '岗位管理',
-            path: '/orgUser/post',
+            path: '/perm/post',
             visible: true
           }),
           makeNode({
             id: '206',
             parentId: '2',
             menuName: '岗位详情',
-            path: '/orgUser/post/detail',
+            path: '/perm/post/detail',
             visible: false,
-            activePath: '/orgUser/post'
+            activePath: '/perm/post'
           })
         ]
       })
     ]
 
     expect(store.userMenus).toHaveLength(1)
-    expect(store.userMenus[0].children.map((c) => c.path)).toEqual(['/orgUser/post'])
+    expect(store.userMenus[0].children.map((c) => c.path)).toEqual(['/perm/post'])
 
-    const hiddenMeta = store.findMenuByRoute('/orgUser/post/detail?id=9', '/orgUser/post/detail')
-    expect(hiddenMeta?.activePath).toBe('/orgUser/post')
-    expect(store.findMenuGroup('/orgUser/post/detail')).toBe('组织与用户')
-    expect(store.hasRouteAccess('/orgUser/post/detail')).toBe(true)
+    const hiddenMeta = store.findMenuByRoute('/perm/post/detail?id=9', '/perm/post/detail')
+    expect(hiddenMeta?.activePath).toBe('/perm/post')
+    expect(store.findMenuGroup('/perm/post/detail')).toBe('组织权限')
+    expect(store.hasRouteAccess('/perm/post/detail')).toBe(true)
     expect(store.hasRouteAccess('/perm/role')).toBe(false)
   })
 })

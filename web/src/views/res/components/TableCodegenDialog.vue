@@ -171,7 +171,7 @@ defineExpose({ open })
 
         <div class="cg-code-pane">
           <div v-if="activeFile" class="cg-code-head">
-            <span class="fa-mono cg-file-path">{{ activeFile.filePath }}</span>
+            <span class="slim-mono cg-file-path">{{ activeFile.filePath }}</span>
             <el-button v-copy="activeFile.content" size="small" link class="cg-copy-btn" :icon="CopyDocument">
               复制当前文件
             </el-button>
@@ -195,9 +195,9 @@ defineExpose({ open })
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px 14px;
   padding: 12px 14px;
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
-  border-radius: var(--fa-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
+  border-radius: var(--slim-radius);
 }
 
 .cg-field {
@@ -208,7 +208,7 @@ defineExpose({ open })
   label {
     font-size: 12px;
     font-weight: 600;
-    color: var(--fa-text-secondary);
+    color: var(--slim-text-secondary);
   }
 }
 
@@ -228,9 +228,9 @@ defineExpose({ open })
 }
 
 .cg-file-list {
-  border: 1px solid var(--fa-border);
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
+  border: 1px solid var(--slim-border);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
   padding: 8px;
   overflow-y: auto;
   display: flex;
@@ -241,7 +241,7 @@ defineExpose({ open })
 .cg-file-item {
   width: 100%;
   border: 1px solid transparent;
-  border-radius: calc(var(--fa-radius) * 0.75);
+  border-radius: calc(var(--slim-radius) * 0.75);
   background: transparent;
   padding: 8px 10px;
   text-align: left;
@@ -250,21 +250,21 @@ defineExpose({ open })
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  color: var(--fa-text-primary);
-  font-family: var(--fa-font-sans);
+  color: var(--slim-text-primary);
+  font-family: var(--slim-font-sans);
   font-size: 13px;
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease;
 
   &:hover {
-    background: var(--fa-bg-surface);
+    background: var(--slim-bg-surface);
   }
 
   &.active {
-    background: var(--fa-bg-surface);
-    border-color: var(--fa-primary);
-    color: var(--fa-primary);
+    background: var(--slim-bg-surface);
+    border-color: var(--slim-primary);
+    color: var(--slim-primary);
     font-weight: 600;
   }
 }
@@ -277,14 +277,14 @@ defineExpose({ open })
 
 .cg-file-lang {
   font-size: 11px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   text-transform: uppercase;
   flex-shrink: 0;
 }
 
 .cg-code-pane {
-  border: 1px solid var(--fa-border);
-  border-radius: var(--fa-radius);
+  border: 1px solid var(--slim-border);
+  border-radius: var(--slim-radius);
   overflow: hidden;
   display: flex;
   flex-direction: column;

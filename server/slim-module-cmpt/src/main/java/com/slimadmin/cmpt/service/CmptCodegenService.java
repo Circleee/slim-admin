@@ -482,8 +482,8 @@ public class CmptCodegenService {
         sb.append("  update").append(className).append("Api,\n");
         sb.append("  type ").append(className).append("Record\n");
         sb.append("} from '@/api/").append(moduleName).append("/").append(entityVar).append("'\n");
-        sb.append("import FaPageShell from '@/components/common/FaPageShell.vue'\n");
-        sb.append("import type { TableColumnOption } from '@/components/common/FaTableToolbar.vue'\n");
+        sb.append("import SlimPageShell from '@/components/common/SlimPageShell.vue'\n");
+        sb.append("import type { TableColumnOption } from '@/components/common/SlimTableToolbar.vue'\n");
         sb.append("import { useTablePage } from '@/composables/useTablePage'\n\n");
 
         sb.append("const TABLE_COLUMNS: TableColumnOption[] = [\n");
@@ -541,7 +541,7 @@ public class CmptCodegenService {
         sb.append("  confirmDelete('确认删除当前记录吗？', () => delete").append(className).append("Api(row.id))\n}\n\n");
         sb.append("onMounted(() => loadTable())\n</script>\n\n");
 
-        sb.append("<template>\n  <FaPageShell\n    title=\"").append(escapeJs(bizName)).append("\"\n");
+        sb.append("<template>\n  <SlimPageShell\n    title=\"").append(escapeJs(bizName)).append("\"\n");
         sb.append("    :total=\"total\"\n    show-pager\n    v-model:page-num=\"pageNum\"\n    v-model:page-size=\"pageSize\"\n");
         sb.append("    :columns=\"TABLE_COLUMNS\"\n    storage-key=\"").append(moduleName).append("-").append(toKebabCase(className)).append("\"\n");
         sb.append("    :refreshing=\"loading\"\n    @page-change=\"loadTable\"\n    @refresh=\"loadTable\"\n  >\n");
@@ -568,7 +568,7 @@ public class CmptCodegenService {
         sb.append("          <template #default=\"{ row }\">\n");
         sb.append("            <el-button v-perm=\"'").append(permPrefix).append(":edit'\" link type=\"primary\" @click=\"openEdit(row)\">编辑</el-button>\n");
         sb.append("            <el-button v-perm=\"'").append(permPrefix).append(":delete'\" link type=\"danger\" @click=\"handleDelete(row)\">删除</el-button>\n");
-        sb.append("          </template>\n        </el-table-column>\n      </el-table>\n    </template>\n  </FaPageShell>\n\n");
+        sb.append("          </template>\n        </el-table-column>\n      </el-table>\n    </template>\n  </SlimPageShell>\n\n");
 
         sb.append("  <el-drawer v-model=\"drawerVisible\" :title=\"isEdit ? '编辑").append(escapeJs(bizName))
                 .append("' : '新增").append(escapeJs(bizName)).append("'\" size=\"460px\">\n");

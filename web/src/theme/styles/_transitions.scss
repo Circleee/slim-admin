@@ -3,56 +3,56 @@
 // 单页切换进出场动画（仅操作 opacity / transform 合成层属性，并遵守 prefers-reduced-motion）
 
 @include motion-ok {
-  .fa-enter-fade {
-    animation: faFadeIn 0.2s ease-out both;
+  .slim-enter-fade {
+    animation: slimFadeIn 0.2s ease-out both;
   }
 
-  .fa-leave-fade {
-    animation: faFadeOut 0.16s ease-in both;
+  .slim-leave-fade {
+    animation: slimFadeOut 0.16s ease-in both;
   }
 
-  .fa-enter-fade-slide {
-    animation: faFadeSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  .slim-enter-fade-slide {
+    animation: slimFadeSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  .fa-leave-fade-slide {
-    animation: faFadeSlideOut 0.18s ease-in both;
+  .slim-leave-fade-slide {
+    animation: slimFadeSlideOut 0.18s ease-in both;
   }
 
-  .fa-enter-fade-up {
-    animation: faFadeUpIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  .slim-enter-fade-up {
+    animation: slimFadeUpIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  .fa-leave-fade-up {
-    animation: faFadeUpOut 0.18s ease-in both;
+  .slim-leave-fade-up {
+    animation: slimFadeUpOut 0.18s ease-in both;
   }
 
-  .fa-enter-slide-left {
-    animation: faSlideLeftIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  .slim-enter-slide-left {
+    animation: slimSlideLeftIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  .fa-leave-slide-left {
-    animation: faSlideLeftOut 0.18s ease-in both;
+  .slim-leave-slide-left {
+    animation: slimSlideLeftOut 0.18s ease-in both;
   }
 
-  .fa-enter-slide-right {
-    animation: faSlideRightIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  .slim-enter-slide-right {
+    animation: slimSlideRightIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  .fa-leave-slide-right {
-    animation: faSlideRightOut 0.18s ease-in both;
+  .slim-leave-slide-right {
+    animation: slimSlideRightOut 0.18s ease-in both;
   }
 
-  .fa-enter-zoom-fade {
-    animation: faZoomFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  .slim-enter-zoom-fade {
+    animation: slimZoomFadeIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  .fa-leave-zoom-fade {
-    animation: faZoomFadeOut 0.18s ease-in both;
+  .slim-leave-zoom-fade {
+    animation: slimZoomFadeOut 0.18s ease-in both;
   }
 }
 
-@keyframes faFadeIn {
+@keyframes slimFadeIn {
   from {
     opacity: 0;
   }
@@ -61,7 +61,7 @@
   }
 }
 
-@keyframes faFadeOut {
+@keyframes slimFadeOut {
   from {
     opacity: 1;
   }
@@ -70,7 +70,7 @@
   }
 }
 
-@keyframes faFadeSlideIn {
+@keyframes slimFadeSlideIn {
   from {
     opacity: 0;
     transform: translateX(-10px);
@@ -81,7 +81,7 @@
   }
 }
 
-@keyframes faFadeSlideOut {
+@keyframes slimFadeSlideOut {
   from {
     opacity: 1;
     transform: translateX(0);
@@ -92,7 +92,7 @@
   }
 }
 
-@keyframes faFadeUpIn {
+@keyframes slimFadeUpIn {
   from {
     opacity: 0;
     transform: translateY(12px);
@@ -103,7 +103,7 @@
   }
 }
 
-@keyframes faFadeUpOut {
+@keyframes slimFadeUpOut {
   from {
     opacity: 1;
     transform: translateY(0);
@@ -114,7 +114,7 @@
   }
 }
 
-@keyframes faSlideLeftIn {
+@keyframes slimSlideLeftIn {
   from {
     opacity: 0;
     transform: translateX(18px);
@@ -125,7 +125,7 @@
   }
 }
 
-@keyframes faSlideLeftOut {
+@keyframes slimSlideLeftOut {
   from {
     opacity: 1;
     transform: translateX(0);
@@ -136,7 +136,7 @@
   }
 }
 
-@keyframes faSlideRightIn {
+@keyframes slimSlideRightIn {
   from {
     opacity: 0;
     transform: translateX(-18px);
@@ -147,7 +147,7 @@
   }
 }
 
-@keyframes faSlideRightOut {
+@keyframes slimSlideRightOut {
   from {
     opacity: 1;
     transform: translateX(0);
@@ -158,7 +158,7 @@
   }
 }
 
-@keyframes faZoomFadeIn {
+@keyframes slimZoomFadeIn {
   from {
     opacity: 0;
     transform: scale(0.975);
@@ -169,7 +169,7 @@
   }
 }
 
-@keyframes faZoomFadeOut {
+@keyframes slimZoomFadeOut {
   from {
     opacity: 1;
     transform: scale(1);

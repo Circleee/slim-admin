@@ -52,6 +52,7 @@ public class CmptLstabService {
             boolean enableExport,
             boolean allowWrite,
             boolean showSummary,
+            boolean builtin,
             boolean disabled,
             String remark,
             String createTime
@@ -213,6 +214,7 @@ public class CmptLstabService {
             Boolean showSummary,
             Integer operColWidth,
             Boolean fixedOper,
+            Boolean builtin,
             Boolean disabled,
             String remark,
             List<LstabFieldDto> columns,
@@ -261,6 +263,7 @@ public class CmptLstabService {
                     !Boolean.FALSE.equals(e.getEnableExport()),
                     Boolean.TRUE.equals(e.getAllowWrite()),
                     Boolean.TRUE.equals(e.getShowSummary()),
+                    Boolean.TRUE.equals(e.getBuiltin()),
                     Boolean.TRUE.equals(e.getDisabled()),
                     e.getRemark() == null ? "" : e.getRemark(),
                     e.getCreateTime() == null ? "" : e.getCreateTime().format(DT_FMT)
@@ -310,7 +313,8 @@ public class CmptLstabService {
                 Boolean.TRUE.equals(e.getAllowWrite()),
                 Boolean.TRUE.equals(e.getShowSummary()),
                 e.getOperColWidth(),
-                !Boolean.FALSE.equals(e.getFixedOper()), Boolean.TRUE.equals(e.getDisabled()),
+                !Boolean.FALSE.equals(e.getFixedOper()), Boolean.TRUE.equals(e.getBuiltin()),
+                Boolean.TRUE.equals(e.getDisabled()),
                 e.getRemark() == null ? "" : e.getRemark(),
                 cols, queries, filters, actions, rules
         );
@@ -326,10 +330,19 @@ public class CmptLstabService {
             if (entity == null) {
                 throw new BusinessException("列表模型不存在");
             }
+            if (Boolean.TRUE.equals(entity.getBuiltin())) {
+                if (!Objects.equals(entity.getListCode(), code)) {
+                    throw new BusinessException(400, "系统内置列表模型不允许修改列表标识");
+                }
+                if (Boolean.TRUE.equals(req.disabled())) {
+                    throw new BusinessException(400, "系统内置列表模型不允许停用");
+                }
+            }
             checkCodeUnique(code, entity.getId());
         } else {
             checkCodeUnique(code, null);
             entity = new CmptLstabEntity();
+            entity.setBuiltin(false);
         }
         if (resourceMapper.selectById(req.resId().trim()) == null) {
             throw new BusinessException("绑定的数据资源不存在");
@@ -443,7 +456,7 @@ public class CmptLstabService {
                 src.showSelection(), src.showPager(), src.pageSize(), src.pageSizes(),
                 src.defaultSortField(), src.defaultSortOrder(), src.enableExport(),
                 src.allowWrite(), src.showSummary(),
-                src.operColWidth(), src.fixedOper(), false, src.remark(),
+                src.operColWidth(), src.fixedOper(), false, false, src.remark(),
                 src.columns(), src.queryFields(), src.filters(), src.actions(), src.rules()
         );
         return save(cloned);
@@ -451,6 +464,13 @@ public class CmptLstabService {
 
     @Transactional(rollbackFor = Exception.class)
     public void delete(String id) {
+        CmptLstabEntity entity = lstabMapper.selectById(id);
+        if (entity == null) {
+            return;
+        }
+        if (Boolean.TRUE.equals(entity.getBuiltin())) {
+            throw new BusinessException(400, "系统内置列表模型不允许删除");
+        }
         lstabMapper.deleteById(id);
         fieldMapper.delete(new LambdaQueryWrapper<CmptLstabFieldEntity>().eq(CmptLstabFieldEntity::getLstabId, id));
         filterMapper.delete(new LambdaQueryWrapper<CmptLstabFilterEntity>().eq(CmptLstabFilterEntity::getLstabId, id));

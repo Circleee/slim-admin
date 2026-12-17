@@ -26,7 +26,7 @@ function clampPercent(v?: number | null): number {
 function gaugeColor(pct: number): string {
   if (pct >= 85) return '#dc2626'
   if (pct >= 65) return '#ea580c'
-  return 'var(--fa-primary)'
+  return 'var(--slim-primary)'
 }
 
 const gauges = computed(() => {
@@ -109,7 +109,7 @@ const donutArcs = computed(() => {
 </script>
 
 <template>
-  <div class="fa-card panel">
+  <div class="slim-card panel">
     <div class="panel-head">
       <div class="head-left">
         <span class="title-bar" />
@@ -143,7 +143,7 @@ const donutArcs = computed(() => {
                 }"
               />
             </svg>
-            <span class="gauge-num fa-mono">{{ monitor ? `${g.value}%` : '--' }}</span>
+            <span class="gauge-num slim-mono">{{ monitor ? `${g.value}%` : '--' }}</span>
           </div>
           <span class="gauge-label">{{ g.label }}</span>
         </div>
@@ -171,7 +171,7 @@ const donutArcs = computed(() => {
             />
           </svg>
           <div class="donut-center">
-            <strong class="fa-mono">{{ openAlerts }}</strong>
+            <strong class="slim-mono">{{ openAlerts }}</strong>
             <span>待处置</span>
           </div>
         </div>
@@ -187,7 +187,7 @@ const donutArcs = computed(() => {
           >
             <span class="lv-dot" :style="{ backgroundColor: lv.colorHex }" />
             <span class="lv-name">{{ lv.levelName }}</span>
-            <strong class="lv-count fa-mono">{{ lv.openCount }}</strong>
+            <strong class="lv-count slim-mono">{{ lv.openCount }}</strong>
           </button>
         </div>
       </div>
@@ -205,7 +205,7 @@ const donutArcs = computed(() => {
 
 .panel-head {
   padding: 13px 18px;
-  border-bottom: 1px solid var(--fa-border);
+  border-bottom: 1px solid var(--slim-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -222,14 +222,14 @@ const donutArcs = computed(() => {
   width: 3px;
   height: 15px;
   border-radius: 2px;
-  background: var(--fa-primary);
+  background: var(--slim-primary);
 }
 
 .panel-head h3 {
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 
 .panel-body {
@@ -272,7 +272,7 @@ const donutArcs = computed(() => {
 
 .ring-track {
   fill: none;
-  stroke: var(--fa-bg-subtle);
+  stroke: var(--slim-bg-subtle);
   stroke-width: 6;
 }
 
@@ -291,17 +291,17 @@ const donutArcs = computed(() => {
   justify-content: center;
   font-size: 13.5px;
   font-weight: 700;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 
 .gauge-label {
   font-size: 12.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 
 .section-divider {
   height: 1px;
-  background: var(--fa-border);
+  background: var(--slim-border);
 }
 
 .alert-dist {
@@ -326,7 +326,7 @@ const donutArcs = computed(() => {
 
 .donut-track {
   fill: none;
-  stroke: var(--fa-bg-subtle);
+  stroke: var(--slim-bg-subtle);
   stroke-width: 9;
 }
 
@@ -348,12 +348,12 @@ const donutArcs = computed(() => {
   strong {
     font-size: 18px;
     font-weight: 700;
-    color: var(--fa-text-primary);
+    color: var(--slim-text-primary);
   }
 
   span {
     font-size: 11px;
-    color: var(--fa-text-muted);
+    color: var(--slim-text-muted);
   }
 }
 
@@ -366,25 +366,25 @@ const donutArcs = computed(() => {
 }
 
 .level-chip {
-  border: 1px solid var(--fa-border);
-  background: var(--fa-bg-subtle);
-  border-radius: var(--fa-radius);
+  border: 1px solid var(--slim-border);
+  background: var(--slim-bg-subtle);
+  border-radius: var(--slim-radius);
   padding: 7px 10px;
   display: flex;
   align-items: center;
   gap: 7px;
-  font-family: var(--fa-font-sans);
+  font-family: var(--slim-font-sans);
   font-size: 12.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   cursor: pointer;
   transition:
     border-color 0.14s ease,
     background-color 0.14s ease;
 
   &:hover:not(:disabled) {
-    border-color: var(--fa-primary);
-    background: var(--fa-bg-surface);
-    color: var(--fa-text-primary);
+    border-color: var(--slim-primary);
+    background: var(--slim-bg-surface);
+    color: var(--slim-text-primary);
   }
 
   &:disabled {
@@ -409,6 +409,6 @@ const donutArcs = computed(() => {
   margin-left: auto;
   font-size: 13px;
   font-weight: 700;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 </style>

@@ -30,6 +30,7 @@ public class CmptLstabEntity extends BaseEntity {
     private Boolean showSummary;
     private Integer operColWidth;
     private Boolean fixedOper;
+    private Boolean builtin;
     private Boolean disabled;
     private String remark;
 }

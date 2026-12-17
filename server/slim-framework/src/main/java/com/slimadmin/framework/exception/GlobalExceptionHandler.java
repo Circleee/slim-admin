@@ -6,6 +6,7 @@ import cn.dev33.satoken.exception.NotRoleException;
 import com.slimadmin.framework.i18n.I18nConfig.I18nHelper;
 import com.slimadmin.framework.web.R;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DuplicateKeyException;
@@ -19,8 +20,12 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
+import org.springframework.web.context.request.async.AsyncRequestTimeoutException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
+
+import java.io.IOException;
 
 /**
  * 全局异常统一处理器（支持 Accept-Language 国际化提示）
@@ -123,9 +128,81 @@ public class GlobalExceptionHandler {
         return R.fail(404, "接口或资源不存在：" + ex.getResourcePath());
     }
 
+    @ExceptionHandler({AsyncRequestNotUsableException.class, AsyncRequestTimeoutException.class})
+    public ResponseEntity<Void> handleAsyncDisconnect(Exception ex) {
+        log.debug("Async/SSE connection closed or timed out: {}", ex.getMessage());
+        return null;
+    }
+
+    @ExceptionHandler(IOException.class)
+    public ResponseEntity<?> handleIoException(
+            IOException ex,
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+        if (isSseOrCommitted(request, response) || isClientAbort(ex)) {
+            log.debug("Client disconnected or SSE stream aborted: {}", ex.getMessage());
+            return null;
+        }
+        log.error("Unhandled IO exception", ex);
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(R.fail(500, i18n.msg("error.internal", "系统内部异常，请联系管理员")));
+    }
+
     @ExceptionHandler(Exception.class)
-    public R<Void> handleUnknown(Exception ex) {
+    public ResponseEntity<?> handleUnknown(
+            Exception ex,
+            HttpServletRequest request,
+            HttpServletResponse response
+    ) {
+        if (isSseOrCommitted(request, response) && isClientAbort(ex)) {
+            log.debug("SSE/committed connection aborted: {}", ex.getMessage());
+            return null;
+        }
         log.error("Unhandled server exception", ex);
-        return R.fail(500, i18n.msg("error.internal", "系统内部异常，请联系管理员"));
+        if (isSseOrCommitted(request, response)) {
+            return null;
+        }
+        return ResponseEntity.ok()
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(R.fail(500, i18n.msg("error.internal", "系统内部异常，请联系管理员")));
+    }
+
+    private boolean isSseOrCommitted(HttpServletRequest request, HttpServletResponse response) {
+        if (isSseRequest(request)) {
+            return true;
+        }
+        if (response != null) {
+            if (response.isCommitted()) {
+                return true;
+            }
+            String contentType = response.getContentType();
+            if (contentType != null && contentType.contains(MediaType.TEXT_EVENT_STREAM_VALUE)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean isClientAbort(Throwable ex) {
+        Throwable cur = ex;
+        while (cur != null) {
+            String className = cur.getClass().getName();
+            if (className.endsWith("ClientAbortException")
+                    || className.endsWith("AsyncRequestNotUsableException")) {
+                return true;
+            }
+            String msg = cur.getMessage();
+            if (msg != null && (msg.contains("Broken pipe")
+                    || msg.contains("Connection reset")
+                    || msg.contains("An established connection was aborted")
+                    || msg.contains("你的主机中的软件中止了一个已建立的连接")
+                    || msg.contains("远程主机强迫关闭了一个现有的连接"))) {
+                return true;
+            }
+            cur = cur.getCause();
+        }
+        return false;
     }
 }

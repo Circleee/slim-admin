@@ -4,29 +4,43 @@ import type { DailyActivityPoint } from '@/api/system'
 import type { LevelCountItem } from '@/api/supervise'
 
 const props = defineProps<{
-  todayLogins: number
+  todayLogins: number | null
   todayFailedLogins: number
-  todayOperations: number
+  todayOperations: number | null
   trendPoints: DailyActivityPoint[]
-  openAlerts: number
+  trendError?: boolean
+  openAlerts: number | null
   levelStats: LevelCountItem[]
   hasAlertPerm: boolean
-  unreadMessages: number
+  alertError?: boolean
+  unreadMessages: number | null
+  inboxError?: boolean
   flowEnabled: boolean
-  flowTodoCount: number
+  flowTodoCount: number | null
+  flowError?: boolean
   healthScore: number | null
   cpuUsage: number | null
   memoryUsage: number | null
-  onlineCount: number
+  onlineCount: number | null
   hasMonitorPerm: boolean
+  monitorError?: boolean
 }>()
 
 const emit = defineEmits<{
   navigate: [path: string]
 }>()
 
-const todayTotalActivity = computed(() => props.todayLogins + props.todayOperations)
-const totalPendingWork = computed(() => props.unreadMessages + (props.flowEnabled ? props.flowTodoCount : 0))
+const todayTotalActivity = computed<number | null>(() => {
+  if (props.todayLogins === null || props.todayOperations === null) return null
+  return props.todayLogins + props.todayOperations
+})
+
+const totalPendingWork = computed<number | null>(() => {
+  if (props.unreadMessages === null && (!props.flowEnabled || props.flowTodoCount === null)) {
+    return null
+  }
+  return (props.unreadMessages ?? 0) + (props.flowEnabled ? (props.flowTodoCount ?? 0) : 0)
+})
 
 const sparklinePath = computed(() => {
   const pts = props.trendPoints
@@ -73,7 +87,26 @@ const alertSegments = computed(() => {
     }))
 })
 
+const alertPill = computed(() => {
+  if (props.alertError && props.openAlerts === null) return { label: '暂不可用', cls: 'pill-warn' }
+  if (props.alertError) return { label: '刷新失败', cls: 'pill-warn' }
+  if (props.openAlerts === null) return { label: '加载中', cls: 'pill-info' }
+  return props.openAlerts > 0 ? { label: '待闭环', cls: 'pill-danger' } : { label: '无积压', cls: 'pill-ok' }
+})
+
+const pendingPill = computed(() => {
+  const hasErr = Boolean(props.inboxError || (props.flowEnabled && props.flowError))
+  if (hasErr && totalPendingWork.value === null) return { label: '暂不可用', cls: 'pill-warn' }
+  if (hasErr) return { label: '部分异常', cls: 'pill-warn' }
+  if (totalPendingWork.value === null) return { label: '加载中', cls: 'pill-info' }
+  return totalPendingWork.value > 0
+    ? { label: '待处理', cls: 'pill-info' }
+    : { label: '已清零', cls: 'pill-ok' }
+})
+
 const healthStatus = computed(() => {
+  if (props.monitorError && props.healthScore === null) return { label: '暂不可用', tone: 'warn' }
+  if (props.monitorError) return { label: '刷新失败', tone: 'warn' }
   if (props.healthScore === null) return { label: '运行平稳', tone: 'ok' }
   if (props.healthScore >= 80) return { label: '运行平稳', tone: 'ok' }
   if (props.healthScore >= 60) return { label: '负载偏高', tone: 'warn' }
@@ -84,7 +117,7 @@ const healthStatus = computed(() => {
 <template>
   <section class="cockpit-kpis">
     <!-- 1. 今日活跃与登录 -->
-    <div class="fa-card kpi-card tone-primary" @click="emit('navigate', '/log/login')">
+    <div class="slim-card kpi-card tone-primary" @click="emit('navigate', '/log/login')">
       <div class="kpi-head">
         <div class="kpi-title-group">
           <span class="kpi-icon icon-primary">
@@ -103,27 +136,30 @@ const healthStatus = computed(() => {
         </svg>
       </div>
       <div class="kpi-value-row">
-        <strong class="kpi-value fa-mono">{{ todayTotalActivity }}</strong>
-        <span class="kpi-unit">次交互</span>
+        <strong class="kpi-value slim-mono">
+          {{ todayTotalActivity !== null ? todayTotalActivity : '--' }}
+        </strong>
+        <span class="kpi-unit">{{ trendError && todayTotalActivity === null ? '暂不可用' : '次交互' }}</span>
       </div>
       <div class="kpi-foot">
-        <span>
+        <span v-if="todayLogins !== null && todayOperations !== null">
           登录
-          <strong class="fa-mono">{{ todayLogins }}</strong>
+          <strong class="slim-mono">{{ todayLogins }}</strong>
           · 操作
-          <strong class="fa-mono">{{ todayOperations }}</strong>
+          <strong class="slim-mono">{{ todayOperations }}</strong>
           <template v-if="todayFailedLogins > 0">
             ·
             <span class="warn-num">失败 {{ todayFailedLogins }}</span>
           </template>
         </span>
+        <span v-else class="warn-num">{{ trendError ? '活跃数据加载失败' : '正在加载...' }}</span>
         <span class="kpi-link">登录日志</span>
       </div>
     </div>
 
     <!-- 2. 待处置预警 -->
     <div
-      class="fa-card kpi-card tone-danger"
+      class="slim-card kpi-card tone-danger"
       @click="emit('navigate', hasAlertPerm ? '/sup/center' : '/sys/message')"
     >
       <div class="kpi-head">
@@ -133,13 +169,13 @@ const healthStatus = computed(() => {
           </span>
           <span class="kpi-title">待处置预警</span>
         </div>
-        <span class="kpi-pill" :class="openAlerts > 0 ? 'pill-danger' : 'pill-ok'">
-          {{ openAlerts > 0 ? '待闭环' : '无积压' }}
+        <span class="kpi-pill" :class="alertPill.cls">
+          {{ alertPill.label }}
         </span>
       </div>
       <div class="kpi-value-row">
-        <strong class="kpi-value fa-mono">{{ openAlerts }}</strong>
-        <span class="kpi-unit">条预警</span>
+        <strong class="kpi-value slim-mono">{{ openAlerts !== null ? openAlerts : '--' }}</strong>
+        <span class="kpi-unit">{{ alertError && openAlerts === null ? '暂不可用' : '条预警' }}</span>
       </div>
       <div class="alert-seg-bar">
         <template v-if="alertSegments.length">
@@ -153,16 +189,17 @@ const healthStatus = computed(() => {
         <span v-else class="alert-seg-empty" />
       </div>
       <div class="kpi-foot">
-        <span class="fa-mono">
+        <span v-if="openAlerts !== null" class="slim-mono">
           红 {{ levelMap.RED.count }} · 橙 {{ levelMap.ORANGE.count }} · 黄 {{ levelMap.YELLOW.count }} · 蓝
           {{ levelMap.BLUE.count }}
         </span>
+        <span v-else class="warn-num">{{ alertError ? '预警数据加载失败' : '正在加载...' }}</span>
         <span class="kpi-link">预警台账</span>
       </div>
     </div>
 
     <!-- 3. 消息与待办 -->
-    <div class="fa-card kpi-card tone-info" @click="emit('navigate', '/sys/message')">
+    <div class="slim-card kpi-card tone-info" @click="emit('navigate', '/sys/message')">
       <div class="kpi-head">
         <div class="kpi-title-group">
           <span class="kpi-icon icon-info">
@@ -170,19 +207,23 @@ const healthStatus = computed(() => {
           </span>
           <span class="kpi-title">{{ flowEnabled ? '消息与审批待办' : '未读站内消息' }}</span>
         </div>
-        <span class="kpi-pill pill-info">{{ totalPendingWork > 0 ? '待处理' : '已清零' }}</span>
+        <span class="kpi-pill" :class="pendingPill.cls">{{ pendingPill.label }}</span>
       </div>
       <div class="kpi-value-row">
-        <strong class="kpi-value fa-mono">{{ totalPendingWork }}</strong>
-        <span class="kpi-unit">条待处理</span>
+        <strong class="kpi-value slim-mono">
+          {{ totalPendingWork !== null ? totalPendingWork : '--' }}
+        </strong>
+        <span class="kpi-unit">
+          {{ (inboxError || flowError) && totalPendingWork === null ? '暂不可用' : '条待处理' }}
+        </span>
       </div>
       <div class="kpi-foot">
         <span>
           未读消息
-          <strong class="fa-mono">{{ unreadMessages }}</strong>
+          <strong class="slim-mono">{{ unreadMessages !== null ? unreadMessages : '--' }}</strong>
           <template v-if="flowEnabled">
             · 审批待办
-            <strong class="fa-mono">{{ flowTodoCount }}</strong>
+            <strong class="slim-mono">{{ flowTodoCount !== null ? flowTodoCount : '--' }}</strong>
           </template>
         </span>
         <span class="kpi-link">我的消息</span>
@@ -191,7 +232,7 @@ const healthStatus = computed(() => {
 
     <!-- 4. 系统运行健康度 -->
     <div
-      class="fa-card kpi-card tone-success"
+      class="slim-card kpi-card tone-success"
       @click="emit('navigate', hasMonitorPerm ? '/log/monitor' : '/log/online')"
     >
       <div class="kpi-head">
@@ -199,7 +240,7 @@ const healthStatus = computed(() => {
           <span class="kpi-icon icon-success">
             <el-icon :size="18"><Cpu /></el-icon>
           </span>
-          <span class="kpi-title">{{ healthScore !== null ? '系统运行健康度' : '当前在线会话' }}</span>
+          <span class="kpi-title">{{ hasMonitorPerm ? '系统运行健康度' : '当前在线会话' }}</span>
         </div>
         <span class="live-chip" :class="`is-${healthStatus.tone}`">
           <span class="live-dot" />
@@ -207,16 +248,33 @@ const healthStatus = computed(() => {
         </span>
       </div>
       <div class="kpi-value-row">
-        <strong class="kpi-value fa-mono">
-          {{ healthScore !== null ? `${healthScore}%` : onlineCount }}
+        <strong class="kpi-value slim-mono">
+          {{
+            hasMonitorPerm
+              ? healthScore !== null
+                ? `${healthScore}%`
+                : '--'
+              : onlineCount !== null
+                ? onlineCount
+                : '--'
+          }}
         </strong>
-        <span class="kpi-unit">{{ healthScore !== null ? '综合评分' : '在线会话' }}</span>
+        <span class="kpi-unit">
+          {{
+            monitorError && healthScore === null && onlineCount === null
+              ? '暂不可用'
+              : hasMonitorPerm
+                ? '综合评分'
+                : '在线会话'
+          }}
+        </span>
       </div>
       <div class="kpi-foot">
-        <span v-if="cpuUsage !== null && memoryUsage !== null" class="fa-mono">
-          CPU {{ cpuUsage }}% · 内存 {{ memoryUsage }}% · 在线 {{ onlineCount }}
+        <span v-if="cpuUsage !== null && memoryUsage !== null" class="slim-mono">
+          CPU {{ cpuUsage }}% · 内存 {{ memoryUsage }}% · 在线 {{ onlineCount ?? '--' }}
         </span>
-        <span v-else>在线会话 {{ onlineCount }} 个</span>
+        <span v-else-if="onlineCount !== null">在线会话 {{ onlineCount }} 个</span>
+        <span v-else class="warn-num">{{ monitorError ? '监控数据加载失败' : '正在加载...' }}</span>
         <span class="kpi-link">{{ hasMonitorPerm ? '服务监控' : '在线用户' }}</span>
       </div>
     </div>
@@ -254,8 +312,8 @@ const healthStatus = computed(() => {
   &.tone-primary::before {
     background: linear-gradient(
       90deg,
-      var(--fa-primary),
-      color-mix(in srgb, var(--fa-primary) 30%, transparent)
+      var(--slim-primary),
+      color-mix(in srgb, var(--slim-primary) 30%, transparent)
     );
   }
 
@@ -264,20 +322,24 @@ const healthStatus = computed(() => {
   }
 
   &.tone-info::before {
-    background: linear-gradient(90deg, var(--fa-info), color-mix(in srgb, var(--fa-info) 30%, transparent));
+    background: linear-gradient(
+      90deg,
+      var(--slim-info),
+      color-mix(in srgb, var(--slim-info) 30%, transparent)
+    );
   }
 
   &.tone-success::before {
     background: linear-gradient(
       90deg,
-      var(--fa-success),
-      color-mix(in srgb, var(--fa-success) 30%, transparent)
+      var(--slim-success),
+      color-mix(in srgb, var(--slim-success) 30%, transparent)
     );
   }
 
   &:hover {
     transform: translateY(-2px);
-    border-color: var(--fa-border-strong);
+    border-color: var(--slim-border-strong);
     box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.12);
   }
 }
@@ -306,8 +368,8 @@ const healthStatus = computed(() => {
   flex-shrink: 0;
 
   &.icon-primary {
-    background: var(--fa-primary-soft);
-    color: var(--fa-primary);
+    background: var(--slim-primary-soft);
+    color: var(--slim-primary);
   }
 
   &.icon-danger {
@@ -316,27 +378,27 @@ const healthStatus = computed(() => {
   }
 
   &.icon-info {
-    background: var(--fa-info-soft);
-    color: var(--fa-info);
+    background: var(--slim-info-soft);
+    color: var(--slim-info);
   }
 
   &.icon-success {
-    background: var(--fa-success-soft);
-    color: var(--fa-success);
+    background: var(--slim-success-soft);
+    color: var(--slim-success);
   }
 }
 
 .kpi-title {
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   white-space: nowrap;
 }
 
 .kpi-sparkline {
   width: 88px;
   height: 28px;
-  color: var(--fa-primary);
+  color: var(--slim-primary);
   flex-shrink: 0;
 }
 
@@ -350,12 +412,12 @@ const healthStatus = computed(() => {
   font-size: 28px;
   font-weight: 700;
   line-height: 1.15;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 
 .kpi-unit {
   font-size: 12.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
 .kpi-pill {
@@ -371,13 +433,18 @@ const healthStatus = computed(() => {
   }
 
   &.pill-ok {
-    background: var(--fa-success-soft);
-    color: var(--fa-success);
+    background: var(--slim-success-soft);
+    color: var(--slim-success);
   }
 
   &.pill-info {
-    background: var(--fa-info-soft);
-    color: var(--fa-info);
+    background: var(--slim-info-soft);
+    color: var(--slim-info);
+  }
+
+  &.pill-warn {
+    background: color-mix(in srgb, #d97706 14%, transparent);
+    color: #b45309;
   }
 }
 
@@ -385,7 +452,7 @@ const healthStatus = computed(() => {
   width: 100%;
   height: 5px;
   border-radius: 999px;
-  background: var(--fa-bg-subtle);
+  background: var(--slim-bg-subtle);
   overflow: hidden;
   display: flex;
   gap: 2px;
@@ -399,7 +466,7 @@ const healthStatus = computed(() => {
 .alert-seg-empty {
   width: 100%;
   height: 100%;
-  background: color-mix(in srgb, var(--fa-success) 35%, var(--fa-bg-subtle));
+  background: color-mix(in srgb, var(--slim-success) 35%, var(--slim-bg-subtle));
 }
 
 .live-chip {
@@ -412,13 +479,13 @@ const healthStatus = computed(() => {
   font-weight: 500;
 
   &.is-ok {
-    background: var(--fa-success-soft);
-    color: var(--fa-success);
+    background: var(--slim-success-soft);
+    color: var(--slim-success);
   }
 
   &.is-warn {
-    background: var(--fa-warning-soft);
-    color: var(--fa-warning);
+    background: var(--slim-warning-soft);
+    color: var(--slim-warning);
   }
 
   &.is-danger {
@@ -438,17 +505,17 @@ const healthStatus = computed(() => {
 .kpi-foot {
   margin-top: auto;
   padding-top: 9px;
-  border-top: 1px dashed var(--fa-border);
+  border-top: 1px dashed var(--slim-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
   font-size: 12.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 
 .kpi-link {
-  color: var(--fa-primary);
+  color: var(--slim-primary);
   font-weight: 500;
   flex-shrink: 0;
 }

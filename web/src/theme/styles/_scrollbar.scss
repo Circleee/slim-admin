@@ -5,18 +5,18 @@
   height: 5px;
 
   &-thumb {
-    background-color: color-mix(in oklab, var(--fa-text-muted, #64748b) 28%, transparent);
+    background-color: color-mix(in oklab, var(--slim-text-muted, #64748b) 28%, transparent);
     border-radius: 999px;
     border: 1px solid transparent;
     background-clip: content-box;
     transition: background-color 0.16s ease;
 
     &:hover {
-      background-color: color-mix(in oklab, var(--fa-text-muted, #64748b) 56%, transparent);
+      background-color: color-mix(in oklab, var(--slim-text-muted, #64748b) 56%, transparent);
     }
 
     &:active {
-      background-color: color-mix(in oklab, var(--fa-primary, #2563eb) 65%, transparent);
+      background-color: color-mix(in oklab, var(--slim-primary, #2563eb) 65%, transparent);
     }
   }
 
@@ -40,13 +40,13 @@
   }
 
   &__thumb {
-    background-color: color-mix(in oklab, var(--fa-text-muted, #64748b) 32%, transparent) !important;
+    background-color: color-mix(in oklab, var(--slim-text-muted, #64748b) 32%, transparent) !important;
     border-radius: 999px !important;
     opacity: 1 !important;
     transition: background-color 0.16s ease;
 
     &:hover {
-      background-color: color-mix(in oklab, var(--fa-text-muted, #64748b) 58%, transparent) !important;
+      background-color: color-mix(in oklab, var(--slim-text-muted, #64748b) 58%, transparent) !important;
     }
   }
 }

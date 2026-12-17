@@ -9,7 +9,7 @@ import {
   updateDatasourceApi,
   type DatasourceRecord
 } from '@/api/cmpt'
-import FaPageShell from '@/components/common/FaPageShell.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
 import { useFormDrawer } from '@/composables/useFormDrawer'
 import { useTablePage } from '@/composables/useTablePage'
 
@@ -139,7 +139,7 @@ async function handleTestForm() {
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="数据源管理"
@@ -184,7 +184,7 @@ async function handleTestForm() {
       </el-table-column>
       <el-table-column prop="dsCode" label="编码" width="130">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.dsCode }}</span>
+          <span class="slim-mono">{{ row.dsCode }}</span>
         </template>
       </el-table-column>
       <el-table-column prop="dbType" label="数据库类型" width="120" align="center">
@@ -197,7 +197,7 @@ async function handleTestForm() {
       </el-table-column>
       <el-table-column prop="jdbcUrl" label="连接地址" min-width="240" show-overflow-tooltip>
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.isDefault ? '复用平台默认主数据库连接' : row.jdbcUrl }}</span>
+          <span class="slim-mono">{{ row.isDefault ? '复用平台默认主数据库连接' : row.jdbcUrl }}</span>
         </template>
       </el-table-column>
       <el-table-column label="状态" width="90" align="center">
@@ -209,7 +209,7 @@ async function handleTestForm() {
       </el-table-column>
       <el-table-column prop="createTime" label="创建时间" width="165">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.createTime }}</span>
+          <span class="slim-mono">{{ row.createTime }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="210" fixed="right">
@@ -294,7 +294,7 @@ async function handleTestForm() {
         </template>
       </el-drawer>
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>
 
 <style lang="scss" scoped>

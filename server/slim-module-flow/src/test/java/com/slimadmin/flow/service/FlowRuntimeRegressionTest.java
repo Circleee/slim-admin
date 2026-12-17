@@ -2,22 +2,22 @@ package com.slimadmin.flow.service;
 
 import cn.dev33.satoken.stp.StpUtil;
 import com.slimadmin.auth.mapper.SysUserMapper;
-import com.slimadmin.flow.domain.FaFlowInstanceExtEntity;
-import com.slimadmin.flow.engine.FaApproverResolver;
-import com.slimadmin.flow.engine.FaConditionEvaluator;
-import com.slimadmin.flow.engine.FaFlowExtHelper;
-import com.slimadmin.flow.engine.FaFlowNotifier;
-import com.slimadmin.flow.engine.FaHandlerStrategy;
+import com.slimadmin.flow.domain.SlimFlowInstanceExtEntity;
 import com.slimadmin.flow.engine.FlowTreeCompiler;
-import com.slimadmin.flow.mapper.FaFlowInstanceExtMapper;
+import com.slimadmin.flow.engine.SlimApproverResolver;
+import com.slimadmin.flow.engine.SlimConditionEvaluator;
+import com.slimadmin.flow.engine.SlimFlowExtHelper;
+import com.slimadmin.flow.engine.SlimFlowNotifier;
+import com.slimadmin.flow.engine.SlimHandlerStrategy;
+import com.slimadmin.flow.mapper.SlimFlowInstanceExtMapper;
 import com.slimadmin.flow.model.FlowTreeModels.ConditionGroup;
 import com.slimadmin.flow.model.FlowTreeModels.ConditionRule;
 import com.slimadmin.flow.model.FlowTreeModels.FlowTreeNode;
 import com.slimadmin.flow.model.FlowTreeModels.GraphEdge;
 import com.slimadmin.flow.model.FlowTreeModels.GraphNode;
 import com.slimadmin.flow.model.FlowTreeModels.NodeExtConfig;
-import com.slimadmin.flow.service.FaFlowRuntimeService.FlowActionRequest;
-import com.slimadmin.flow.service.FaFlowRuntimeService.PreviewNextRequest;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.FlowActionRequest;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.PreviewNextRequest;
 import com.slimadmin.framework.exception.BusinessException;
 import org.dromara.warm.flow.core.dto.FlowParams;
 import org.dromara.warm.flow.core.entity.HisTask;
@@ -44,14 +44,14 @@ class FlowRuntimeRegressionTest {
     private final MockedStatic<StpUtil> session = mockStatic(StpUtil.class);
     private final TaskService tasks = mock(TaskService.class);
     private final HisTaskService history = mock(HisTaskService.class);
-    private final FaFlowExtHelper helper = mock(FaFlowExtHelper.class);
+    private final SlimFlowExtHelper helper = mock(SlimFlowExtHelper.class);
     private final FlowRuntimeSupport support = spy(new FlowRuntimeSupport(null, tasks, history, null,
-            null, null, helper, mock(FaApproverResolver.class), null));
+            null, null, helper, mock(SlimApproverResolver.class), null));
     private final FlowQueryService query = new FlowQueryService(null, tasks, history, null, null, null,
             null, null, helper, null, support);
     private final FlowTaskActionService actions = new FlowTaskActionService(tasks, null, null,
-            null, mock(FaFlowInstanceExtMapper.class), null, helper, null, mock(FaFlowNotifier.class), support, mock(FlowQueryService.class));
-    private final FaFlowInstanceExtEntity instance = new FaFlowInstanceExtEntity();
+            null, mock(SlimFlowInstanceExtMapper.class), null, helper, null, mock(SlimFlowNotifier.class), support, mock(FlowQueryService.class));
+    private final SlimFlowInstanceExtEntity instance = new SlimFlowInstanceExtEntity();
 
     FlowRuntimeRegressionTest() {
         session.when(StpUtil::getLoginIdAsString).thenReturn("user");
@@ -86,9 +86,9 @@ class FlowRuntimeRegressionTest {
     void agreeRequiresActiveSelectionOnlyOnTheRoutedSuccessorOfTheExactTask() {
         InsService engine = mock(InsService.class);
         SysUserMapper users = mock(SysUserMapper.class);
-        FaApproverResolver resolver = mock(FaApproverResolver.class);
+        SlimApproverResolver resolver = mock(SlimApproverResolver.class);
         FlowStartService start = new FlowStartService(null, engine, tasks, null, users, helper,
-                resolver, new FaConditionEvaluator(), support, new FlowTreeCompiler());
+                resolver, new SlimConditionEvaluator(), support, new FlowTreeCompiler());
         FlowTaskActionService service = new FlowTaskActionService(tasks, start, null,
                 null, null, users, helper, resolver, null, support, mock(FlowQueryService.class));
         instance.setDefId(9L);
@@ -145,7 +145,7 @@ class FlowRuntimeRegressionTest {
     @Test
     void graphForkFindsManualBranchAfterAutoBranchWithoutOverridingIt() {
         FlowStartService start = new FlowStartService(null, null, tasks, null, null, helper,
-                null, new FaConditionEvaluator(), support, new FlowTreeCompiler());
+                null, new SlimConditionEvaluator(), support, new FlowTreeCompiler());
         FlowTreeNode graph = new FlowTreeNode();
         graph.setMode("GRAPH");
         for (String code : List.of("current", "fork", "auto", "manual")) {
@@ -203,15 +203,15 @@ class FlowRuntimeRegressionTest {
 
     @Test
     void legacySelectionDoesNotOverrideAnotherNode() {
-        FaApproverResolver resolver = mock(FaApproverResolver.class);
+        SlimApproverResolver resolver = mock(SlimApproverResolver.class);
         when(helper.extractDefId(any())).thenReturn(1L);
         when(helper.parseNodeExtMap(any())).thenReturn(Map.of("A", new NodeExtConfig(), "B", new NodeExtConfig()));
         when(resolver.resolveForApproveNode(any(), any())).thenAnswer(call ->
-                call.getArgument(1, FaApproverResolver.ResolveContext.class).selectedUserIds());
-        FaHandlerStrategy strategy = new FaHandlerStrategy(helper, resolver);
+                call.getArgument(1, SlimApproverResolver.ResolveContext.class).selectedUserIds());
+        SlimHandlerStrategy strategy = new SlimHandlerStrategy(helper, resolver);
         Map<String, Object> variables = Map.of("_faSelected_A", List.of("chosen"), "_faSelected_next", List.of("legacy"));
-        assertEquals(List.of("chosen"), strategy.preEval("fa_rule:A", variables));
-        assertEquals(List.of(), strategy.preEval("fa_rule:B", variables));
+        assertEquals(List.of("chosen"), strategy.preEval("slim_rule:A", variables));
+        assertEquals(List.of(), strategy.preEval("slim_rule:B", variables));
     }
 
     @Test

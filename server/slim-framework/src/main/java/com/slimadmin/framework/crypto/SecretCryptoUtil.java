@@ -9,7 +9,7 @@ import java.security.SecureRandom;
 import java.util.Base64;
 
 /**
- * 敏感配置字段 AES-256-GCM 对称加解密工具（兼容未加密的历史明文）
+ * 敏感配置字段 AES-256-GCM 对称加解密工具
  */
 public final class SecretCryptoUtil {
 
@@ -81,7 +81,7 @@ public final class SecretCryptoUtil {
             return "";
         }
         if (!stored.startsWith(PREFIX)) {
-            return stored;
+            throw new IllegalStateException("敏感字段密文格式非法，缺少加密前缀");
         }
         try {
             byte[] combined = Base64.getDecoder().decode(stored.substring(PREFIX.length()));

@@ -77,9 +77,9 @@ defineExpose({ submit })
 <style lang="scss" scoped>
 .nested-tip {
   padding: 9px 12px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-primary-soft);
-  color: var(--fa-primary);
+  border-radius: var(--slim-radius);
+  background: var(--slim-primary-soft);
+  color: var(--slim-primary);
   font-size: 12.5px;
   line-height: 1.55;
 }

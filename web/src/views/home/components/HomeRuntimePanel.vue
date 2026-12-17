@@ -11,6 +11,9 @@ const props = defineProps<{
   hasJobPerm: boolean
   hasCdcPerm: boolean
   hasOperLogPerm: boolean
+  jobError?: boolean
+  cdcError?: boolean
+  operLogError?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -72,7 +75,7 @@ function moreLink(): { label: string; path: string } | null {
 </script>
 
 <template>
-  <div class="fa-card panel">
+  <div class="slim-card panel">
     <div class="panel-head">
       <div class="head-left">
         <span class="title-bar" />
@@ -103,7 +106,7 @@ function moreLink(): { label: string; path: string } | null {
           <div v-for="job in jobs" :key="job.id" class="status-row" @click="emit('navigate', '/sys/job')">
             <div class="row-main">
               <div class="row-title">{{ job.jobName }}</div>
-              <div class="row-sub fa-mono">
+              <div class="row-sub slim-mono">
                 <span>周期：{{ job.cronExpression }}</span>
                 <span>·</span>
                 <span>上次运行：{{ shortTime(job.lastRunTime) }}</span>
@@ -116,8 +119,14 @@ function moreLink(): { label: string; path: string } | null {
         </div>
         <div v-else class="panel-empty">
           <HomeEmptyIllustration kind="activity-empty" />
-          <div class="empty-title">暂无定时任务</div>
-          <div class="empty-desc">可在定时任务管理中配置自动化运维与业务调度</div>
+          <div class="empty-title">{{ jobError ? '定时任务加载失败' : '暂无定时任务' }}</div>
+          <div class="empty-desc">
+            {{
+              jobError
+                ? '当前无法获取定时任务列表，请点击「刷新态势」重试'
+                : '可在定时任务管理中配置自动化运维与业务调度'
+            }}
+          </div>
         </div>
       </template>
 
@@ -130,7 +139,7 @@ function moreLink(): { label: string; path: string } | null {
               <div class="row-sub">
                 <span>{{ captureModeLabel(src.captureMode) }}</span>
                 <span>·</span>
-                <span class="fa-mono">累计采集 {{ src.totalEvents || 0 }} 条</span>
+                <span class="slim-mono">累计采集 {{ src.totalEvents || 0 }} 条</span>
               </div>
             </div>
             <el-tag :type="runStatusType(src.runStatus)" effect="light">
@@ -140,8 +149,14 @@ function moreLink(): { label: string; path: string } | null {
         </div>
         <div v-else class="panel-empty">
           <HomeEmptyIllustration kind="activity-empty" />
-          <div class="empty-title">暂无数据采集源</div>
-          <div class="empty-desc">前往采集源管理配置监听目标与实时监督规则</div>
+          <div class="empty-title">{{ cdcError ? '数据采集源加载失败' : '暂无数据采集源' }}</div>
+          <div class="empty-desc">
+            {{
+              cdcError
+                ? '当前无法获取采集源运行状态，请点击「刷新态势」重试'
+                : '前往采集源管理配置监听目标与实时监督规则'
+            }}
+          </div>
         </div>
       </template>
 
@@ -159,7 +174,7 @@ function moreLink(): { label: string; path: string } | null {
                 <strong>{{ log.operRealName || log.operUsername }}</strong>
                 <span class="oper-action">在「{{ log.module || '系统' }}」执行了 {{ log.action }}</span>
               </div>
-              <div class="row-sub fa-mono">
+              <div class="row-sub slim-mono">
                 <span>{{ shortTime(log.operTime) }}</span>
                 <span>·</span>
                 <span>{{ log.costMs }} ms</span>
@@ -172,8 +187,14 @@ function moreLink(): { label: string; path: string } | null {
         </div>
         <div v-else class="panel-empty">
           <HomeEmptyIllustration kind="activity-empty" />
-          <div class="empty-title">暂无最近操作记录</div>
-          <div class="empty-desc">系统关键业务操作将在此按时间顺序实时留痕</div>
+          <div class="empty-title">{{ operLogError ? '操作日志加载失败' : '暂无最近操作记录' }}</div>
+          <div class="empty-desc">
+            {{
+              operLogError
+                ? '当前无法获取操作日志，请点击「刷新态势」重试'
+                : '系统关键业务操作将在此按时间顺序实时留痕'
+            }}
+          </div>
         </div>
       </template>
     </div>
@@ -190,7 +211,7 @@ function moreLink(): { label: string; path: string } | null {
 
 .panel-head {
   padding: 13px 18px;
-  border-bottom: 1px solid var(--fa-border);
+  border-bottom: 1px solid var(--slim-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -207,22 +228,22 @@ function moreLink(): { label: string; path: string } | null {
   width: 3px;
   height: 15px;
   border-radius: 2px;
-  background: var(--fa-primary);
+  background: var(--slim-primary);
 }
 
 .panel-head h3 {
   margin: 0;
   font-size: 15px;
   font-weight: 700;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 
 .seg-switch {
   display: inline-flex;
   padding: 2px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
   gap: 2px;
 }
 
@@ -230,15 +251,15 @@ function moreLink(): { label: string; path: string } | null {
   border: 0;
   background: transparent;
   padding: 4px 10px;
-  border-radius: calc(var(--fa-radius) - 2px);
-  font-family: var(--fa-font-sans);
+  border-radius: calc(var(--slim-radius) - 2px);
+  font-family: var(--slim-font-sans);
   font-size: 12.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   cursor: pointer;
 
   &.active {
-    background: var(--fa-bg-surface);
-    color: var(--fa-primary);
+    background: var(--slim-bg-surface);
+    color: var(--slim-primary);
     font-weight: 600;
     box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   }
@@ -265,12 +286,12 @@ function moreLink(): { label: string; path: string } | null {
   justify-content: space-between;
   gap: 12px;
   padding: 9px 10px;
-  border-radius: var(--fa-radius);
+  border-radius: var(--slim-radius);
   cursor: pointer;
   transition: background-color 0.14s ease;
 
   &:hover {
-    background: var(--fa-bg-subtle);
+    background: var(--slim-bg-subtle);
   }
 }
 
@@ -282,7 +303,7 @@ function moreLink(): { label: string; path: string } | null {
 .row-title {
   font-size: 13.5px;
   font-weight: 500;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -291,7 +312,7 @@ function moreLink(): { label: string; path: string } | null {
 .oper-action {
   margin-left: 5px;
   font-weight: 400;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 
 .row-sub {
@@ -300,7 +321,7 @@ function moreLink(): { label: string; path: string } | null {
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
 .panel-empty {
@@ -318,12 +339,12 @@ function moreLink(): { label: string; path: string } | null {
   margin-top: 8px;
   font-size: 14px;
   font-weight: 600;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 
 .empty-desc {
   margin-top: 4px;
   font-size: 12.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 </style>

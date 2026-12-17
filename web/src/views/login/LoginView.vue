@@ -236,8 +236,8 @@ onBeforeUnmount(() => {
 <style lang="scss" scoped>
 .iso-login-page {
   --edge-px: clamp(28px, 5.2vw, 108px);
-  --lg-control-radius: clamp(4px, calc(var(--fa-radius, 8px) + 2px), 12px);
-  --lg-card-radius: clamp(8px, calc(var(--fa-radius, 8px) + 8px), 20px);
+  --lg-control-radius: clamp(4px, calc(var(--slim-radius, 8px) + 2px), 12px);
+  --lg-card-radius: clamp(8px, calc(var(--slim-radius, 8px) + 8px), 20px);
   --lg-frame-radius: calc(var(--lg-card-radius) + 8px);
   position: relative;
   width: 100%;
@@ -247,7 +247,7 @@ onBeforeUnmount(() => {
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  font-family: var(--fa-font-sans);
+  font-family: var(--slim-font-sans);
   background: var(--lg-bg-gradient);
 }
 

@@ -46,15 +46,25 @@ export interface SuperviseStreamHandlers {
   onAlertResolved?: (resolved: SseAlertResolvedPayload) => void
 }
 
+const DISCONNECT_GRACE_MS = 1500
 const streamSubscribers = new Set<SuperviseStreamHandlers>()
 let sharedEventSource: EventSource | null = null
 let sharedEventSourceToken = ''
 let sharedStreamOpen = false
+let pendingCloseTimer: ReturnType<typeof setTimeout> | null = null
+
+function cancelPendingClose(): void {
+  if (pendingCloseTimer !== null) {
+    clearTimeout(pendingCloseTimer)
+    pendingCloseTimer = null
+  }
+}
 
 /**
  * 主动关闭当前标签页共享的 SSE 连接（如退出登录时调用）
  */
 export function closeSuperviseStream(): void {
+  cancelPendingClose()
   if (sharedEventSource) {
     sharedEventSource.close()
     sharedEventSource = null
@@ -117,6 +127,7 @@ function ensureSharedSuperviseStream(): void {
  * 订阅数据监督 SSE 实时事件流（全局单连接复用 + 引用计数，避免多页面缓存耗尽 HTTP/1.1 连接池）
  */
 export function subscribeSuperviseStream(handlers: SuperviseStreamHandlers): () => void {
+  cancelPendingClose()
   streamSubscribers.add(handlers)
   ensureSharedSuperviseStream()
   if (sharedStreamOpen) {
@@ -126,7 +137,13 @@ export function subscribeSuperviseStream(handlers: SuperviseStreamHandlers): () 
   return () => {
     streamSubscribers.delete(handlers)
     if (streamSubscribers.size === 0) {
-      closeSuperviseStream()
+      cancelPendingClose()
+      pendingCloseTimer = setTimeout(() => {
+        pendingCloseTimer = null
+        if (streamSubscribers.size === 0) {
+          closeSuperviseStream()
+        }
+      }, DISCONNECT_GRACE_MS)
     }
   }
 }

@@ -13,7 +13,7 @@ import {
   type ResourceRecord,
   type SqlTestResult
 } from '@/api/cmpt'
-import FaPageShell from '@/components/common/FaPageShell.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
 import { useTablePage } from '@/composables/useTablePage'
 
 const dsOptions = ref<DatasourceOption[]>([])
@@ -199,7 +199,7 @@ onMounted(loadDsOptions)
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="SQL脚本管理"
@@ -247,7 +247,7 @@ onMounted(loadDsOptions)
       </el-table-column>
       <el-table-column prop="resCode" label="脚本编码" min-width="170">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.resCode }}</span>
+          <span class="slim-mono">{{ row.resCode }}</span>
         </template>
       </el-table-column>
       <el-table-column prop="dsName" label="所属数据源" width="165" show-overflow-tooltip />
@@ -261,7 +261,7 @@ onMounted(loadDsOptions)
       </el-table-column>
       <el-table-column prop="createTime" label="创建时间" width="165">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.createTime }}</span>
+          <span class="slim-mono">{{ row.createTime }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="150" fixed="right">
@@ -367,7 +367,7 @@ onMounted(loadDsOptions)
                 <el-table v-if="form.fields.length" :data="form.fields" stripe style="width: 100%">
                   <el-table-column prop="fieldName" label="输出列名" width="175" show-overflow-tooltip>
                     <template #default="{ row }">
-                      <span class="fa-mono">{{ row.fieldName }}</span>
+                      <span class="slim-mono">{{ row.fieldName }}</span>
                     </template>
                   </el-table-column>
                   <el-table-column label="中文名称" min-width="180">
@@ -439,7 +439,7 @@ onMounted(loadDsOptions)
         </template>
       </el-drawer>
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>
 
 <style lang="scss" scoped>
@@ -450,9 +450,9 @@ onMounted(loadDsOptions)
 }
 .sql-section-card {
   padding: 16px 18px;
-  border-radius: var(--fa-radius);
-  border: 1px solid var(--fa-border);
-  background: var(--fa-bg-surface);
+  border-radius: var(--slim-radius);
+  border: 1px solid var(--slim-border);
+  background: var(--slim-bg-surface);
 }
 .section-head {
   display: flex;
@@ -464,12 +464,12 @@ onMounted(loadDsOptions)
   width: 3px;
   height: 14px;
   border-radius: 2px;
-  background: var(--fa-primary);
+  background: var(--slim-primary);
 }
 .section-title {
   font-size: 14px;
   font-weight: 600;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .req-star {
   font-style: normal;
@@ -478,7 +478,7 @@ onMounted(loadDsOptions)
 }
 .section-hint {
   font-size: 12.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .sql-meta-form :deep(.el-form-item__label) {
   white-space: nowrap;
@@ -492,13 +492,13 @@ onMounted(loadDsOptions)
   margin-bottom: 0;
 }
 .sql-editor-panel {
-  border: 1px solid var(--fa-border);
-  border-radius: var(--fa-radius);
+  border: 1px solid var(--slim-border);
+  border-radius: var(--slim-radius);
   overflow: hidden;
   transition: border-color 0.16s ease;
 }
 .sql-editor-panel:focus-within {
-  border-color: var(--fa-primary);
+  border-color: var(--slim-primary);
 }
 .sql-var-toolbar {
   display: flex;
@@ -506,12 +506,12 @@ onMounted(loadDsOptions)
   flex-wrap: wrap;
   gap: 6px;
   padding: 8px 12px;
-  background: var(--fa-bg-subtle);
-  border-bottom: 1px solid var(--fa-border);
+  background: var(--slim-bg-subtle);
+  border-bottom: 1px solid var(--slim-border);
 }
 .var-tip {
   font-size: 12.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   margin-right: 2px;
 }
 .var-chip {
@@ -520,26 +520,26 @@ onMounted(loadDsOptions)
   gap: 5px;
   padding: 3px 9px;
   border-radius: 5px;
-  border: 1px solid var(--fa-border);
-  background: var(--fa-bg-surface);
-  color: var(--fa-text-secondary);
+  border: 1px solid var(--slim-border);
+  background: var(--slim-bg-surface);
+  color: var(--slim-text-secondary);
   font-size: 12px;
   line-height: 1.4;
   cursor: pointer;
   transition: all 0.14s ease;
 }
 .var-chip:hover {
-  border-color: var(--fa-primary);
-  background: var(--fa-primary-soft);
-  color: var(--fa-primary);
+  border-color: var(--slim-primary);
+  background: var(--slim-primary-soft);
+  color: var(--slim-primary);
 }
 .var-token {
   font-family: Consolas, 'Courier New', monospace;
   font-size: 11.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .var-chip:hover .var-token {
-  color: var(--fa-primary);
+  color: var(--slim-primary);
 }
 .sql-textarea :deep(.el-textarea__inner) {
   border: none !important;
@@ -550,7 +550,7 @@ onMounted(loadDsOptions)
   font-family: Consolas, 'Courier New', monospace;
   font-size: 13.5px;
   line-height: 1.65;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .result-tabs :deep(.el-tabs__header) {
   margin-bottom: 12px;

@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
+import java.net.InetAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -21,6 +22,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -43,7 +45,7 @@ public class SuperviseAlertNotifier {
     private final ObjectMapper objectMapper;
 
     private final ExecutorService notifyExecutor = Executors.newFixedThreadPool(2, r -> {
-        Thread t = new Thread(r, "fa-sup-notify");
+        Thread t = new Thread(r, "slim-sup-notify");
         t.setDaemon(true);
         return t;
     });
@@ -105,9 +107,9 @@ public class SuperviseAlertNotifier {
         payload.put("tableName", alert.getTableName());
         payload.put("opType", alert.getOpType());
         payload.put("pkValue", alert.getPkValue());
-        payload.put("title", alert.getTitle());
-        payload.put("summary", alert.getSummary());
-        payload.put("createTime", alert.getCreateTime().format(DT_FMT));
+        payload.put("title", safeStr(alert.getTitle()));
+        payload.put("summary", safeStr(alert.getSummary()));
+        payload.put("createTime", alert.getCreateTime() == null ? "" : alert.getCreateTime().format(DT_FMT));
         sseBroker.broadcast("sup_alert", payload);
     }
 
@@ -211,26 +213,113 @@ public class SuperviseAlertNotifier {
             return;
         }
         String trimmed = raw.trim();
-        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
-            urls.add(trimmed);
+        if (!isSafeWebhookUrl(trimmed)) {
+            log.warn("已拦截不安全的 Webhook 地址（禁止本机回环或元数据地址）：url={}", trimmed);
+            return;
         }
+        urls.add(trimmed);
+    }
+
+    /**
+     * 校验 Webhook URL 合法性与基本 SSRF 防护（禁止回环地址、链路本地与云元数据端点）
+     */
+    public static boolean isSafeWebhookUrl(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return false;
+        }
+        URI uri;
+        try {
+            uri = URI.create(raw.trim());
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
+        String scheme = uri.getScheme();
+        if (scheme == null || (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme))) {
+            return false;
+        }
+        String host = uri.getHost();
+        if (host == null || host.isBlank()) {
+            return false;
+        }
+        String lowerHost = host.toLowerCase(Locale.ROOT);
+        if ("localhost".equals(lowerHost)
+                || lowerHost.endsWith(".localhost")
+                || "metadata.google.internal".equals(lowerHost)
+                || "metadata".equals(lowerHost)
+                || "0.0.0.0".equals(lowerHost)
+                || "::1".equals(lowerHost)
+                || "[::1]".equals(lowerHost)) {
+            return false;
+        }
+        // 对字面量 IP 立即校验，不依赖外部 DNS（禁止回环、链路本地 169.254.0.0/16 与任意未指定地址）
+        if (isIpLiteral(lowerHost)) {
+            try {
+                InetAddress addr = InetAddress.getByName(lowerHost);
+                if (addr.isLoopbackAddress() || addr.isLinkLocalAddress() || addr.isAnyLocalAddress()
+                        || addr.isMulticastAddress()) {
+                    return false;
+                }
+            } catch (Exception ex) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean isIpLiteral(String host) {
+        String clean = host.startsWith("[") && host.endsWith("]")
+                ? host.substring(1, host.length() - 1)
+                : host;
+        return clean.matches("^[0-9.]+$") || clean.contains(":");
+    }
+
+    public static Map<String, Object> buildAlertWebhookBody(SupAlertEntity alert) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("msgtype", "text");
+        body.put("text", Map.of("content", safeStr(alert.getTitle()) + "\n" + safeStr(alert.getSummary())));
+
+        Map<String, Object> alertData = new LinkedHashMap<>();
+        alertData.put("id", safeStr(alert.getId()));
+        alertData.put("ruleCode", safeStr(alert.getRuleCode()));
+        alertData.put("ruleName", safeStr(alert.getRuleName()));
+        alertData.put("severity", safeStr(alert.getSeverity()));
+        alertData.put("tableName", safeStr(alert.getTableName()));
+        alertData.put("opType", safeStr(alert.getOpType()));
+        alertData.put("pkValue", safeStr(alert.getPkValue()));
+        alertData.put("summary", safeStr(alert.getSummary()));
+        body.put("alert", alertData);
+        return body;
+    }
+
+    public static Map<String, Object> buildResolvedWebhookBody(
+            SupRuleEntity rule,
+            String pkValue,
+            int count,
+            String title,
+            String content
+    ) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("msgtype", "text");
+        body.put("text", Map.of("content", safeStr(title) + "\n" + safeStr(content)));
+
+        Map<String, Object> resolved = new LinkedHashMap<>();
+        resolved.put("ruleId", safeStr(rule.getId()));
+        resolved.put("ruleCode", safeStr(rule.getRuleCode()));
+        resolved.put("ruleName", safeStr(rule.getRuleName()));
+        resolved.put("pkValue", safeStr(pkValue));
+        resolved.put("resolvedCount", count);
+        resolved.put("reason", safeStr(content));
+        body.put("resolved", resolved);
+        return body;
+    }
+
+    private static String safeStr(String s) {
+        return s == null ? "" : s;
     }
 
     private void postWebhookAlert(String url, SupAlertEntity alert) {
         try {
-            Map<String, Object> body = new LinkedHashMap<>();
-            body.put("msgtype", "text");
-            body.put("text", Map.of("content", alert.getTitle() + "\n" + alert.getSummary()));
-            body.put("alert", Map.of(
-                    "id", alert.getId(),
-                    "ruleCode", alert.getRuleCode(),
-                    "ruleName", alert.getRuleName(),
-                    "severity", alert.getSeverity(),
-                    "tableName", alert.getTableName(),
-                    "opType", alert.getOpType(),
-                    "pkValue", alert.getPkValue(),
-                    "summary", alert.getSummary()
-            ));
+            Map<String, Object> body = buildAlertWebhookBody(alert);
             HttpRequest req = HttpRequest.newBuilder(URI.create(url))
                     .timeout(Duration.ofSeconds(5))
                     .header("Content-Type", "application/json; charset=UTF-8")
@@ -252,17 +341,7 @@ public class SuperviseAlertNotifier {
             String content
     ) {
         try {
-            Map<String, Object> body = new LinkedHashMap<>();
-            body.put("msgtype", "text");
-            body.put("text", Map.of("content", title + "\n" + content));
-            body.put("resolved", Map.of(
-                    "ruleId", rule.getId(),
-                    "ruleCode", rule.getRuleCode(),
-                    "ruleName", rule.getRuleName(),
-                    "pkValue", pkValue == null ? "" : pkValue,
-                    "resolvedCount", count,
-                    "reason", content
-            ));
+            Map<String, Object> body = buildResolvedWebhookBody(rule, pkValue, count, title, content);
             HttpRequest req = HttpRequest.newBuilder(URI.create(url))
                     .timeout(Duration.ofSeconds(5))
                     .header("Content-Type", "application/json; charset=UTF-8")

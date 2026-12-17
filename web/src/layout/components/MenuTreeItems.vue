@@ -59,17 +59,17 @@ function isIconName(extra?: string): boolean {
         <component :is="resolvePromotedChild(node)!.icon || fallbackIcon" />
       </el-icon>
       <template #title>
-        <span class="fa-menu-title-wrap">
-          <span class="fa-menu-label">{{ resolvePromotedChild(node)!.menuName }}</span>
-          <el-icon v-if="isIconName(resolvePromotedChild(node)!.extraIcon)" class="fa-menu-extra-icon">
+        <span class="slim-menu-title-wrap">
+          <span class="slim-menu-label">{{ resolvePromotedChild(node)!.menuName }}</span>
+          <el-icon v-if="isIconName(resolvePromotedChild(node)!.extraIcon)" class="slim-menu-extra-icon">
             <component :is="resolvePromotedChild(node)!.extraIcon!.trim()" />
           </el-icon>
-          <span v-else-if="resolvePromotedChild(node)!.extraIcon" class="fa-menu-extra-badge">
+          <span v-else-if="resolvePromotedChild(node)!.extraIcon" class="slim-menu-extra-badge">
             {{ resolvePromotedChild(node)!.extraIcon }}
           </span>
           <el-icon
             v-else-if="resolvePromotedChild(node)!.openMode === 'BLANK'"
-            class="fa-menu-extra-icon is-muted"
+            class="slim-menu-extra-icon is-muted"
           >
             <TopRight />
           </el-icon>
@@ -84,12 +84,12 @@ function isIconName(extra?: string): boolean {
     >
       <template #title>
         <el-icon><component :is="node.icon || 'Folder'" /></el-icon>
-        <span class="fa-menu-title-wrap">
-          <span class="fa-menu-label">{{ node.menuName }}</span>
-          <el-icon v-if="isIconName(node.extraIcon)" class="fa-menu-extra-icon">
+        <span class="slim-menu-title-wrap">
+          <span class="slim-menu-label">{{ node.menuName }}</span>
+          <el-icon v-if="isIconName(node.extraIcon)" class="slim-menu-extra-icon">
             <component :is="node.extraIcon!.trim()" />
           </el-icon>
-          <span v-else-if="node.extraIcon" class="fa-menu-extra-badge">
+          <span v-else-if="node.extraIcon" class="slim-menu-extra-badge">
             {{ node.extraIcon }}
           </span>
         </span>
@@ -104,15 +104,15 @@ function isIconName(extra?: string): boolean {
     >
       <el-icon><component :is="node.icon || fallbackIcon" /></el-icon>
       <template #title>
-        <span class="fa-menu-title-wrap">
-          <span class="fa-menu-label">{{ node.menuName }}</span>
-          <el-icon v-if="isIconName(node.extraIcon)" class="fa-menu-extra-icon">
+        <span class="slim-menu-title-wrap">
+          <span class="slim-menu-label">{{ node.menuName }}</span>
+          <el-icon v-if="isIconName(node.extraIcon)" class="slim-menu-extra-icon">
             <component :is="node.extraIcon!.trim()" />
           </el-icon>
-          <span v-else-if="node.extraIcon" class="fa-menu-extra-badge">
+          <span v-else-if="node.extraIcon" class="slim-menu-extra-badge">
             {{ node.extraIcon }}
           </span>
-          <el-icon v-else-if="node.openMode === 'BLANK'" class="fa-menu-extra-icon is-muted">
+          <el-icon v-else-if="node.openMode === 'BLANK'" class="slim-menu-extra-icon is-muted">
             <TopRight />
           </el-icon>
         </span>

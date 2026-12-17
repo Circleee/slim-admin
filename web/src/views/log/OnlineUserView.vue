@@ -6,7 +6,7 @@ import {
   kickOnlineUserApi,
   type OnlineUserRecord
 } from '@/api/system'
-import FaPageShell from '@/components/common/FaPageShell.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
 import { useTablePage } from '@/composables/useTablePage'
 
 const { list, total, loading, query, pageNum, pageSize, loadTable, handleSearch, resetQuery } = useTablePage({
@@ -84,7 +84,7 @@ async function handleKickAll(row: OnlineUserRecord) {
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="在线用户"
@@ -126,7 +126,7 @@ async function handleKickAll(row: OnlineUserRecord) {
       <el-table-column prop="username" label="登录账号" min-width="175">
         <template #default="{ row }">
           <div class="account-cell">
-            <strong class="fa-mono">{{ row.username }}</strong>
+            <strong class="slim-mono">{{ row.username }}</strong>
             <el-tag v-if="row.current" type="success" effect="light">当前会话</el-tag>
           </div>
         </template>
@@ -139,7 +139,7 @@ async function handleKickAll(row: OnlineUserRecord) {
       </el-table-column>
       <el-table-column prop="ipAddr" label="登录地址" width="140">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.ipAddr || '-' }}</span>
+          <span class="slim-mono">{{ row.ipAddr || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="客户端环境" min-width="155" show-overflow-tooltip>
@@ -147,12 +147,12 @@ async function handleKickAll(row: OnlineUserRecord) {
       </el-table-column>
       <el-table-column prop="maskedToken" label="会话标识" width="155">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.maskedToken }}</span>
+          <span class="slim-mono">{{ row.maskedToken }}</span>
         </template>
       </el-table-column>
       <el-table-column prop="loginTime" label="登录时间" width="170">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.loginTime || '-' }}</span>
+          <span class="slim-mono">{{ row.loginTime || '-' }}</span>
         </template>
       </el-table-column>
       <el-table-column label="剩余有效期" width="130">
@@ -183,7 +183,7 @@ async function handleKickAll(row: OnlineUserRecord) {
         </template>
       </el-table-column>
     </el-table>
-  </FaPageShell>
+  </SlimPageShell>
 </template>
 
 <style lang="scss" scoped>

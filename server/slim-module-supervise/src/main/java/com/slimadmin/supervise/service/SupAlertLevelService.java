@@ -92,19 +92,13 @@ public class SupAlertLevelService {
     ) {}
 
     /**
-     * 兼容历史三级编码（CRITICAL/WARN/INFO）到四色体系（RED/ORANGE/YELLOW/BLUE）的平滑映射
+     * 规范化四色报警等级编码（RED / ORANGE / YELLOW / BLUE，缺省默认 ORANGE）
      */
     public String normalizeLevelCode(String raw) {
         if (raw == null || raw.isBlank()) {
             return "ORANGE";
         }
-        String upper = raw.trim().toUpperCase(Locale.ROOT);
-        return switch (upper) {
-            case "CRITICAL" -> "RED";
-            case "WARN", "WARNING" -> "ORANGE";
-            case "INFO" -> "BLUE";
-            default -> upper;
-        };
+        return raw.trim().toUpperCase(Locale.ROOT);
     }
 
     public List<AlertLevelRecord> listLevels(boolean onlyEnabled) {

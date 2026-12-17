@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   copyLstabApi,
@@ -24,7 +24,7 @@ import {
   type OrgTreeNode,
   type RoleRecord
 } from '@/api/system'
-import FaPageShell from '@/components/common/FaPageShell.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
 import { useTablePage } from '@/composables/useTablePage'
 import LsTabActionsTab from './components/LsTabActionsTab.vue'
 import LsTabBaseTab from './components/LsTabBaseTab.vue'
@@ -36,6 +36,7 @@ import LsTabQueryTab from './components/LsTabQueryTab.vue'
 import LsTabRulesTab from './components/LsTabRulesTab.vue'
 import { createEmptyLstabForm } from './components/lstabDesignerUtils'
 
+const route = useRoute()
 const router = useRouter()
 
 const resourceOptions = ref<ResourceRecord[]>([])
@@ -117,7 +118,8 @@ function openCreate() {
   designerVisible.value = true
 }
 
-async function openEdit(row: LstabSummary) {
+async function openEditById(id: string) {
+  if (!id) return
   isEdit.value = true
   designerTab.value = 'base'
   Object.assign(form, createEmptyLstabForm())
@@ -125,17 +127,22 @@ async function openEdit(row: LstabSummary) {
   designerVisible.value = true
   detailLoading.value = true
   try {
-    const detail = await fetchLstabDetail(row.id)
+    const detail = await fetchLstabDetail(id)
     Object.assign(form, createEmptyLstabForm(), detail)
     if (!form.rules) form.rules = []
     await loadBoundResourceFields(detail.resId)
-  } catch (err: any) {
-    if (err?.message) ElMessage.error(err.message)
-    else if (err?.code !== 401) ElMessage.error('加载模型配置失败')
+  } catch (err: unknown) {
+    const httpErr = err as { message?: string; code?: number } | null
+    if (httpErr?.message) ElMessage.error(httpErr.message)
+    else if (httpErr?.code !== 401) ElMessage.error('加载模型配置失败')
     designerVisible.value = false
   } finally {
     detailLoading.value = false
   }
+}
+
+async function openEdit(row: LstabSummary) {
+  await openEditById(row.id)
 }
 
 async function handleResourceChange(resId: string) {
@@ -473,11 +480,40 @@ async function handleCopyModel(row: LstabSummary) {
   }
 }
 
-onMounted(loadOptions)
+let optionsLoadedPromise: Promise<void> | null = null
+
+async function ensureOptionsLoaded() {
+  if (!optionsLoadedPromise) {
+    optionsLoadedPromise = loadOptions()
+  }
+  await optionsLoadedPromise
+}
+
+async function handleRouteEditQuery(rawEditId: unknown) {
+  const editId = typeof rawEditId === 'string' ? rawEditId.trim() : ''
+  if (!editId) return
+  await ensureOptionsLoaded()
+  await openEditById(editId)
+  const restQuery = { ...route.query }
+  delete restQuery.editId
+  void router.replace({ path: route.path, query: restQuery })
+}
+
+watch(
+  () => route.query.editId,
+  (val) => {
+    void handleRouteEditQuery(val)
+  }
+)
+
+onMounted(async () => {
+  await ensureOptionsLoaded()
+  await handleRouteEditQuery(route.query.editId)
+})
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="列表模型"
@@ -523,14 +559,15 @@ onMounted(loadOptions)
     </template>
 
     <el-table v-loading="loading" :data="list" height="100%" stripe style="width: 100%">
-      <el-table-column prop="listName" label="列表名称" min-width="190">
+      <el-table-column prop="listName" label="列表名称" min-width="220">
         <template #default="{ row }">
           <strong>{{ row.listName }}</strong>
+          <el-tag v-if="row.builtin" type="primary" effect="plain" style="margin-left: 6px">内置</el-tag>
         </template>
       </el-table-column>
       <el-table-column prop="listCode" label="列表标识" min-width="175">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.listCode }}</span>
+          <span class="slim-mono">{{ row.listCode }}</span>
         </template>
       </el-table-column>
       <el-table-column label="绑定资源" min-width="200" show-overflow-tooltip>
@@ -564,7 +601,7 @@ onMounted(loadOptions)
       </el-table-column>
       <el-table-column prop="createTime" label="创建时间" width="165">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.createTime }}</span>
+          <span class="slim-mono">{{ row.createTime }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="310" fixed="right">
@@ -576,6 +613,7 @@ onMounted(loadOptions)
             复制
           </el-button>
           <el-button
+            v-if="!row.builtin"
             v-perm="'cmpt:lstab:delete'"
             link
             type="danger"
@@ -718,7 +756,7 @@ onMounted(loadOptions)
         :columns="form.columns"
       />
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>
 
 <style lang="scss" scoped>
@@ -731,9 +769,9 @@ onMounted(loadOptions)
 .designer-tabs :deep(.el-tabs__header) {
   margin-bottom: 16px;
   padding: 5px;
-  border-radius: calc(var(--fa-radius) + 2px);
-  background: color-mix(in srgb, var(--fa-primary) 5%, var(--fa-bg-subtle));
-  border: 1px solid color-mix(in srgb, var(--fa-primary) 12%, var(--fa-border));
+  border-radius: calc(var(--slim-radius) + 2px);
+  background: color-mix(in srgb, var(--slim-primary) 5%, var(--slim-bg-subtle));
+  border: 1px solid color-mix(in srgb, var(--slim-primary) 12%, var(--slim-border));
 }
 .designer-tabs :deep(.el-tabs__nav-wrap::after),
 .designer-tabs :deep(.el-tabs__active-bar) {
@@ -742,17 +780,17 @@ onMounted(loadOptions)
 .designer-tabs :deep(.el-tabs__item) {
   height: 36px;
   padding: 0 16px !important;
-  border-radius: var(--fa-radius);
+  border-radius: var(--slim-radius);
   font-weight: 500;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   transition: all 0.16s ease;
 }
 .designer-tabs :deep(.el-tabs__item:hover) {
-  color: var(--fa-primary);
+  color: var(--slim-primary);
 }
 .designer-tabs :deep(.el-tabs__item.is-active) {
-  background: var(--fa-bg-surface);
-  color: var(--fa-primary);
+  background: var(--slim-bg-surface);
+  color: var(--slim-primary);
   font-weight: 600;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
 }
@@ -766,8 +804,8 @@ onMounted(loadOptions)
   height: 19px;
   padding: 0 6px;
   border-radius: 99px;
-  background: color-mix(in srgb, var(--fa-primary) 12%, transparent);
-  color: var(--fa-primary);
+  background: color-mix(in srgb, var(--slim-primary) 12%, transparent);
+  color: var(--slim-primary);
   font-size: 11.5px;
   line-height: 19px;
   text-align: center;

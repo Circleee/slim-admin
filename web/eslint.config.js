@@ -7,7 +7,7 @@ import tseslint from 'typescript-eslint'
 
 export default defineConfig([
   {
-    ignores: ['dist/**', 'node_modules/**', 'public/**']
+    ignores: ['dist/**', 'node_modules/**', 'public/**', 'test-results/**', 'playwright-report/**']
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -21,10 +21,11 @@ export default defineConfig([
     }
   },
   {
-    files: ['*.config.{js,ts,mjs,cjs}', 'scripts/**/*.{js,mjs,cjs}'],
+    files: ['*.config.{js,ts,mjs,cjs}', 'scripts/**/*.{js,mjs,cjs}', 'e2e/**/*.ts'],
     languageOptions: {
       globals: {
-        ...globals.node
+        ...globals.node,
+        ...globals.browser
       }
     }
   },

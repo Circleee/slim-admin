@@ -66,7 +66,7 @@ defineExpose({ openDiagnose, openWebhookGuide })
       <template v-if="diagResult">
         <div class="diag-banner" :class="diagResult.ready ? 'is-ok' : 'is-warn'">
           <strong>{{ diagResult.summary }}</strong>
-          <span class="fa-mono">{{ diagResult.dbProduct }} {{ diagResult.dbVersion }}</span>
+          <span class="slim-mono">{{ diagResult.dbProduct }} {{ diagResult.dbVersion }}</span>
         </div>
         <div class="diag-list">
           <div v-for="item in diagResult.items" :key="item.name" class="diag-item">
@@ -75,7 +75,7 @@ defineExpose({ openDiagnose, openWebhookGuide })
             </el-tag>
             <div class="diag-item-info">
               <div class="diag-item-name">{{ item.name }}</div>
-              <div class="diag-item-detail fa-mono">{{ item.detail }}</div>
+              <div class="diag-item-detail slim-mono">{{ item.detail }}</div>
             </div>
           </div>
         </div>
@@ -118,19 +118,19 @@ defineExpose({ openDiagnose, openWebhookGuide })
 }
 .diag-banner {
   padding: 12px 14px;
-  border-radius: var(--fa-radius);
+  border-radius: var(--slim-radius);
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
 }
 .diag-banner.is-ok {
-  background: var(--fa-success-soft);
-  color: var(--fa-success);
+  background: var(--slim-success-soft);
+  color: var(--slim-success);
 }
 .diag-banner.is-warn {
-  background: color-mix(in srgb, var(--fa-warning) 14%, transparent);
-  color: var(--fa-warning);
+  background: color-mix(in srgb, var(--slim-warning) 14%, transparent);
+  color: var(--slim-warning);
 }
 .diag-list {
   display: flex;
@@ -142,41 +142,41 @@ defineExpose({ openDiagnose, openWebhookGuide })
   align-items: flex-start;
   gap: 12px;
   padding: 10px 12px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
 }
 .diag-item-name {
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .diag-item-detail {
   margin-top: 2px;
   font-size: 12.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 .diag-tip {
   padding: 10px 12px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-primary-soft);
-  color: var(--fa-text-primary);
+  border-radius: var(--slim-radius);
+  background: var(--slim-primary-soft);
+  color: var(--slim-text-primary);
   font-size: 13px;
   line-height: 1.55;
 }
 .guide-desc {
   margin: 0 0 12px;
   font-size: 13.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   line-height: 1.6;
 }
 .code-pre {
   margin: 0;
   padding: 14px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
-  font-family: var(--fa-font-mono);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
+  font-family: var(--slim-font-mono);
   font-size: 12.5px;
   line-height: 1.55;
   white-space: pre-wrap;

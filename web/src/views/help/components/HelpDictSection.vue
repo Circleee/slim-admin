@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import FaDictSelect from '@/components/common/FaDictSelect.vue'
-import FaDictTag from '@/components/common/FaDictTag.vue'
+import SlimDictSelect from '@/components/common/SlimDictSelect.vue'
+import SlimDictTag from '@/components/common/SlimDictTag.vue'
 import { copyHelpCode } from './helpUtils'
 
 const demoDictType = ref('sys_org_type')
@@ -22,7 +22,7 @@ const DEMO_DICT_TYPES = [
 
 const CODE_DICT_SELECT = `<script setup lang="ts">
 import { ref } from 'vue'
-import FaDictSelect from '@/components/common/FaDictSelect.vue'
+import SlimDictSelect from '@/components/common/SlimDictSelect.vue'
 
 const gender = ref('1')
 const orgTypes = ref<string[]>([])
@@ -30,20 +30,20 @@ ${'</'}script>
 
 <template>
   <!-- 1. 标准下拉选择 -->
-  <FaDictSelect v-model="gender" dict-type="sys_user_gender" placeholder="请选择性别" width="200px" />
+  <SlimDictSelect v-model="gender" dict-type="sys_user_gender" placeholder="请选择性别" width="200px" />
 
   <!-- 2. 单选按钮组模式 -->
-  <FaDictSelect v-model="gender" dict-type="sys_user_gender" mode="radio" />
+  <SlimDictSelect v-model="gender" dict-type="sys_user_gender" mode="radio" />
 
   <!-- 3. 多选模式 -->
-  <FaDictSelect v-model="orgTypes" dict-type="sys_org_type" multiple placeholder="支持多选" />
+  <SlimDictSelect v-model="orgTypes" dict-type="sys_org_type" multiple placeholder="支持多选" />
 
   <!-- 4. 树形字典（自动识别层级切换为树形下拉，也可显式指定 mode="tree"） -->
-  <FaDictSelect v-model="category" dict-type="biz_issue_category" placeholder="请选择事项分类" />
+  <SlimDictSelect v-model="category" dict-type="biz_issue_category" placeholder="请选择事项分类" />
 </template>`
 
 const CODE_DICT_TAG = `<script setup lang="ts">
-import FaDictTag from '@/components/common/FaDictTag.vue'
+import SlimDictTag from '@/components/common/SlimDictTag.vue'
 import { useDictStore } from '@/stores/dict'
 
 const dictStore = useDictStore()
@@ -56,7 +56,7 @@ ${'</'}script>
   <!-- 在 el-table 列中自动翻译为带语义色的标签 -->
   <el-table-column label="通知类型" width="120">
     <template #default="{ row }">
-      <FaDictTag dict-type="sys_notice_type" :value="row.noticeType" />
+      <SlimDictTag dict-type="sys_notice_type" :value="row.noticeType" />
     </template>
   </el-table-column>
 </template>`
@@ -120,7 +120,7 @@ const DICT_TAG_PROPS = [
 
 <template>
   <div class="doc-stack">
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>1. 在线交互演示</h3>
@@ -144,29 +144,29 @@ const DICT_TAG_PROPS = [
 
         <div class="demo-grid">
           <div class="demo-box">
-            <div class="demo-box-title">FaDictSelect 下拉选择 + FaDictTag 实时翻译</div>
+            <div class="demo-box-title">SlimDictSelect 下拉选择 + SlimDictTag 实时翻译</div>
             <div class="demo-inline">
-              <FaDictSelect v-model="demoSingleVal" :dict-type="demoDictType" width="200px" />
+              <SlimDictSelect v-model="demoSingleVal" :dict-type="demoDictType" width="200px" />
               <span class="demo-arrow">→</span>
-              <FaDictTag :dict-type="demoDictType" :value="demoSingleVal" />
-              <span class="fa-mono raw-hint">原始值：{{ demoSingleVal || '空' }}</span>
+              <SlimDictTag :dict-type="demoDictType" :value="demoSingleVal" />
+              <span class="slim-mono raw-hint">原始值：{{ demoSingleVal || '空' }}</span>
             </div>
           </div>
 
           <div class="demo-box">
-            <div class="demo-box-title">FaDictSelect 单选框模式（sys_user_gender）</div>
+            <div class="demo-box-title">SlimDictSelect 单选框模式（sys_user_gender）</div>
             <div class="demo-inline">
-              <FaDictSelect v-model="demoRadioVal" dict-type="sys_user_gender" mode="radio" />
-              <FaDictTag dict-type="sys_user_gender" :value="demoRadioVal" />
+              <SlimDictSelect v-model="demoRadioVal" dict-type="sys_user_gender" mode="radio" />
+              <SlimDictTag dict-type="sys_user_gender" :value="demoRadioVal" />
             </div>
           </div>
 
           <div class="demo-box">
-            <div class="demo-box-title">FaDictSelect 多选模式</div>
+            <div class="demo-box-title">SlimDictSelect 多选模式</div>
             <div class="demo-inline">
-              <FaDictSelect v-model="demoMultiVal" :dict-type="demoDictType" multiple width="280px" />
+              <SlimDictSelect v-model="demoMultiVal" :dict-type="demoDictType" multiple width="280px" />
               <div class="tag-strip">
-                <FaDictTag v-for="v in demoMultiVal" :key="v" :dict-type="demoDictType" :value="v" />
+                <SlimDictTag v-for="v in demoMultiVal" :key="v" :dict-type="demoDictType" :value="v" />
               </div>
             </div>
           </div>
@@ -175,10 +175,10 @@ const DICT_TAG_PROPS = [
     </div>
 
     <div class="code-two-col">
-      <div class="fa-card doc-card">
+      <div class="slim-card doc-card">
         <div class="doc-head">
           <span class="title-bar" />
-          <h3>2. FaDictSelect 表单选择示例</h3>
+          <h3>2. SlimDictSelect 表单选择示例</h3>
           <el-button link type="primary" style="margin-left: auto" @click="copyHelpCode(CODE_DICT_SELECT)">
             复制代码
           </el-button>
@@ -186,10 +186,10 @@ const DICT_TAG_PROPS = [
         <pre class="code-block"><code>{{ CODE_DICT_SELECT }}</code></pre>
       </div>
 
-      <div class="fa-card doc-card">
+      <div class="slim-card doc-card">
         <div class="doc-head">
           <span class="title-bar" />
-          <h3>3. FaDictTag 标签翻译与 Store 用法</h3>
+          <h3>3. SlimDictTag 标签翻译与 Store 用法</h3>
           <el-button link type="primary" style="margin-left: auto" @click="copyHelpCode(CODE_DICT_TAG)">
             复制代码
           </el-button>
@@ -198,13 +198,13 @@ const DICT_TAG_PROPS = [
       </div>
     </div>
 
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>4. Props 与事件回调说明</h3>
       </div>
       <div class="doc-tables">
-        <div class="sub-h4">FaDictSelect Props</div>
+        <div class="sub-h4">SlimDictSelect Props</div>
         <el-table :data="DICT_SELECT_PROPS" stripe style="width: 100%">
           <el-table-column prop="name" label="参数名" width="190">
             <template #default="{ row }">
@@ -216,7 +216,7 @@ const DICT_TAG_PROPS = [
           <el-table-column prop="desc" label="说明" min-width="260" />
         </el-table>
 
-        <div class="sub-h4" style="margin-top: 18px">FaDictSelect 事件回调（Events）</div>
+        <div class="sub-h4" style="margin-top: 18px">SlimDictSelect 事件回调（Events）</div>
         <el-table :data="DICT_SELECT_EVENTS" stripe style="width: 100%">
           <el-table-column prop="kind" label="类别" width="85" align="center">
             <template #default="{ row }">
@@ -230,13 +230,13 @@ const DICT_TAG_PROPS = [
           </el-table-column>
           <el-table-column prop="params" label="回调参数" width="220">
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.params }}</span>
+              <span class="slim-mono">{{ row.params }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="desc" label="说明" min-width="260" />
         </el-table>
 
-        <div class="sub-h4" style="margin-top: 18px">FaDictTag Props</div>
+        <div class="sub-h4" style="margin-top: 18px">SlimDictTag Props</div>
         <el-table :data="DICT_TAG_PROPS" stripe style="width: 100%">
           <el-table-column prop="name" label="参数名" width="190">
             <template #default="{ row }">

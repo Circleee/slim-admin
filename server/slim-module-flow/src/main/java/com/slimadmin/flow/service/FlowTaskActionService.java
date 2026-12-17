@@ -3,15 +3,15 @@ package com.slimadmin.flow.service;
 import cn.dev33.satoken.stp.StpUtil;
 import com.slimadmin.auth.domain.SysUserEntity;
 import com.slimadmin.auth.mapper.SysUserMapper;
-import com.slimadmin.flow.domain.FaFlowDefExtEntity;
-import com.slimadmin.flow.domain.FaFlowInstanceExtEntity;
-import com.slimadmin.flow.engine.FaApproverResolver;
-import com.slimadmin.flow.engine.FaFlowExtHelper;
-import com.slimadmin.flow.engine.FaFlowNotifier;
-import com.slimadmin.flow.mapper.FaFlowInstanceExtMapper;
+import com.slimadmin.flow.domain.SlimFlowDefExtEntity;
+import com.slimadmin.flow.domain.SlimFlowInstanceExtEntity;
+import com.slimadmin.flow.engine.SlimApproverResolver;
+import com.slimadmin.flow.engine.SlimFlowExtHelper;
+import com.slimadmin.flow.engine.SlimFlowNotifier;
+import com.slimadmin.flow.mapper.SlimFlowInstanceExtMapper;
 import com.slimadmin.flow.model.FlowTreeModels.NodeExtConfig;
-import com.slimadmin.flow.service.FaFlowRuntimeService.FlowActionRequest;
-import com.slimadmin.flow.service.FaFlowRuntimeService.InstanceDetailView;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.FlowActionRequest;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.InstanceDetailView;
 import com.slimadmin.framework.exception.BusinessException;
 import lombok.RequiredArgsConstructor;
 import org.dromara.warm.flow.core.dto.FlowParams;
@@ -41,11 +41,11 @@ public class FlowTaskActionService {
     private final FlowStartService startService;
     private final UserService flowUserService;
     private final NodeService nodeService;
-    private final FaFlowInstanceExtMapper instanceExtMapper;
+    private final SlimFlowInstanceExtMapper instanceExtMapper;
     private final SysUserMapper sysUserMapper;
-    private final FaFlowExtHelper extHelper;
-    private final FaApproverResolver approverResolver;
-    private final FaFlowNotifier notifier;
+    private final SlimFlowExtHelper extHelper;
+    private final SlimApproverResolver approverResolver;
+    private final SlimFlowNotifier notifier;
     private final FlowRuntimeSupport support;
     private final FlowQueryService queryService;
 
@@ -65,10 +65,10 @@ public class FlowTaskActionService {
             throw new BusinessException(403, "您不是当前审批任务的待办处理人，无权执行此操作");
         }
 
-        FaFlowInstanceExtEntity insExt = support.getInsExt(task.getInstanceId());
+        SlimFlowInstanceExtEntity insExt = support.getInsExt(task.getInstanceId());
         if (insExt == null) throw new BusinessException(404, "流程实例扩展信息不存在");
         if (!"RUNNING".equals(insExt.getBizStatus())) throw new BusinessException(409, "流程已结束，待办已失效");
-        FaFlowDefExtEntity defExt = extHelper.getByDefId(insExt.getDefId());
+        SlimFlowDefExtEntity defExt = extHelper.getByDefId(insExt.getDefId());
         Map<String, NodeExtConfig> nodeExtMap = extHelper.parseNodeExtMap(defExt);
         NodeExtConfig curNodeExt = nodeExtMap.get(task.getNodeCode());
 
@@ -175,7 +175,7 @@ public class FlowTaskActionService {
     @Transactional(rollbackFor = Exception.class)
     public InstanceDetailView withdraw(Long instanceId, String comment) {
         String userId = StpUtil.getLoginIdAsString();
-        FaFlowInstanceExtEntity insExt = support.getInsExt(instanceId);
+        SlimFlowInstanceExtEntity insExt = support.getInsExt(instanceId);
         if (insExt == null) throw new BusinessException(404, "流程实例不存在");
         if (!"RUNNING".equals(insExt.getBizStatus())) {
             throw new BusinessException(400, "当前流程已结束，无法撤回");
@@ -196,7 +196,7 @@ public class FlowTaskActionService {
     @Transactional(rollbackFor = Exception.class)
     public InstanceDetailView cancel(Long instanceId, String comment) {
         String userId = StpUtil.getLoginIdAsString();
-        FaFlowInstanceExtEntity insExt = support.getInsExt(instanceId);
+        SlimFlowInstanceExtEntity insExt = support.getInsExt(instanceId);
         if (insExt == null) throw new BusinessException(404, "流程实例不存在");
         if (!Objects.equals(insExt.getStarterId(), userId)) {
             throw new BusinessException(403, "仅流程发起人可以撤销申请");
@@ -230,7 +230,7 @@ public class FlowTaskActionService {
         if (valid.isEmpty()) throw new BusinessException(400, "请选择至少一位有效的审批人");
         String adminId = StpUtil.getLoginIdAsString();
         flowUserService.updatePermission(taskId, valid, UserType.APPROVAL.getKey(), true, adminId);
-        FaFlowInstanceExtEntity insExt = support.getInsExt(task.getInstanceId());
+        SlimFlowInstanceExtEntity insExt = support.getInsExt(task.getInstanceId());
         if (insExt != null) {
             notifier.notifyInboxAfterCommit(valid,
                     "管理员指派审批：" + insExt.getTitle(),
@@ -241,7 +241,7 @@ public class FlowTaskActionService {
 
     @Transactional(rollbackFor = Exception.class)
     public void adminTerminateInstance(Long instanceId, String reason) {
-        FaFlowInstanceExtEntity insExt = support.getInsExt(instanceId);
+        SlimFlowInstanceExtEntity insExt = support.getInsExt(instanceId);
         if (insExt == null) throw new BusinessException(404, "流程实例不存在");
         if (!"RUNNING".equals(insExt.getBizStatus())) {
             throw new BusinessException(400, "当前实例已结束，无需终止");

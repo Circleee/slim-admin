@@ -7,9 +7,9 @@ import {
   fetchAdminInstancePage,
   type FlowCenterItem
 } from '@/api/flow'
-import FaDialogPicker from '@/components/common/FaDialogPicker.vue'
-import FlowInstanceDrawer from '@/components/engines/FaFlow/FlowInstanceDrawer.vue'
-import FaPageShell from '@/components/common/FaPageShell.vue'
+import SlimDialogPicker from '@/components/common/SlimDialogPicker.vue'
+import FlowInstanceDrawer from '@/components/engines/SlimFlow/FlowInstanceDrawer.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
 import { useTablePage } from '@/composables/useTablePage'
 
 const { list, total, loading, query, pageNum, pageSize, loadTable, handleSearch, resetQuery } = useTablePage({
@@ -108,7 +108,7 @@ function statusMeta(status: string): {
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="流程实例监控"
@@ -149,7 +149,7 @@ function statusMeta(status: string): {
     <el-table v-loading="loading" :data="list" height="100%" style="width: 100%" stripe>
       <el-table-column prop="instanceNo" label="流程单号" width="185">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.instanceNo }}</span>
+          <span class="slim-mono">{{ row.instanceNo }}</span>
         </template>
       </el-table-column>
       <el-table-column prop="title" label="流程标题" min-width="200" show-overflow-tooltip />
@@ -165,7 +165,7 @@ function statusMeta(status: string): {
       </el-table-column>
       <el-table-column prop="time" label="发起时间" width="168">
         <template #default="{ row }">
-          <span class="fa-mono">{{ row.time }}</span>
+          <span class="slim-mono">{{ row.time }}</span>
         </template>
       </el-table-column>
       <el-table-column label="操作" width="230" fixed="right">
@@ -198,7 +198,7 @@ function statusMeta(status: string): {
     <el-dialog v-model="reassignDialog" title="调整当前节点审批人" width="460px">
       <el-form label-position="top">
         <el-form-item label="新审批人" required>
-          <FaDialogPicker
+          <SlimDialogPicker
             v-model="reassignUserIds"
             code="picker:user"
             multiple
@@ -219,5 +219,5 @@ function statusMeta(status: string): {
         <el-button type="primary" :loading="operating" @click="submitReassign">保存</el-button>
       </template>
     </el-dialog>
-  </FaPageShell>
+  </SlimPageShell>
 </template>

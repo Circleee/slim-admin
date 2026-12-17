@@ -32,7 +32,11 @@ const canEnableWrite = computed(() =>
             <el-input v-model="form.listName" placeholder="例如：用户台账列表" />
           </el-form-item>
           <el-form-item label="列表标识" required>
-            <el-input v-model="form.listCode" placeholder="唯一编码，如 demo:user:list" />
+            <el-input
+              v-model="form.listCode"
+              :disabled="Boolean(form.builtin)"
+              placeholder="唯一编码，如 demo:user:list"
+            />
           </el-form-item>
           <el-form-item label="绑定数据资源" required>
             <div class="res-pick-row">
@@ -108,7 +112,12 @@ const canEnableWrite = computed(() =>
             />
           </el-form-item>
           <el-form-item label="模型状态">
-            <el-switch v-model="form.disabled" active-text="停用" inactive-text="启用" />
+            <el-switch
+              v-model="form.disabled"
+              :disabled="Boolean(form.builtin)"
+              active-text="停用"
+              inactive-text="启用"
+            />
           </el-form-item>
         </div>
         <el-form-item label="用途说明" style="margin-bottom: 0">
@@ -179,9 +188,9 @@ const canEnableWrite = computed(() =>
 }
 .designer-card {
   padding: 16px 18px;
-  border-radius: var(--fa-radius);
-  border: 1px solid var(--fa-border);
-  background: var(--fa-bg-surface);
+  border-radius: var(--slim-radius);
+  border: 1px solid var(--slim-border);
+  background: var(--slim-bg-surface);
 }
 .card-section-head {
   display: flex;
@@ -193,12 +202,12 @@ const canEnableWrite = computed(() =>
   width: 3px;
   height: 14px;
   border-radius: 2px;
-  background: var(--fa-primary);
+  background: var(--slim-primary);
 }
 .section-title {
   font-size: 14px;
   font-weight: 600;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .base-form :deep(.el-form-item__label) {
   white-space: nowrap;
@@ -223,18 +232,18 @@ const canEnableWrite = computed(() =>
   flex-direction: column;
   gap: 4px;
   padding: 12px 14px;
-  border-radius: var(--fa-radius);
-  border: 1px solid var(--fa-border);
-  background: var(--fa-bg-subtle);
+  border-radius: var(--slim-radius);
+  border: 1px solid var(--slim-border);
+  background: var(--slim-bg-subtle);
   cursor: pointer;
   transition: all 0.16s ease;
 }
 .toggle-tile:hover {
-  border-color: color-mix(in srgb, var(--fa-primary) 45%, var(--fa-border));
+  border-color: color-mix(in srgb, var(--slim-primary) 45%, var(--slim-border));
 }
 .toggle-tile.active {
-  border-color: color-mix(in srgb, var(--fa-primary) 45%, transparent);
-  background: color-mix(in srgb, var(--fa-primary) 6%, var(--fa-bg-surface));
+  border-color: color-mix(in srgb, var(--slim-primary) 45%, transparent);
+  background: color-mix(in srgb, var(--slim-primary) 6%, var(--slim-bg-surface));
 }
 .toggle-tile.disabled {
   opacity: 0.65;
@@ -242,7 +251,7 @@ const canEnableWrite = computed(() =>
 }
 .tile-desc {
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   padding-left: 24px;
 }
 .opt-pair {
@@ -253,7 +262,7 @@ const canEnableWrite = computed(() =>
 }
 .opt-code {
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   font-family: Consolas, monospace;
 }
 </style>

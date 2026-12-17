@@ -12,10 +12,10 @@ vi.mock('@/api/system', () => ({
   importOrgsExcel: vi.fn(),
   downloadOrgImportTemplate: vi.fn()
 }))
-vi.mock('@/components/common/FaDictSelect.vue', () => ({ default: {} }))
-vi.mock('@/components/common/FaOrgTreeSelect.vue', () => ({ default: {} }))
-vi.mock('@/components/common/FaPagination.vue', () => ({ default: { render: () => null } }))
-vi.mock('@/components/common/FaExcelImportDialog.vue', () => ({ default: { render: () => null } }))
+vi.mock('@/components/common/SlimDictSelect.vue', () => ({ default: {} }))
+vi.mock('@/components/common/SlimOrgTreeSelect.vue', () => ({ default: {} }))
+vi.mock('@/components/common/SlimPagination.vue', () => ({ default: { render: () => null } }))
+vi.mock('@/components/common/SlimExcelImportDialog.vue', () => ({ default: { render: () => null } }))
 
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0))
 

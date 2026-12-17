@@ -1,8 +1,8 @@
 package com.slimadmin.flow.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
-import com.slimadmin.flow.service.FaFlowRuntimeService;
-import com.slimadmin.flow.service.FaFlowRuntimeService.CenterItem;
+import com.slimadmin.flow.service.SlimFlowRuntimeService;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.CenterItem;
 import com.slimadmin.framework.log.OperLog;
 import com.slimadmin.framework.web.PageResult;
 import com.slimadmin.framework.web.R;
@@ -24,7 +24,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FlowAdminController {
 
-    private final FaFlowRuntimeService runtimeService;
+    private final SlimFlowRuntimeService runtimeService;
 
     public record ReassignReq(List<String> userIds, String reason) {}
     public record TerminateReq(String reason) {}

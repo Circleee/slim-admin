@@ -34,3 +34,5 @@ application-local.yml
 
 # Local uploads & runtime storage
 **/uploads/
+**/test-results/
+**/playwright-report/

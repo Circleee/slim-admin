@@ -19,8 +19,8 @@ import java.util.*;
 @Component
 public class FlowTreeCompiler {
 
-    public static final String COND_PREFIX = "@@fa_cond@@|";
-    public static final String RULE_PREFIX = "fa_rule:";
+    public static final String COND_PREFIX = "@@slim_cond@@|";
+    public static final String RULE_PREFIX = "slim_rule:";
 
     public record CompiledFlow(
             DefJson defJson,

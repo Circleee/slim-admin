@@ -189,7 +189,7 @@ const CODE_PERM_DIRECTIVE = `<template>
 <template>
   <div class="doc-stack">
     <!-- 1. 总览表 -->
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>1. 平台内置指令总览</h3>
@@ -214,7 +214,7 @@ const CODE_PERM_DIRECTIVE = `<template>
     </div>
 
     <!-- 2. 在线实时试测 -->
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>2. 指令在线实时试测</h3>
@@ -342,7 +342,7 @@ const CODE_PERM_DIRECTIVE = `<template>
             </div>
             <div class="raw-hint">
               最近一次放行时间：
-              <strong class="fa-mono">{{ lastThrottleTime }}</strong>
+              <strong class="slim-mono">{{ lastThrottleTime }}</strong>
               · 适合导出、刷新等需要立即响应且限制调用频率的操作。
             </div>
           </div>
@@ -386,7 +386,7 @@ const CODE_PERM_DIRECTIVE = `<template>
 
     <!-- 3. 代码示例 -->
     <div class="code-two-col">
-      <div class="fa-card doc-card">
+      <div class="slim-card doc-card">
         <div class="doc-head">
           <span class="title-bar" />
           <h3>3. v-copy / v-debounce / v-throttle 代码示例</h3>
@@ -402,7 +402,7 @@ const CODE_PERM_DIRECTIVE = `<template>
         <pre class="code-block"><code>{{ CODE_UTILS_DIRECTIVES }}</code></pre>
       </div>
 
-      <div class="fa-card doc-card">
+      <div class="slim-card doc-card">
         <div class="doc-head">
           <span class="title-bar" />
           <h3>4. v-perm 权限指令代码示例</h3>
@@ -420,7 +420,7 @@ const CODE_PERM_DIRECTIVE = `<template>
     </div>
 
     <!-- 4. 参数与修饰符明细 -->
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>5. 参数、修饰符与对象配置速查</h3>
@@ -472,11 +472,11 @@ const CODE_PERM_DIRECTIVE = `<template>
 
 .stat-pill {
   font-size: 12.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
   font-variant-numeric: tabular-nums;
 
   strong {
-    color: var(--fa-primary);
+    color: var(--slim-primary);
     font-weight: 700;
   }
 }

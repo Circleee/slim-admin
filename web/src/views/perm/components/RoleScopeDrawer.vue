@@ -8,7 +8,7 @@ import {
   type OrgTreeNode,
   type RoleRecord
 } from '@/api/system'
-import FaDictSelect from '@/components/common/FaDictSelect.vue'
+import SlimDictSelect from '@/components/common/SlimDictSelect.vue'
 
 const emit = defineEmits<{
   saved: []
@@ -60,7 +60,7 @@ defineExpose({ open })
   <el-drawer v-model="visible" :title="`数据权限 · ${role?.roleName || ''}`" size="440px">
     <el-form label-position="top">
       <el-form-item label="数据范围">
-        <FaDictSelect v-model="scopeValue" dict-type="sys_data_scope" :clearable="false" />
+        <SlimDictSelect v-model="scopeValue" dict-type="sys_data_scope" :clearable="false" />
       </el-form-item>
       <el-form-item v-if="scopeValue === '2'" label="自定义可访问机构">
         <div class="org-tree-box">
@@ -87,8 +87,8 @@ defineExpose({ open })
 .org-tree-box {
   width: 100%;
   padding: 8px;
-  border: 1px solid var(--fa-border);
-  border-radius: var(--fa-radius);
+  border: 1px solid var(--slim-border);
+  border-radius: var(--slim-radius);
   max-height: 360px;
   overflow-y: auto;
 }

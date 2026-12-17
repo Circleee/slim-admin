@@ -88,7 +88,8 @@ public class LsTabExportService {
         PreparedQuery prepared = sqlBuilder.prepareQuery(
                 schema, req.queryParams(), req.filterIds(), req.sortField(), req.sortOrder(), req.extraParams(), null
         );
-        return sqlBuilder.executePagedRows(prepared, schema.colFields(), MAX_EXPORT_ROWS, null);
+        List<Map<String, Object>> rows = sqlBuilder.executePagedRows(prepared, schema.colFields(), MAX_EXPORT_ROWS + 1, null);
+        return SlimExcelUtil.ensureWithinExportLimit(rows, MAX_EXPORT_ROWS);
     }
 
     private String escapeCsv(String val) {

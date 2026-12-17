@@ -380,7 +380,15 @@ class SlimAdminWebMvcTest {
         mockMvc.perform(delete("/sys/config/" + cfgId).header("satoken", token))
                 .andExpect(status().isOk());
 
-        // 3. 数据权限验证：创建「仅本机构(dataScope=3)」角色并绑定 orgId=100002 的用户，验证只能看到 100002 机构用户
+        // 3. 数据权限验证：自建临时机构与「仅本机构(dataScope=3)」角色并绑定该机构用户，验证只能看到本机构用户
+        MvcResult dsOrgRes = mockMvc.perform(post("/sys/org/save")
+                        .header("satoken", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"orgCode\":\"ORG_DS_" + suffix + "\",\"orgName\":\"数据权限测试机构\",\"parentId\":\"100001\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        String dsOrgId = objectMapper.readTree(dsOrgRes.getResponse().getContentAsString()).path("data").path("id").asText();
+
         MvcResult dsRoleRes = mockMvc.perform(post("/sys/role/save")
                         .header("satoken", token)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -398,7 +406,7 @@ class SlimAdminWebMvcTest {
         MvcResult dsUserRes = mockMvc.perform(post("/sys/user/save")
                         .header("satoken", token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"username\":\"" + dsUser + "\",\"realName\":\"数据权限用户\",\"orgId\":\"100002\",\"roleIds\":[\"" + dsRoleId + "\"]}"))
+                        .content("{\"username\":\"" + dsUser + "\",\"realName\":\"数据权限用户\",\"orgId\":\"" + dsOrgId + "\",\"roleIds\":[\"" + dsRoleId + "\"]}"))
                 .andExpect(status().isOk())
                 .andReturn();
         String dsUserId = objectMapper.readTree(dsUserRes.getResponse().getContentAsString()).path("data").asText();
@@ -410,11 +418,12 @@ class SlimAdminWebMvcTest {
         JsonNode dsRecords = objectMapper.readTree(dsPageRes.getResponse().getContentAsString()).path("data").path("records");
         assertTrue(dsRecords.size() >= 1);
         for (JsonNode rec : dsRecords) {
-            assertEquals("100002", rec.path("orgId").asText());
+            assertEquals(dsOrgId, rec.path("orgId").asText());
         }
         mockMvc.perform(post("/user/logout").header("satoken", dsToken)).andExpect(status().isOk());
         mockMvc.perform(delete("/sys/user/" + dsUserId).header("satoken", token)).andExpect(status().isOk());
         mockMvc.perform(delete("/sys/role/" + dsRoleId).header("satoken", token)).andExpect(status().isOk());
+        mockMvc.perform(delete("/sys/org/" + dsOrgId).header("satoken", token)).andExpect(status().isOk());
 
         // 5. 文件上传 + 公开预览 + 删除
         MockMultipartFile mockFile = new MockMultipartFile("file", "hello.txt", "text/plain", "slim-admin-file".getBytes());
@@ -556,6 +565,42 @@ class SlimAdminWebMvcTest {
                 .andReturn();
         String roleId = objectMapper.readTree(roleRes.getResponse().getContentAsString()).path("data").path("id").asText();
 
+        // 1.1 自建临时机构（父+子）与 3 名临时测试用户，不依赖演示数据 ID
+        MvcResult parentOrgRes = mockMvc.perform(post("/sys/org/save")
+                        .header("satoken", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"orgCode\":\"ORG_BG_P_" + suffix + "\",\"orgName\":\"批量授权父机构\",\"parentId\":\"100001\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        String batchParentOrgId = objectMapper.readTree(parentOrgRes.getResponse().getContentAsString()).path("data").path("id").asText();
+
+        MvcResult childOrgRes = mockMvc.perform(post("/sys/org/save")
+                        .header("satoken", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"orgCode\":\"ORG_BG_C_" + suffix + "\",\"orgName\":\"批量授权子机构\",\"parentId\":\"" + batchParentOrgId + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        String batchChildOrgId = objectMapper.readTree(childOrgRes.getResponse().getContentAsString()).path("data").path("id").asText();
+
+        String uid1 = objectMapper.readTree(mockMvc.perform(post("/sys/user/save")
+                        .header("satoken", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"u_bg1_" + suffix + "\",\"realName\":\"批量测试1\",\"orgId\":\"100001\"}"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString()).path("data").asText();
+        String uid2 = objectMapper.readTree(mockMvc.perform(post("/sys/user/save")
+                        .header("satoken", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"u_bg2_" + suffix + "\",\"realName\":\"批量测试2\",\"orgId\":\"100001\"}"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString()).path("data").asText();
+        String uid3 = objectMapper.readTree(mockMvc.perform(post("/sys/user/save")
+                        .header("satoken", token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"u_bg3_" + suffix + "\",\"realName\":\"批量子机构测试3\",\"orgId\":\"" + batchChildOrgId + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString()).path("data").asText();
+
         // 2. 查询未授权用户并批量添加
         mockMvc.perform(get("/sys/role/" + roleId + "/users/unassigned")
                         .param("pageNum", "1")
@@ -568,7 +613,7 @@ class SlimAdminWebMvcTest {
         mockMvc.perform(post("/sys/role/" + roleId + "/users/grant")
                         .header("satoken", token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userIds\":[\"10002\",\"20001\"]}"))
+                        .content("{\"userIds\":[\"" + uid1 + "\",\"" + uid2 + "\"]}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data").value(2));
@@ -585,7 +630,7 @@ class SlimAdminWebMvcTest {
         mockMvc.perform(post("/sys/role/" + roleId + "/users/grant-by-org")
                         .header("satoken", token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"orgId\":\"100004\",\"includeChildren\":true}"))
+                        .content("{\"orgId\":\"" + batchParentOrgId + "\",\"includeChildren\":true}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data").value(greaterThanOrEqualTo(1)));
@@ -594,7 +639,7 @@ class SlimAdminWebMvcTest {
         mockMvc.perform(post("/sys/role/" + roleId + "/users/revoke")
                         .header("satoken", token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userIds\":[\"10002\",\"20001\"]}"))
+                        .content("{\"userIds\":[\"" + uid1 + "\",\"" + uid2 + "\"]}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data").value(2));
@@ -603,7 +648,7 @@ class SlimAdminWebMvcTest {
         mockMvc.perform(post("/sys/user/batch-assign-roles")
                         .header("satoken", token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userIds\":[\"10002\",\"20001\"],\"roleIds\":[\"" + roleId + "\"],\"mode\":\"APPEND\"}"))
+                        .content("{\"userIds\":[\"" + uid1 + "\",\"" + uid2 + "\"],\"roleIds\":[\"" + roleId + "\"],\"mode\":\"APPEND\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data").value(2));
@@ -611,12 +656,17 @@ class SlimAdminWebMvcTest {
         mockMvc.perform(post("/sys/user/batch-assign-roles")
                         .header("satoken", token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"userIds\":[\"10002\",\"20001\"],\"roleIds\":[\"" + roleId + "\"],\"mode\":\"REMOVE\"}"))
+                        .content("{\"userIds\":[\"" + uid1 + "\",\"" + uid2 + "\"],\"roleIds\":[\"" + roleId + "\"],\"mode\":\"REMOVE\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andExpect(jsonPath("$.data").value(2));
 
-        // 6. 清理临时测试角色
+        // 6. 清理临时测试角色、用户与机构
+        mockMvc.perform(delete("/sys/user/" + uid1).header("satoken", token)).andExpect(status().isOk());
+        mockMvc.perform(delete("/sys/user/" + uid2).header("satoken", token)).andExpect(status().isOk());
+        mockMvc.perform(delete("/sys/user/" + uid3).header("satoken", token)).andExpect(status().isOk());
+        mockMvc.perform(delete("/sys/org/" + batchChildOrgId).header("satoken", token)).andExpect(status().isOk());
+        mockMvc.perform(delete("/sys/org/" + batchParentOrgId).header("satoken", token)).andExpect(status().isOk());
         mockMvc.perform(delete("/sys/role/" + roleId).header("satoken", token))
                 .andExpect(status().isOk());
         mockMvc.perform(post("/user/logout").header("satoken", token)).andExpect(status().isOk());
@@ -729,7 +779,7 @@ class SlimAdminWebMvcTest {
         }
 
         // 4. 通用表单上传（登录态通用）与 URL 元数据反查
-        MockMultipartFile attach = new MockMultipartFile("file", "demo-attach.txt", "text/plain", "fa-upload-test".getBytes());
+        MockMultipartFile attach = new MockMultipartFile("file", "demo-attach.txt", "text/plain", "slim-upload-test".getBytes());
         MvcResult upRes = mockMvc.perform(multipart("/sys/file/common-upload")
                         .file(attach)
                         .param("category", "test_cmpt")
@@ -1290,7 +1340,7 @@ class SlimAdminWebMvcTest {
         mockMvc.perform(post("/sup/rule/simulate")
                         .header("satoken", adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"ruleType\":\"CDC_CONDITION\",\"ruleName\":\"试跑条件\",\"opTypes\":\"UPDATE\",\"severity\":\"CRITICAL\",\"configJson\":\"{\\\"logic\\\":\\\"AND\\\",\\\"conditions\\\":[{\\\"field\\\":\\\"amount\\\",\\\"operator\\\":\\\"DELTA_PCT_GT\\\",\\\"value\\\":\\\"30\\\"}]}\",\"messageTemplate\":\"金额剧变 ${before.amount} -> ${after.amount}\",\"sampleOp\":\"UPDATE\",\"samplePk\":\"9001\",\"before\":{\"amount\":100},\"after\":{\"amount\":180}}"))
+                        .content("{\"ruleType\":\"CDC_CONDITION\",\"ruleName\":\"试跑条件\",\"opTypes\":\"UPDATE\",\"severity\":\"RED\",\"configJson\":\"{\\\"logic\\\":\\\"AND\\\",\\\"conditions\\\":[{\\\"field\\\":\\\"amount\\\",\\\"operator\\\":\\\"DELTA_PCT_GT\\\",\\\"value\\\":\\\"30\\\"}]}\",\"messageTemplate\":\"金额剧变 ${before.amount} -> ${after.amount}\",\"sampleOp\":\"UPDATE\",\"samplePk\":\"9001\",\"before\":{\"amount\":100},\"after\":{\"amount\":180}}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.matched").value(true))
                 .andExpect(jsonPath("$.data.renderedSummary").value("金额剧变 100 -> 180"));
@@ -1324,7 +1374,7 @@ class SlimAdminWebMvcTest {
         MvcResult whRuleRes = mockMvc.perform(post("/sup/rule/save")
                         .header("satoken", adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"ruleCode\":\"rule_wh_" + tag + "\",\"ruleName\":\"合同金额骤增预警\",\"ruleType\":\"CDC_CONDITION\",\"sourceId\":\"" + whSrcId + "\",\"opTypes\":\"UPDATE\",\"configJson\":\"{\\\"logic\\\":\\\"AND\\\",\\\"conditions\\\":[{\\\"field\\\":\\\"amount\\\",\\\"operator\\\":\\\"DELTA_ABS_GT\\\",\\\"value\\\":\\\"5000\\\"}]}\",\"severity\":\"CRITICAL\",\"silenceMinutes\":0,\"messageTemplate\":\"合同 ${pk} 金额由 ${before.amount} 改为 ${after.amount}\",\"notifyInApp\":false,\"enabled\":true}"))
+                        .content("{\"ruleCode\":\"rule_wh_" + tag + "\",\"ruleName\":\"合同金额骤增预警\",\"ruleType\":\"CDC_CONDITION\",\"sourceId\":\"" + whSrcId + "\",\"opTypes\":\"UPDATE\",\"configJson\":\"{\\\"logic\\\":\\\"AND\\\",\\\"conditions\\\":[{\\\"field\\\":\\\"amount\\\",\\\"operator\\\":\\\"DELTA_ABS_GT\\\",\\\"value\\\":\\\"5000\\\"}]}\",\"severity\":\"RED\",\"silenceMinutes\":0,\"messageTemplate\":\"合同 ${pk} 金额由 ${before.amount} 改为 ${after.amount}\",\"notifyInApp\":false,\"enabled\":true}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(200))
                 .andReturn();

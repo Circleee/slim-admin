@@ -7,7 +7,8 @@ import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
-import java.io.IOException;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -19,10 +20,28 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Component
 public class SuperviseSseBroker {
 
-    private final Map<String, SseEmitter> clients = new ConcurrentHashMap<>();
+    static final int MAX_CONNECTIONS_PER_USER = 5;
+
+    private static final class SseClient {
+        final String clientId;
+        final String userId;
+        final SseEmitter emitter;
+        final long createdAtNanos;
+        final Object sendLock = new Object();
+        final AtomicBoolean closed = new AtomicBoolean(false);
+
+        SseClient(String clientId, String userId, SseEmitter emitter) {
+            this.clientId = clientId;
+            this.userId = userId;
+            this.emitter = emitter;
+            this.createdAtNanos = System.nanoTime();
+        }
+    }
+
+    private final Map<String, SseClient> clients = new ConcurrentHashMap<>();
     private final AtomicBoolean shuttingDown = new AtomicBoolean(false);
     private final ScheduledExecutorService heartbeatExec = Executors.newSingleThreadScheduledExecutor(r -> {
-        Thread t = new Thread(r, "fa-sup-sse-heartbeat");
+        Thread t = new Thread(r, "slim-sup-sse-heartbeat");
         t.setDaemon(true);
         return t;
     });
@@ -31,20 +50,25 @@ public class SuperviseSseBroker {
         heartbeatExec.scheduleWithFixedDelay(this::sendHeartbeat, 25, 25, TimeUnit.SECONDS);
     }
 
-    public SseEmitter subscribe(String clientId) {
+    public SseEmitter subscribe(String userId, String clientId) {
         SseEmitter emitter = new SseEmitter(0L);
         if (shuttingDown.get()) {
             emitter.complete();
             return emitter;
         }
-        clients.put(clientId, emitter);
-        emitter.onCompletion(() -> clients.remove(clientId));
-        emitter.onTimeout(() -> clients.remove(clientId));
-        emitter.onError(ex -> clients.remove(clientId));
-        try {
-            emitter.send(SseEmitter.event().name("connected").data(Map.of("clientId", clientId, "ts", System.currentTimeMillis())));
-        } catch (IOException e) {
-            clients.remove(clientId);
+        String normalizedUserId = (userId == null || userId.isBlank()) ? clientId : userId;
+        evictOverflowConnections(normalizedUserId);
+
+        SseClient client = new SseClient(clientId, normalizedUserId, emitter);
+        clients.put(clientId, client);
+        emitter.onCompletion(() -> detachClient(client));
+        emitter.onTimeout(() -> closeAndDetach(client));
+        emitter.onError(ex -> detachClient(client));
+
+        if (!sendSafely(client, SseEmitter.event()
+                .name("connected")
+                .data(Map.of("clientId", clientId, "ts", System.currentTimeMillis())))) {
+            completeQuietly(client);
         }
         return emitter;
     }
@@ -54,23 +78,68 @@ public class SuperviseSseBroker {
     }
 
     public void broadcast(String eventName, Object payload) {
-        if (clients.isEmpty()) return;
-        for (Map.Entry<String, SseEmitter> entry : clients.entrySet()) {
-            try {
-                entry.getValue().send(SseEmitter.event().name(eventName).data(payload));
-            } catch (Exception e) {
-                clients.remove(entry.getKey());
-            }
+        if (clients.isEmpty() || shuttingDown.get()) return;
+        for (SseClient client : List.copyOf(clients.values())) {
+            sendSafely(client, SseEmitter.event().name(eventName).data(payload));
         }
     }
 
     private void sendHeartbeat() {
-        if (clients.isEmpty()) return;
-        for (Map.Entry<String, SseEmitter> entry : clients.entrySet()) {
+        if (clients.isEmpty() || shuttingDown.get()) return;
+        for (SseClient client : List.copyOf(clients.values())) {
+            sendSafely(client, SseEmitter.event().comment("ping"));
+        }
+    }
+
+    private boolean sendSafely(SseClient client, SseEmitter.SseEventBuilder event) {
+        if (client.closed.get()) {
+            return false;
+        }
+        synchronized (client.sendLock) {
+            if (client.closed.get()) {
+                return false;
+            }
             try {
-                entry.getValue().send(SseEmitter.event().comment("ping"));
+                client.emitter.send(event);
+                return true;
             } catch (Exception e) {
-                clients.remove(entry.getKey());
+                log.debug("SSE push failed for client {}: {}", client.clientId, e.getMessage());
+                detachClient(client);
+                return false;
+            }
+        }
+    }
+
+    private void evictOverflowConnections(String userId) {
+        List<SseClient> userClients = clients.values().stream()
+                .filter(c -> userId.equals(c.userId) && !c.closed.get())
+                .sorted(Comparator.comparingLong(c -> c.createdAtNanos))
+                .toList();
+        int overflow = userClients.size() - MAX_CONNECTIONS_PER_USER + 1;
+        for (int i = 0; i < overflow; i++) {
+            closeAndDetach(userClients.get(i));
+        }
+    }
+
+    private void detachClient(SseClient client) {
+        client.closed.set(true);
+        clients.remove(client.clientId, client);
+    }
+
+    private void closeAndDetach(SseClient client) {
+        boolean firstClose = client.closed.compareAndSet(false, true);
+        clients.remove(client.clientId, client);
+        if (firstClose) {
+            completeQuietly(client);
+        }
+    }
+
+    private void completeQuietly(SseClient client) {
+        synchronized (client.sendLock) {
+            try {
+                client.emitter.complete();
+            } catch (Exception ignored) {
+                // ignore already-completed emitter
             }
         }
     }
@@ -89,12 +158,9 @@ public class SuperviseSseBroker {
         if (!shuttingDown.compareAndSet(false, true)) {
             return;
         }
-        int active = clients.size();
-        for (SseEmitter emitter : clients.values()) {
-            try {
-                emitter.complete();
-            } catch (Exception ignored) {
-            }
+        List<SseClient> activeClients = List.copyOf(clients.values());
+        for (SseClient client : activeClients) {
+            closeAndDetach(client);
         }
         clients.clear();
         heartbeatExec.shutdown();
@@ -106,8 +172,8 @@ public class SuperviseSseBroker {
             heartbeatExec.shutdownNow();
             Thread.currentThread().interrupt();
         }
-        if (active > 0) {
-            log.info("SSE 推送中心已优雅关闭，主动释放长连接 {} 个", active);
+        if (!activeClients.isEmpty()) {
+            log.info("SSE 推送中心已优雅关闭，主动释放长连接 {} 个", activeClients.size());
         }
     }
 }

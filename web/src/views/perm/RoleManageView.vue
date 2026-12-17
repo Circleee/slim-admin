@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { deleteRoleApi, fetchRolePage, saveRoleApi, updateRoleApi, type RoleRecord } from '@/api/system'
-import FaDictTag from '@/components/common/FaDictTag.vue'
-import FaPageShell from '@/components/common/FaPageShell.vue'
-import type { TableColumnOption } from '@/components/common/FaTableToolbar.vue'
+import SlimDictTag from '@/components/common/SlimDictTag.vue'
+import SlimPageShell from '@/components/common/SlimPageShell.vue'
+import type { TableColumnOption } from '@/components/common/SlimTableToolbar.vue'
 import { useFormDrawer } from '@/composables/useFormDrawer'
 import { useTablePage } from '@/composables/useTablePage'
 import { useUserStore } from '@/stores/user'
@@ -74,7 +74,7 @@ const {
 </script>
 
 <template>
-  <FaPageShell
+  <SlimPageShell
     v-model:page-num="pageNum"
     v-model:page-size="pageSize"
     title="角色管理"
@@ -113,13 +113,13 @@ const {
       <el-table v-loading="loading" :data="list" :size="tableSize" height="100%" style="width: 100%" stripe>
         <el-table-column v-if="isColVisible('roleCode')" prop="roleCode" label="角色编码" width="160">
           <template #default="{ row }">
-            <strong class="fa-mono">{{ row.roleCode }}</strong>
+            <strong class="slim-mono">{{ row.roleCode }}</strong>
           </template>
         </el-table-column>
         <el-table-column v-if="isColVisible('roleName')" prop="roleName" label="角色名称" width="150" />
         <el-table-column v-if="isColVisible('dataScope')" label="数据范围" width="140">
           <template #default="{ row }">
-            <FaDictTag dict-type="sys_data_scope" :value="row.dataScope || '1'" />
+            <SlimDictTag dict-type="sys_data_scope" :value="row.dataScope || '1'" />
           </template>
         </el-table-column>
         <el-table-column v-if="isColVisible('userCount')" label="成员数" width="100">
@@ -130,10 +130,10 @@ const {
               type="primary"
               @click="memberDrawerRef?.open(row)"
             >
-              <span class="fa-mono">{{ row.userCount ?? 0 }}</span>
+              <span class="slim-mono">{{ row.userCount ?? 0 }}</span>
               人
             </el-button>
-            <span v-else class="fa-mono">{{ row.userCount ?? 0 }} 人</span>
+            <span v-else class="slim-mono">{{ row.userCount ?? 0 }} 人</span>
           </template>
         </el-table-column>
         <el-table-column v-if="isColVisible('sortNo')" prop="sortNo" label="排序" width="80" />
@@ -153,7 +153,7 @@ const {
         />
         <el-table-column v-if="isColVisible('createTime')" prop="createTime" label="创建时间" width="165">
           <template #default="{ row }">
-            <span class="fa-mono">{{ row.createTime }}</span>
+            <span class="slim-mono">{{ row.createTime }}</span>
           </template>
         </el-table-column>
         <el-table-column label="操作" width="350" fixed="right">
@@ -211,5 +211,5 @@ const {
       <RoleScopeDrawer ref="scopeDrawerRef" @saved="loadTable" />
       <RoleMembersDrawer ref="memberDrawerRef" @changed="loadTable" />
     </template>
-  </FaPageShell>
+  </SlimPageShell>
 </template>

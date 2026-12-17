@@ -3,29 +3,29 @@ package com.slimadmin.flow.service;
 import cn.dev33.satoken.stp.StpUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.slimadmin.auth.domain.SysUserEntity;
-import com.slimadmin.flow.domain.FaFlowCategoryEntity;
-import com.slimadmin.flow.domain.FaFlowCcEntity;
-import com.slimadmin.flow.domain.FaFlowDefExtEntity;
-import com.slimadmin.flow.domain.FaFlowInstanceExtEntity;
-import com.slimadmin.flow.engine.FaApproverResolver;
-import com.slimadmin.flow.engine.FaFlowExtHelper;
-import com.slimadmin.flow.mapper.FaFlowCategoryMapper;
-import com.slimadmin.flow.mapper.FaFlowCcMapper;
-import com.slimadmin.flow.mapper.FaFlowDefExtMapper;
-import com.slimadmin.flow.mapper.FaFlowInstanceExtMapper;
+import com.slimadmin.flow.domain.SlimFlowCategoryEntity;
+import com.slimadmin.flow.domain.SlimFlowCcEntity;
+import com.slimadmin.flow.domain.SlimFlowDefExtEntity;
+import com.slimadmin.flow.domain.SlimFlowInstanceExtEntity;
+import com.slimadmin.flow.engine.SlimApproverResolver;
+import com.slimadmin.flow.engine.SlimFlowExtHelper;
+import com.slimadmin.flow.mapper.SlimFlowCategoryMapper;
+import com.slimadmin.flow.mapper.SlimFlowCcMapper;
+import com.slimadmin.flow.mapper.SlimFlowDefExtMapper;
+import com.slimadmin.flow.mapper.SlimFlowInstanceExtMapper;
 import com.slimadmin.flow.model.FlowTreeModels;
 import com.slimadmin.flow.model.FlowTreeModels.FlowTreeNode;
 import com.slimadmin.flow.model.FlowTreeModels.NodeButtonConfig;
 import com.slimadmin.flow.model.FlowTreeModels.NodeExtConfig;
-import com.slimadmin.flow.service.FaFlowRuntimeService.ActiveTaskView;
-import com.slimadmin.flow.service.FaFlowRuntimeService.BadgeCount;
-import com.slimadmin.flow.service.FaFlowRuntimeService.CenterItem;
-import com.slimadmin.flow.service.FaFlowRuntimeService.FlowTrackView;
-import com.slimadmin.flow.service.FaFlowRuntimeService.InstanceDetailView;
-import com.slimadmin.flow.service.FaFlowRuntimeService.NodeHighlight;
-import com.slimadmin.flow.service.FaFlowRuntimeService.ReturnTargetOption;
-import com.slimadmin.flow.service.FaFlowRuntimeService.StartableFlowItem;
-import com.slimadmin.flow.service.FaFlowRuntimeService.TrackItem;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.ActiveTaskView;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.BadgeCount;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.CenterItem;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.FlowTrackView;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.InstanceDetailView;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.NodeHighlight;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.ReturnTargetOption;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.StartableFlowItem;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.TrackItem;
 import com.slimadmin.framework.exception.BusinessException;
 import com.slimadmin.framework.web.PageResult;
 import lombok.RequiredArgsConstructor;
@@ -57,12 +57,12 @@ public class FlowQueryService {
     private final TaskService taskService;
     private final HisTaskService hisTaskService;
     private final UserService flowUserService;
-    private final FaFlowCategoryMapper categoryMapper;
-    private final FaFlowDefExtMapper defExtMapper;
-    private final FaFlowInstanceExtMapper instanceExtMapper;
-    private final FaFlowCcMapper ccMapper;
-    private final FaFlowExtHelper extHelper;
-    private final FaApproverResolver approverResolver;
+    private final SlimFlowCategoryMapper categoryMapper;
+    private final SlimFlowDefExtMapper defExtMapper;
+    private final SlimFlowInstanceExtMapper instanceExtMapper;
+    private final SlimFlowCcMapper ccMapper;
+    private final SlimFlowExtHelper extHelper;
+    private final SlimApproverResolver approverResolver;
     private final FlowRuntimeSupport support;
 
     public InstanceDetailView getInstanceDetail(Long instanceId) {
@@ -70,11 +70,11 @@ public class FlowQueryService {
     }
 
     public InstanceDetailView getInstanceDetail(Long instanceId, Long taskId) {
-        FaFlowInstanceExtEntity insExt = support.getInsExt(instanceId);
+        SlimFlowInstanceExtEntity insExt = support.getInsExt(instanceId);
         if (insExt == null) throw new BusinessException(404, "流程实例不存在");
 
         String curUserId = StpUtil.getLoginIdAsString();
-        FaFlowDefExtEntity defExt = extHelper.getByDefId(insExt.getDefId());
+        SlimFlowDefExtEntity defExt = extHelper.getByDefId(insExt.getDefId());
         Map<String, NodeExtConfig> nodeExtMap = extHelper.parseNodeExtMap(defExt);
 
         List<Task> activeTasks = taskService.getByInsId(instanceId);
@@ -156,19 +156,19 @@ public class FlowQueryService {
     }
 
     public InstanceDetailView getLatestByBiz(String bizType, String bizKey) {
-        FaFlowInstanceExtEntity ext = instanceExtMapper.selectOne(new LambdaQueryWrapper<FaFlowInstanceExtEntity>()
-                .eq(FaFlowInstanceExtEntity::getBizType, bizType)
-                .eq(FaFlowInstanceExtEntity::getBizKey, bizKey)
-                .orderByDesc(FaFlowInstanceExtEntity::getStartTime)
+        SlimFlowInstanceExtEntity ext = instanceExtMapper.selectOne(new LambdaQueryWrapper<SlimFlowInstanceExtEntity>()
+                .eq(SlimFlowInstanceExtEntity::getBizType, bizType)
+                .eq(SlimFlowInstanceExtEntity::getBizKey, bizKey)
+                .orderByDesc(SlimFlowInstanceExtEntity::getStartTime)
                 .last("LIMIT 1"));
         if (ext == null) return null;
         return getInstanceDetail(ext.getInstanceId());
     }
 
     public FlowTrackView getTrack(Long instanceId) {
-        FaFlowInstanceExtEntity insExt = support.getInsExt(instanceId);
+        SlimFlowInstanceExtEntity insExt = support.getInsExt(instanceId);
         if (insExt == null) throw new BusinessException(404, "流程实例不存在");
-        FaFlowDefExtEntity defExt = extHelper.getByDefId(insExt.getDefId());
+        SlimFlowDefExtEntity defExt = extHelper.getByDefId(insExt.getDefId());
         FlowTreeNode uiTree = extHelper.parseUiTree(defExt);
 
         List<HisTask> hisList = new ArrayList<>(support.safeHisTasks(instanceId));
@@ -219,12 +219,12 @@ public class FlowQueryService {
             highlightMap.put(h.getNodeCode(), new NodeHighlight(status, List.of(opName), opName, support.safe(h.getMessage()), timeStr));
         }
 
-        List<FaFlowCcEntity> ccList = ccMapper.selectList(
-                new LambdaQueryWrapper<FaFlowCcEntity>().eq(FaFlowCcEntity::getInstanceId, instanceId));
-        Map<String, List<FaFlowCcEntity>> ccByNode = ccList.stream()
+        List<SlimFlowCcEntity> ccList = ccMapper.selectList(
+                new LambdaQueryWrapper<SlimFlowCcEntity>().eq(SlimFlowCcEntity::getInstanceId, instanceId));
+        Map<String, List<SlimFlowCcEntity>> ccByNode = ccList.stream()
                 .collect(Collectors.groupingBy(c -> support.safe(c.getNodeCode())));
-        for (Map.Entry<String, List<FaFlowCcEntity>> entry : ccByNode.entrySet()) {
-            List<String> names = entry.getValue().stream().map(FaFlowCcEntity::getUserName).distinct().toList();
+        for (Map.Entry<String, List<SlimFlowCcEntity>> entry : ccByNode.entrySet()) {
+            List<String> names = entry.getValue().stream().map(SlimFlowCcEntity::getUserName).distinct().toList();
             String t = entry.getValue().get(0).getCreateTime() == null ? "" : entry.getValue().get(0).getCreateTime().format(FlowRuntimeSupport.DT_FMT);
             highlightMap.put(entry.getKey(), new NodeHighlight("DONE", names, String.join("、", names), "已抄送", t));
         }
@@ -250,17 +250,17 @@ public class FlowQueryService {
     }
 
     public List<StartableFlowItem> listStartableFlows() {
-        List<FaFlowCategoryEntity> cats = categoryMapper.selectList(new LambdaQueryWrapper<FaFlowCategoryEntity>()
-                .eq(FaFlowCategoryEntity::getDisabled, false)
-                .orderByAsc(FaFlowCategoryEntity::getSortNo));
+        List<SlimFlowCategoryEntity> cats = categoryMapper.selectList(new LambdaQueryWrapper<SlimFlowCategoryEntity>()
+                .eq(SlimFlowCategoryEntity::getDisabled, false)
+                .orderByAsc(SlimFlowCategoryEntity::getSortNo));
         Map<String, String> catNameMap = cats.stream()
-                .collect(Collectors.toMap(FaFlowCategoryEntity::getId, FaFlowCategoryEntity::getCatName, (a, b) -> a));
+                .collect(Collectors.toMap(SlimFlowCategoryEntity::getId, SlimFlowCategoryEntity::getCatName, (a, b) -> a));
 
-        List<FaFlowDefExtEntity> exts = defExtMapper.selectList(
-                new LambdaQueryWrapper<FaFlowDefExtEntity>().orderByDesc(FaFlowDefExtEntity::getDefId));
+        List<SlimFlowDefExtEntity> exts = defExtMapper.selectList(
+                new LambdaQueryWrapper<SlimFlowDefExtEntity>().orderByDesc(SlimFlowDefExtEntity::getDefId));
 
         Map<String, StartableFlowItem> byCode = new LinkedHashMap<>();
-        for (FaFlowDefExtEntity ext : exts) {
+        for (SlimFlowDefExtEntity ext : exts) {
             if (byCode.containsKey(ext.getFlowCode())) continue;
             Definition wfDef = defService.getById(ext.getDefId());
             if (wfDef == null) continue;
@@ -299,7 +299,7 @@ public class FlowQueryService {
 
         List<CenterItem> items = new ArrayList<>();
         for (Task t : tasks) {
-            FaFlowInstanceExtEntity ext = support.getInsExt(t.getInstanceId());
+            SlimFlowInstanceExtEntity ext = support.getInsExt(t.getInstanceId());
             if (ext == null || !"RUNNING".equals(ext.getBizStatus())) continue;
             if (!matchesFilter(ext, title, flowCode)) continue;
             items.add(new CenterItem(
@@ -332,7 +332,7 @@ public class FlowQueryService {
 
         List<CenterItem> items = new ArrayList<>();
         for (HisTask h : latestByIns.values()) {
-            FaFlowInstanceExtEntity ext = support.getInsExt(h.getInstanceId());
+            SlimFlowInstanceExtEntity ext = support.getInsExt(h.getInstanceId());
             if (ext == null || !matchesFilter(ext, title, flowCode)) continue;
             items.add(new CenterItem(
                     ext.getInstanceId(), h.getTaskId(), null, ext.getInstanceNo(),
@@ -349,24 +349,24 @@ public class FlowQueryService {
 
     public PageResult<CenterItem> pageStarted(String title, String flowCode, String bizStatus, long pageNum, long pageSize) {
         String userId = StpUtil.getLoginIdAsString();
-        LambdaQueryWrapper<FaFlowInstanceExtEntity> qw = new LambdaQueryWrapper<FaFlowInstanceExtEntity>()
-                .eq(FaFlowInstanceExtEntity::getStarterId, userId)
-                .like(title != null && !title.isBlank(), FaFlowInstanceExtEntity::getTitle, title == null ? null : title.trim())
-                .eq(flowCode != null && !flowCode.isBlank(), FaFlowInstanceExtEntity::getFlowCode, flowCode)
-                .eq(bizStatus != null && !bizStatus.isBlank(), FaFlowInstanceExtEntity::getBizStatus, bizStatus)
-                .orderByDesc(FaFlowInstanceExtEntity::getStartTime);
+        LambdaQueryWrapper<SlimFlowInstanceExtEntity> qw = new LambdaQueryWrapper<SlimFlowInstanceExtEntity>()
+                .eq(SlimFlowInstanceExtEntity::getStarterId, userId)
+                .like(title != null && !title.isBlank(), SlimFlowInstanceExtEntity::getTitle, title == null ? null : title.trim())
+                .eq(flowCode != null && !flowCode.isBlank(), SlimFlowInstanceExtEntity::getFlowCode, flowCode)
+                .eq(bizStatus != null && !bizStatus.isBlank(), SlimFlowInstanceExtEntity::getBizStatus, bizStatus)
+                .orderByDesc(SlimFlowInstanceExtEntity::getStartTime);
         return toInstanceCenterPage(instanceExtMapper.selectList(qw), pageNum, pageSize);
     }
 
     public PageResult<CenterItem> pageCc(String title, Boolean isRead, long pageNum, long pageSize) {
         String userId = StpUtil.getLoginIdAsString();
-        List<FaFlowCcEntity> ccList = ccMapper.selectList(new LambdaQueryWrapper<FaFlowCcEntity>()
-                .eq(FaFlowCcEntity::getUserId, userId)
-                .eq(isRead != null, FaFlowCcEntity::getIsRead, isRead)
-                .orderByDesc(FaFlowCcEntity::getCreateTime));
+        List<SlimFlowCcEntity> ccList = ccMapper.selectList(new LambdaQueryWrapper<SlimFlowCcEntity>()
+                .eq(SlimFlowCcEntity::getUserId, userId)
+                .eq(isRead != null, SlimFlowCcEntity::getIsRead, isRead)
+                .orderByDesc(SlimFlowCcEntity::getCreateTime));
         List<CenterItem> items = new ArrayList<>();
-        for (FaFlowCcEntity cc : ccList) {
-            FaFlowInstanceExtEntity ext = support.getInsExt(cc.getInstanceId());
+        for (SlimFlowCcEntity cc : ccList) {
+            SlimFlowInstanceExtEntity ext = support.getInsExt(cc.getInstanceId());
             if (ext == null || !matchesFilter(ext, title, null)) continue;
             items.add(new CenterItem(
                     ext.getInstanceId(), null, cc.getId(), ext.getInstanceNo(),
@@ -384,7 +384,7 @@ public class FlowQueryService {
 
     public void markCcRead(String ccId) {
         String userId = StpUtil.getLoginIdAsString();
-        FaFlowCcEntity cc = ccMapper.selectById(ccId);
+        SlimFlowCcEntity cc = ccMapper.selectById(ccId);
         if (cc != null && Objects.equals(cc.getUserId(), userId) && !Boolean.TRUE.equals(cc.getIsRead())) {
             cc.setIsRead(true);
             cc.setReadTime(LocalDateTime.now());
@@ -395,24 +395,24 @@ public class FlowQueryService {
     public BadgeCount getBadge() {
         String userId = StpUtil.getLoginIdAsString();
         long todo = pageTodo(null, null, 1, 1).getTotal();
-        long unreadCc = ccMapper.selectCount(new LambdaQueryWrapper<FaFlowCcEntity>()
-                .eq(FaFlowCcEntity::getUserId, userId)
-                .eq(FaFlowCcEntity::getIsRead, false));
+        long unreadCc = ccMapper.selectCount(new LambdaQueryWrapper<SlimFlowCcEntity>()
+                .eq(SlimFlowCcEntity::getUserId, userId)
+                .eq(SlimFlowCcEntity::getIsRead, false));
         return new BadgeCount(todo, unreadCc);
     }
 
     public PageResult<CenterItem> pageAdminInstances(String title, String flowCode, String bizStatus,
                                                      String starterName, long pageNum, long pageSize) {
-        LambdaQueryWrapper<FaFlowInstanceExtEntity> qw = new LambdaQueryWrapper<FaFlowInstanceExtEntity>()
-                .like(title != null && !title.isBlank(), FaFlowInstanceExtEntity::getTitle, title == null ? null : title.trim())
-                .eq(flowCode != null && !flowCode.isBlank(), FaFlowInstanceExtEntity::getFlowCode, flowCode)
-                .eq(bizStatus != null && !bizStatus.isBlank(), FaFlowInstanceExtEntity::getBizStatus, bizStatus)
-                .like(starterName != null && !starterName.isBlank(), FaFlowInstanceExtEntity::getStarterName, starterName == null ? null : starterName.trim())
-                .orderByDesc(FaFlowInstanceExtEntity::getStartTime);
+        LambdaQueryWrapper<SlimFlowInstanceExtEntity> qw = new LambdaQueryWrapper<SlimFlowInstanceExtEntity>()
+                .like(title != null && !title.isBlank(), SlimFlowInstanceExtEntity::getTitle, title == null ? null : title.trim())
+                .eq(flowCode != null && !flowCode.isBlank(), SlimFlowInstanceExtEntity::getFlowCode, flowCode)
+                .eq(bizStatus != null && !bizStatus.isBlank(), SlimFlowInstanceExtEntity::getBizStatus, bizStatus)
+                .like(starterName != null && !starterName.isBlank(), SlimFlowInstanceExtEntity::getStarterName, starterName == null ? null : starterName.trim())
+                .orderByDesc(SlimFlowInstanceExtEntity::getStartTime);
         return toInstanceCenterPage(instanceExtMapper.selectList(qw), pageNum, pageSize);
     }
 
-    private PageResult<CenterItem> toInstanceCenterPage(List<FaFlowInstanceExtEntity> list, long pageNum, long pageSize) {
+    private PageResult<CenterItem> toInstanceCenterPage(List<SlimFlowInstanceExtEntity> list, long pageNum, long pageSize) {
         List<CenterItem> items = list.stream().map(ext -> {
             List<Task> active = taskService.getByInsId(ext.getInstanceId());
             String curNode = active.isEmpty() ? ("APPROVED".equals(ext.getBizStatus()) ? "已办结" : "已结束")
@@ -452,7 +452,7 @@ public class FlowQueryService {
         return "审批通过";
     }
 
-    private boolean matchesFilter(FaFlowInstanceExtEntity ext, String title, String flowCode) {
+    private boolean matchesFilter(SlimFlowInstanceExtEntity ext, String title, String flowCode) {
         if (title != null && !title.isBlank() && !support.safe(ext.getTitle()).contains(title.trim())) return false;
         if (flowCode != null && !flowCode.isBlank() && !flowCode.trim().equals(ext.getFlowCode())) return false;
         return true;

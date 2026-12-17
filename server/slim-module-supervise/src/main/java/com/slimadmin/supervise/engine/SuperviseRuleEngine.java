@@ -512,12 +512,6 @@ public class SuperviseRuleEngine {
 
     private String severityLabel(String severity) {
         String code = severity == null || severity.isBlank() ? "ORANGE" : severity.trim().toUpperCase(Locale.ROOT);
-        code = switch (code) {
-            case "CRITICAL" -> "RED";
-            case "WARN", "WARNING" -> "ORANGE";
-            case "INFO" -> "BLUE";
-            default -> code;
-        };
         try {
             SupAlertLevelEntity lv = alertLevelMapper.selectOne(
                     new LambdaQueryWrapper<SupAlertLevelEntity>()
@@ -527,7 +521,8 @@ public class SuperviseRuleEngine {
             if (lv != null && lv.getLevelName() != null && !lv.getLevelName().isBlank()) {
                 return lv.getLevelName();
             }
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            log.debug("查询报警等级名称失败，使用默认编码文案：code={}, err={}", code, e.getMessage());
         }
         return switch (code) {
             case "RED" -> "红色预警";

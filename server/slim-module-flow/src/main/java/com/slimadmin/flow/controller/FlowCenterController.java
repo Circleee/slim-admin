@@ -1,7 +1,7 @@
 package com.slimadmin.flow.controller;
 
-import com.slimadmin.flow.service.FaFlowRuntimeService;
-import com.slimadmin.flow.service.FaFlowRuntimeService.*;
+import com.slimadmin.flow.service.SlimFlowRuntimeService;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.*;
 import com.slimadmin.framework.web.PageResult;
 import com.slimadmin.framework.web.R;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,7 +22,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FlowCenterController {
 
-    private final FaFlowRuntimeService runtimeService;
+    private final SlimFlowRuntimeService runtimeService;
 
     @Operation(summary = "查询当前用户可发起的审批流程列表")
     @GetMapping("/startable")

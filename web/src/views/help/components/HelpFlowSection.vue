@@ -5,9 +5,11 @@ import { ElMessage } from 'element-plus'
 import { createDefaultFlowTree, type FlowTreeNode } from '@/api/flow'
 import { copyHelpCode } from './helpUtils'
 
-const FaFlowDesigner = defineAsyncComponent(() => import('@/components/engines/FaFlow/FaFlowDesigner.vue'))
-const FaFlowStartButton = defineAsyncComponent(
-  () => import('@/components/engines/FaFlow/FaFlowStartButton.vue')
+const SlimFlowDesigner = defineAsyncComponent(
+  () => import('@/components/engines/SlimFlow/SlimFlowDesigner.vue')
+)
+const SlimFlowStartButton = defineAsyncComponent(
+  () => import('@/components/engines/SlimFlow/SlimFlowStartButton.vue')
 )
 
 const router = useRouter()
@@ -21,10 +23,10 @@ const demoFlowVars = [
 
 const CODE_FLOW_DEMO = `<template>
   <!-- 1. 任意页面嵌入卡片式流程设计器（传 readonly + highlight-map 可变身运行态进度高亮图） -->
-  <FaFlowDesigner v-model="flowTree" :variables="varSchema" @save="onSave" @publish="onPublish" />
+  <SlimFlowDesigner v-model="flowTree" :variables="varSchema" @save="onSave" @publish="onPublish" />
 
   <!-- 2. 任意业务单据页：一键发起审批（自动预演下一审批节点与候选人） -->
-  <FaFlowStartButton
+  <SlimFlowStartButton
     flow-code="demo_leave_apply"
     biz-type="CUSTOM_PAGE"
     :biz-key="order.id"
@@ -34,8 +36,8 @@ const CODE_FLOW_DEMO = `<template>
   />
 
   <!-- 3. 业务单据详情页：审批操作栏 + 轨迹时间线/流程图高亮 -->
-  <FaFlowPanel :instance-id="order.flowInstanceId" @success="reload" />
-  <FaFlowTimeline :instance-id="order.flowInstanceId" mode="both" />
+  <SlimFlowPanel :instance-id="order.flowInstanceId" @success="reload" />
+  <SlimFlowTimeline :instance-id="order.flowInstanceId" mode="both" />
 </template>`
 
 const FLOW_DESIGNER_PROPS = [
@@ -198,7 +200,7 @@ const FLOW_TIMELINE_METHODS = [
     kind: '方法',
     name: 'reload()',
     params: '-',
-    desc: '通过 ref 重新加载审批轨迹与流程图高亮状态（通常在 FaFlowPanel 的 @success 回调中调用）'
+    desc: '通过 ref 重新加载审批轨迹与流程图高亮状态（通常在 SlimFlowPanel 的 @success 回调中调用）'
   }
 ]
 
@@ -207,7 +209,7 @@ const FLOW_DRAWER_PROPS_EVENTS = [
     kind: '属性',
     name: 'modelValue / v-model',
     params: 'boolean',
-    desc: '控制审批详情组合抽屉显隐（内部聚合了业务摘要、附件预览、FaFlowPanel 与 FaFlowTimeline）'
+    desc: '控制审批详情组合抽屉显隐（内部聚合了业务摘要、附件预览、SlimFlowPanel 与 SlimFlowTimeline）'
   },
   { kind: '属性', name: 'instanceId', params: 'string | null', desc: '要查看/处理的审批实例 ID' },
   { kind: '事件', name: '@update:modelValue', params: 'visible: boolean', desc: '抽屉关闭时同步显隐状态' },
@@ -222,34 +224,34 @@ const FLOW_DRAWER_PROPS_EVENTS = [
 
 <template>
   <div class="doc-stack">
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
-        <h3>1. FaFlowStartButton 在线发起体验（对接内置「员工请假审批」流）</h3>
+        <h3>1. SlimFlowStartButton 在线发起体验（对接内置「员工请假审批」流）</h3>
         <div style="margin-left: auto; display: flex; align-items: center; gap: 10px">
           <span class="demo-label">模拟请假天数：</span>
           <el-input-number v-model="demoLeaveDays" :min="1" :max="30" style="width: 120px" />
-          <FaFlowStartButton
+          <SlimFlowStartButton
             flow-code="demo_leave_apply"
             biz-type="SUMMARY"
             :title="`组件帮助演示请假（${demoLeaveDays}天）`"
             :biz-summary="{ 请假天数: `${demoLeaveDays} 天`, 来源: '组件帮助沙盒' }"
             :variables="{ days: demoLeaveDays, leaveType: '年假' }"
             button-text="一键发起测试审批"
-            @started="() => router.push('/flow/started')"
+            @started="() => router.push('/flow/manage/instance')"
           />
           <el-button @click="router.push('/flow/manage/def')">打开流程模型管理</el-button>
         </div>
       </div>
     </div>
 
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
-        <h3>2. FaFlowDesigner 自由拖拽连线流程设计器实时沙盒</h3>
+        <h3>2. SlimFlowDesigner 自由拖拽连线流程设计器实时沙盒</h3>
       </div>
       <div class="demo-body">
-        <FaFlowDesigner
+        <SlimFlowDesigner
           v-model="demoFlowTree"
           :variables="demoFlowVars"
           height="480px"
@@ -259,7 +261,7 @@ const FLOW_DRAWER_PROPS_EVENTS = [
       </div>
     </div>
 
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>3. 前端四大组件调用示例</h3>
@@ -270,13 +272,13 @@ const FLOW_DRAWER_PROPS_EVENTS = [
       <pre class="code-block"><code>{{ CODE_FLOW_DEMO }}</code></pre>
     </div>
 
-    <div class="fa-card doc-card">
+    <div class="slim-card doc-card">
       <div class="doc-head">
         <span class="title-bar" />
         <h3>4. 审批流组件 API 参考（Props / Events / 实例方法）</h3>
       </div>
       <div class="doc-tables">
-        <div class="sub-h4">① FaFlowDesigner（自由拖拽连线流程设计器 / 只读进度图）— Props</div>
+        <div class="sub-h4">① SlimFlowDesigner（自由拖拽连线流程设计器 / 只读进度图）— Props</div>
         <el-table :data="FLOW_DESIGNER_PROPS" stripe style="width: 100%">
           <el-table-column prop="name" label="参数名" width="190">
             <template #default="{ row }">
@@ -288,7 +290,7 @@ const FLOW_DRAWER_PROPS_EVENTS = [
           <el-table-column prop="desc" label="说明" min-width="260" />
         </el-table>
 
-        <div class="sub-h4" style="margin-top: 14px">FaFlowDesigner 事件回调 / 实例方法</div>
+        <div class="sub-h4" style="margin-top: 14px">SlimFlowDesigner 事件回调 / 实例方法</div>
         <el-table :data="FLOW_DESIGNER_EVENTS_METHODS" stripe style="width: 100%">
           <el-table-column prop="kind" label="类别" width="85" align="center">
             <template #default="{ row }">
@@ -304,13 +306,13 @@ const FLOW_DRAWER_PROPS_EVENTS = [
           </el-table-column>
           <el-table-column prop="params" label="参数 / 返回值" width="250">
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.params }}</span>
+              <span class="slim-mono">{{ row.params }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="desc" label="说明" min-width="240" />
         </el-table>
 
-        <div class="sub-h4" style="margin-top: 22px">② FaFlowStartButton（一键发起审批按钮）— Props</div>
+        <div class="sub-h4" style="margin-top: 22px">② SlimFlowStartButton（一键发起审批按钮）— Props</div>
         <el-table :data="FLOW_START_PROPS" stripe style="width: 100%">
           <el-table-column prop="name" label="参数名" width="190">
             <template #default="{ row }">
@@ -322,7 +324,7 @@ const FLOW_DRAWER_PROPS_EVENTS = [
           <el-table-column prop="desc" label="说明" min-width="260" />
         </el-table>
 
-        <div class="sub-h4" style="margin-top: 14px">FaFlowStartButton 事件回调</div>
+        <div class="sub-h4" style="margin-top: 14px">SlimFlowStartButton 事件回调</div>
         <el-table :data="FLOW_START_EVENTS" stripe style="width: 100%">
           <el-table-column prop="kind" label="类别" width="85" align="center">
             <template #default="{ row }">
@@ -336,14 +338,14 @@ const FLOW_DRAWER_PROPS_EVENTS = [
           </el-table-column>
           <el-table-column prop="params" label="回调参数" width="250">
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.params }}</span>
+              <span class="slim-mono">{{ row.params }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="desc" label="说明" min-width="240" />
         </el-table>
 
         <div class="sub-h4" style="margin-top: 22px">
-          ③ FaFlowPanel（审批操作面板：同意 / 退回 / 拒绝 / 转办 / 加签 / 撤回 / 撤销）— Props
+          ③ SlimFlowPanel（审批操作面板：同意 / 退回 / 拒绝 / 转办 / 加签 / 撤回 / 撤销）— Props
         </div>
         <el-table :data="FLOW_PANEL_PROPS" stripe style="width: 100%">
           <el-table-column prop="name" label="参数名" width="190">
@@ -356,7 +358,7 @@ const FLOW_DRAWER_PROPS_EVENTS = [
           <el-table-column prop="desc" label="说明" min-width="260" />
         </el-table>
 
-        <div class="sub-h4" style="margin-top: 14px">FaFlowPanel 事件回调 / 实例方法</div>
+        <div class="sub-h4" style="margin-top: 14px">SlimFlowPanel 事件回调 / 实例方法</div>
         <el-table :data="FLOW_PANEL_EVENTS_METHODS" stripe style="width: 100%">
           <el-table-column prop="kind" label="类别" width="85" align="center">
             <template #default="{ row }">
@@ -372,14 +374,14 @@ const FLOW_DRAWER_PROPS_EVENTS = [
           </el-table-column>
           <el-table-column prop="params" label="参数 / 返回值" width="250">
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.params }}</span>
+              <span class="slim-mono">{{ row.params }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="desc" label="说明" min-width="240" />
         </el-table>
 
         <div class="sub-h4" style="margin-top: 22px">
-          ④ FaFlowTimeline（审批时间线 + 流程图高亮进度）— Props
+          ④ SlimFlowTimeline（审批时间线 + 流程图高亮进度）— Props
         </div>
         <el-table :data="FLOW_TIMELINE_PROPS" stripe style="width: 100%">
           <el-table-column prop="name" label="参数名" width="190">
@@ -392,7 +394,7 @@ const FLOW_DRAWER_PROPS_EVENTS = [
           <el-table-column prop="desc" label="说明" min-width="260" />
         </el-table>
 
-        <div class="sub-h4" style="margin-top: 14px">FaFlowTimeline 实例方法</div>
+        <div class="sub-h4" style="margin-top: 14px">SlimFlowTimeline 实例方法</div>
         <el-table :data="FLOW_TIMELINE_METHODS" stripe style="width: 100%">
           <el-table-column prop="kind" label="类别" width="85" align="center">
             <template #default="{ row }">
@@ -406,7 +408,7 @@ const FLOW_DRAWER_PROPS_EVENTS = [
           </el-table-column>
           <el-table-column prop="params" label="参数 / 返回值" width="250">
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.params }}</span>
+              <span class="slim-mono">{{ row.params }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="desc" label="说明" min-width="240" />
@@ -428,7 +430,7 @@ const FLOW_DRAWER_PROPS_EVENTS = [
           </el-table-column>
           <el-table-column prop="params" label="类型 / 回调参数" width="250">
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.params }}</span>
+              <span class="slim-mono">{{ row.params }}</span>
             </template>
           </el-table-column>
           <el-table-column prop="desc" label="说明" min-width="240" />

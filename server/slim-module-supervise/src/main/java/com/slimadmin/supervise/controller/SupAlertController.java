@@ -1,6 +1,7 @@
 package com.slimadmin.supervise.controller;
 
 import cn.dev33.satoken.annotation.SaCheckPermission;
+import cn.dev33.satoken.annotation.SaMode;
 import com.slimadmin.framework.excel.SlimExcelUtil;
 import com.slimadmin.framework.log.OperLog;
 import com.slimadmin.framework.web.PageResult;
@@ -43,6 +44,7 @@ public class SupAlertController {
     }
 
     @Operation(summary = "订阅实时 CDC 事件与预警 SSE 推送流")
+    @SaCheckPermission(value = {"sup:alert:list", "sup:cdc:list"}, mode = SaMode.OR)
     @GetMapping(value = "/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter stream() {
         return alertService.subscribeStream();

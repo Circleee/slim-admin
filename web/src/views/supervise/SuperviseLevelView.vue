@@ -13,7 +13,7 @@ import {
   type SupAlertLevelRecord
 } from '@/api/supervise'
 import { fetchRoleList, type RoleRecord } from '@/api/system'
-import FaDialogPicker from '@/components/common/FaDialogPicker.vue'
+import SlimDialogPicker from '@/components/common/SlimDialogPicker.vue'
 import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
@@ -212,7 +212,7 @@ onMounted(loadData)
       <div
         v-for="lv in levels"
         :key="lv.id"
-        class="fa-card level-card"
+        class="slim-card level-card"
         :class="{ disabled: !lv.enabled }"
         :style="{ '--lv-color': lv.colorHex }"
         @click="goLevelAlerts(lv)"
@@ -221,24 +221,24 @@ onMounted(loadData)
           <div class="lv-title-wrap">
             <span class="lv-dot" />
             <strong class="lv-name">{{ lv.levelName }}</strong>
-            <span class="lv-code fa-mono">{{ lv.levelCode }}</span>
+            <span class="lv-code slim-mono">{{ lv.levelCode }}</span>
           </div>
           <span class="lv-sla-pill">时限：{{ formatSlaDuration(lv.slaMinutes) }}</span>
         </div>
 
         <div class="lv-metrics">
           <div class="lv-metric-item">
-            <span class="lv-metric-num fa-mono">{{ lv.openAlertCount }}</span>
+            <span class="lv-metric-num slim-mono">{{ lv.openAlertCount }}</span>
             <span class="lv-metric-lbl">待处置预警</span>
           </div>
           <div class="lv-metric-item">
-            <span class="lv-metric-num fa-mono" :class="{ 'is-overdue': lv.overdueAlertCount > 0 }">
+            <span class="lv-metric-num slim-mono" :class="{ 'is-overdue': lv.overdueAlertCount > 0 }">
               {{ lv.overdueAlertCount }}
             </span>
             <span class="lv-metric-lbl">已超时</span>
           </div>
           <div class="lv-metric-item">
-            <span class="lv-metric-num fa-mono">{{ lv.ruleCount }}</span>
+            <span class="lv-metric-num slim-mono">{{ lv.ruleCount }}</span>
             <span class="lv-metric-lbl">关联规则</span>
           </div>
         </div>
@@ -267,10 +267,10 @@ onMounted(loadData)
     </section>
 
     <!-- 报警等级分级管理明细表 -->
-    <section class="fa-card table-card">
+    <section class="slim-card table-card">
       <div class="table-head">
         <div class="head-left">
-          <span class="fa-display-title head-title">报警等级策略管理</span>
+          <span class="slim-display-title head-title">报警等级策略管理</span>
           <span class="head-total">共 {{ levels.length }} 条</span>
         </div>
         <div class="head-actions">
@@ -283,7 +283,7 @@ onMounted(loadData)
         <el-table :data="levels" height="100%" stripe style="width: 100%">
           <el-table-column label="排序" width="72" align="center">
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.sortNo }}</span>
+              <span class="slim-mono">{{ row.sortNo }}</span>
             </template>
           </el-table-column>
           <el-table-column label="报警等级" min-width="175">
@@ -293,7 +293,7 @@ onMounted(loadData)
                   <span class="pill-dot" :style="{ background: row.colorHex }" />
                   <span>{{ row.levelName }}</span>
                 </span>
-                <span class="fa-mono sub-code">{{ row.levelCode }}</span>
+                <span class="slim-mono sub-code">{{ row.levelCode }}</span>
               </div>
             </template>
           </el-table-column>
@@ -302,7 +302,7 @@ onMounted(loadData)
           </el-table-column>
           <el-table-column label="默认静默" width="110" align="center">
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.defaultSilenceMinutes }} 分钟</span>
+              <span class="slim-mono">{{ row.defaultSilenceMinutes }} 分钟</span>
             </template>
           </el-table-column>
           <el-table-column label="通知渠道" width="175">
@@ -330,7 +330,7 @@ onMounted(loadData)
           </el-table-column>
           <el-table-column label="待处置 / 规则" width="135" align="center">
             <template #default="{ row }">
-              <span class="fa-mono">
+              <span class="slim-mono">
                 <strong :class="{ 'is-overdue': row.openAlertCount > 0 }">{{ row.openAlertCount }}</strong>
                 <span class="muted-txt">/ {{ row.ruleCount }}</span>
               </span>
@@ -464,7 +464,7 @@ onMounted(loadData)
           </el-form-item>
 
           <el-form-item label="指定责任人员" style="margin-bottom: 0">
-            <FaDialogPicker
+            <SlimDialogPicker
               v-model="form.handlerUserIds"
               code="picker:user"
               multiple
@@ -531,11 +531,11 @@ onMounted(loadData)
   left: 0;
   right: 0;
   height: 4px;
-  background: var(--lv-color, var(--fa-primary));
+  background: var(--lv-color, var(--slim-primary));
 }
 .level-card:hover {
   transform: translateY(-2px);
-  border-color: color-mix(in srgb, var(--lv-color, var(--fa-primary)) 45%, var(--fa-border));
+  border-color: color-mix(in srgb, var(--lv-color, var(--slim-primary)) 45%, var(--slim-border));
   box-shadow: 0 12px 26px -12px rgba(15, 23, 42, 0.14);
 }
 .level-card.disabled {
@@ -557,24 +557,24 @@ onMounted(loadData)
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: var(--lv-color, var(--fa-primary));
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lv-color, var(--fa-primary)) 22%, transparent);
+  background: var(--lv-color, var(--slim-primary));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lv-color, var(--slim-primary)) 22%, transparent);
   flex-shrink: 0;
 }
 .lv-name {
   font-size: 15px;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .lv-code {
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .lv-sla-pill {
   font-size: 12px;
   padding: 2px 8px;
   border-radius: 99px;
-  background: color-mix(in srgb, var(--lv-color, var(--fa-primary)) 10%, transparent);
-  color: var(--lv-color, var(--fa-primary));
+  background: color-mix(in srgb, var(--lv-color, var(--slim-primary)) 10%, transparent);
+  color: var(--lv-color, var(--slim-primary));
   font-weight: 500;
   white-space: nowrap;
 }
@@ -583,8 +583,8 @@ onMounted(loadData)
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   padding: 8px 10px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
 }
 .lv-metric-item {
   display: flex;
@@ -596,11 +596,11 @@ onMounted(loadData)
   font-size: 20px;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .lv-metric-lbl {
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .is-overdue {
   color: #dc2626;
@@ -611,7 +611,7 @@ onMounted(loadData)
   justify-content: space-between;
   gap: 8px;
   padding-top: 8px;
-  border-top: 1px dashed var(--fa-border);
+  border-top: 1px dashed var(--slim-border);
   font-size: 12.5px;
 }
 .lv-owners {
@@ -624,21 +624,21 @@ onMounted(loadData)
 .owner-prefix,
 .owner-open,
 .owner-more {
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   font-size: 12px;
 }
 .owner-chip {
   padding: 1px 7px;
   border-radius: 4px;
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
-  color: var(--fa-text-secondary);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
+  color: var(--slim-text-secondary);
   font-size: 12px;
 }
 .owner-chip.is-user {
-  color: var(--fa-primary);
-  border-color: color-mix(in srgb, var(--fa-primary) 28%, transparent);
-  background: var(--fa-primary-soft);
+  color: var(--slim-primary);
+  border-color: color-mix(in srgb, var(--slim-primary) 28%, transparent);
+  background: var(--slim-primary-soft);
 }
 
 .table-card {
@@ -650,7 +650,7 @@ onMounted(loadData)
 }
 .table-head {
   padding: 12px 18px;
-  border-bottom: 1px solid var(--fa-border);
+  border-bottom: 1px solid var(--slim-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -665,11 +665,11 @@ onMounted(loadData)
 .head-title {
   font-size: 15px;
   font-weight: 700;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .head-total {
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .head-actions {
   display: flex;
@@ -704,7 +704,7 @@ onMounted(loadData)
 }
 .sub-code {
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .channel-tags,
 .owner-tags {
@@ -714,7 +714,7 @@ onMounted(loadData)
   gap: 6px;
 }
 .muted-txt {
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
   font-size: 13px;
 }
 
@@ -741,18 +741,18 @@ onMounted(loadData)
   gap: 6px;
   padding: 4px 10px;
   border-radius: 99px;
-  border: 1px solid var(--fa-border-strong);
-  background: var(--fa-bg-surface);
-  color: var(--fa-text-secondary);
+  border: 1px solid var(--slim-border-strong);
+  background: var(--slim-bg-surface);
+  color: var(--slim-text-secondary);
   font-size: 12.5px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 .swatch-btn:hover,
 .swatch-btn.active {
-  border-color: var(--fa-primary);
-  color: var(--fa-primary);
-  background: var(--fa-primary-soft);
+  border-color: var(--slim-primary);
+  color: var(--slim-primary);
+  background: var(--slim-primary-soft);
 }
 .swatch-dot {
   width: 10px;
@@ -774,30 +774,30 @@ onMounted(loadData)
 .chip-btn {
   padding: 3px 10px;
   border-radius: 99px;
-  border: 1px solid var(--fa-border-strong);
-  background: var(--fa-bg-surface);
-  color: var(--fa-text-secondary);
+  border: 1px solid var(--slim-border-strong);
+  background: var(--slim-bg-surface);
+  color: var(--slim-text-secondary);
   font-size: 12px;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 .chip-btn:hover,
 .chip-btn.active {
-  border-color: var(--fa-primary);
-  color: var(--fa-primary);
-  background: var(--fa-primary-soft);
+  border-color: var(--slim-primary);
+  color: var(--slim-primary);
+  background: var(--slim-primary-soft);
 }
 .inline-hint {
   margin-left: 10px;
   font-size: 12.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .owner-section {
   margin-bottom: 18px;
   padding: 14px 16px;
-  border-radius: var(--fa-radius);
-  background: var(--fa-bg-subtle);
-  border: 1px solid var(--fa-border);
+  border-radius: var(--slim-radius);
+  background: var(--slim-bg-subtle);
+  border: 1px solid var(--slim-border);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -807,11 +807,11 @@ onMounted(loadData)
   flex-direction: column;
   gap: 3px;
   font-size: 13.5px;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
 }
 .owner-section-tip {
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 
 @media (max-width: 1280px) {

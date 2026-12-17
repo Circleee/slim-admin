@@ -32,7 +32,7 @@ public class SnapshotPollingCdcAdapter implements CdcCollectorAdapter {
 
     private final Map<String, PollingHandle> handles = new ConcurrentHashMap<>();
     private final ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(2, r -> {
-        Thread t = new Thread(r, "fa-cdc-snapshot-poller");
+        Thread t = new Thread(r, "slim-cdc-snapshot-poller");
         t.setDaemon(true);
         return t;
     });

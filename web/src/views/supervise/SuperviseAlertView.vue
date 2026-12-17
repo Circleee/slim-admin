@@ -13,7 +13,7 @@ import {
   type SupAlertRecord,
   type SuperviseOverview
 } from '@/api/supervise'
-import FaPagination from '@/components/common/FaPagination.vue'
+import SlimPagination from '@/components/common/SlimPagination.vue'
 import { useSuperviseStream } from '@/composables/useSuperviseStream'
 import { useTablePage } from '@/composables/useTablePage'
 import { useTabsStore } from '@/stores/tabs'
@@ -89,10 +89,8 @@ function resolveLevelDisplay(row: { severity: string; severityName?: string; sev
   if (hit) return { label: hit.levelName, color: hit.colorHex }
   switch (row.severity) {
     case 'RED':
-    case 'CRITICAL':
       return { label: '红色预警', color: '#dc2626' }
     case 'ORANGE':
-    case 'WARN':
       return { label: '橙色预警', color: '#ea580c' }
     case 'YELLOW':
       return { label: '黄色预警', color: '#ca8a04' }
@@ -241,28 +239,28 @@ onMounted(() => {
 
     <template v-else>
       <section class="kpi-strip">
-        <div class="fa-card kpi-card" :class="{ 'has-alert': overview.openAlerts > 0 }">
+        <div class="slim-card kpi-card" :class="{ 'has-alert': overview.openAlerts > 0 }">
           <div class="kpi-label">待处置预警</div>
-          <div class="kpi-val fa-mono">{{ overview.openAlerts }}</div>
+          <div class="kpi-val slim-mono">{{ overview.openAlerts }}</div>
           <div class="kpi-sub">
             其中红色预警
-            <strong class="fa-mono text-danger">{{ overview.criticalOpenAlerts }}</strong>
+            <strong class="slim-mono text-danger">{{ overview.criticalOpenAlerts }}</strong>
             条
           </div>
         </div>
-        <div class="fa-card kpi-card">
+        <div class="slim-card kpi-card">
           <div class="kpi-label">今日捕获 CDC 事件</div>
-          <div class="kpi-val fa-mono">{{ overview.todayEvents }}</div>
+          <div class="kpi-val slim-mono">{{ overview.todayEvents }}</div>
           <div class="kpi-sub">标准化变更流自动归档</div>
         </div>
-        <div class="fa-card kpi-card">
+        <div class="slim-card kpi-card">
           <div class="kpi-label">运行中 CDC 采集源</div>
-          <div class="kpi-val fa-mono">{{ overview.runningSources }} / {{ overview.totalSources }}</div>
+          <div class="kpi-val slim-mono">{{ overview.runningSources }} / {{ overview.totalSources }}</div>
           <div class="kpi-sub">跨库日志流 / 触发器 / 快照轮询</div>
         </div>
-        <div class="fa-card kpi-card">
+        <div class="slim-card kpi-card">
           <div class="kpi-label">活跃监督规则</div>
-          <div class="kpi-val fa-mono">{{ overview.activeRules }}</div>
+          <div class="kpi-val slim-mono">{{ overview.activeRules }}</div>
           <div class="kpi-sub">
             <span class="sse-pill" :class="{ online: sseConnected }">
               <span class="dot" />
@@ -280,7 +278,7 @@ onMounted(() => {
           @click="selectQuickLevel('')"
         >
           <span>全部等级</span>
-          <span class="tab-badge fa-mono">{{ overview.openAlerts }}</span>
+          <span class="tab-badge slim-mono">{{ overview.openAlerts }}</span>
         </button>
         <button
           v-for="st in overview.levelStats"
@@ -293,13 +291,13 @@ onMounted(() => {
         >
           <span class="tab-dot" :style="{ background: st.colorHex }" />
           <span>{{ st.levelName }}</span>
-          <span class="tab-badge fa-mono">{{ st.openCount }}</span>
-          <span v-if="st.overdueCount > 0" class="tab-overdue fa-mono">超时 {{ st.overdueCount }}</span>
+          <span class="tab-badge slim-mono">{{ st.openCount }}</span>
+          <span v-if="st.overdueCount > 0" class="tab-overdue slim-mono">超时 {{ st.overdueCount }}</span>
         </button>
       </section>
     </template>
 
-    <section class="fa-card filter-card">
+    <section class="slim-card filter-card">
       <div class="filter-left">
         <el-input
           v-model="query.keyword"
@@ -331,9 +329,9 @@ onMounted(() => {
       </div>
     </section>
 
-    <section class="fa-card table-card">
+    <section class="slim-card table-card">
       <div class="table-head">
-        <span class="fa-display-title head-title">
+        <span class="slim-display-title head-title">
           {{ isLevelScoped ? `${currentLevel?.levelName || lockedLevelCode} 处置台账` : '预警台账' }}
         </span>
         <span class="head-total">共 {{ total }} 条</span>
@@ -355,8 +353,8 @@ onMounted(() => {
           </el-table-column>
           <el-table-column label="目标对象" width="180" show-overflow-tooltip>
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.tableName }}</span>
-              <span v-if="row.pkValue" class="pk-badge fa-mono">#{{ row.pkValue }}</span>
+              <span class="slim-mono">{{ row.tableName }}</span>
+              <span v-if="row.pkValue" class="pk-badge slim-mono">#{{ row.pkValue }}</span>
             </template>
           </el-table-column>
           <el-table-column label="动作" width="88" align="center">
@@ -390,7 +388,7 @@ onMounted(() => {
           </el-table-column>
           <el-table-column prop="createTime" label="触发时间" width="168">
             <template #default="{ row }">
-              <span class="fa-mono">{{ row.createTime }}</span>
+              <span class="slim-mono">{{ row.createTime }}</span>
             </template>
           </el-table-column>
           <el-table-column label="操作" width="195" fixed="right">
@@ -412,7 +410,7 @@ onMounted(() => {
         </el-table>
       </div>
       <div class="table-pager">
-        <FaPagination
+        <SlimPagination
           v-model:page-num="pageNum"
           v-model:page-size="pageSize"
           :total="total"
@@ -448,34 +446,34 @@ onMounted(() => {
   gap: 4px;
 }
 .kpi-card.has-alert {
-  border-color: color-mix(in srgb, var(--fa-danger) 40%, var(--fa-border));
+  border-color: color-mix(in srgb, var(--slim-danger) 40%, var(--slim-border));
 }
 .kpi-label {
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .kpi-val {
   font-size: 26px;
   font-weight: 700;
-  color: var(--fa-text-primary);
+  color: var(--slim-text-primary);
   line-height: 1.2;
 }
 .kpi-sub {
   font-size: 12.5px;
-  color: var(--fa-text-secondary);
+  color: var(--slim-text-secondary);
 }
 .text-danger {
-  color: var(--fa-danger);
+  color: var(--slim-danger);
 }
 .sse-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 12.5px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .sse-pill.online {
-  color: var(--fa-success);
+  color: var(--slim-success);
 }
 .sse-pill .dot {
   width: 7px;
@@ -495,22 +493,22 @@ onMounted(() => {
   align-items: center;
   gap: 7px;
   padding: 6px 12px;
-  border-radius: var(--fa-radius);
-  border: 1px solid var(--fa-border);
-  background: var(--fa-bg-surface);
-  color: var(--fa-text-primary);
+  border-radius: var(--slim-radius);
+  border: 1px solid var(--slim-border);
+  background: var(--slim-bg-surface);
+  color: var(--slim-text-primary);
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
 }
 .level-tab-btn:hover {
-  border-color: color-mix(in srgb, var(--lv-color, var(--fa-primary)) 55%, var(--fa-border));
+  border-color: color-mix(in srgb, var(--lv-color, var(--slim-primary)) 55%, var(--slim-border));
 }
 .level-tab-btn.active {
-  border-color: var(--lv-color, var(--fa-primary));
-  background: color-mix(in srgb, var(--lv-color, var(--fa-primary)) 10%, var(--fa-bg-surface));
-  color: var(--lv-color, var(--fa-primary));
+  border-color: var(--lv-color, var(--slim-primary));
+  background: color-mix(in srgb, var(--lv-color, var(--slim-primary)) 10%, var(--slim-bg-surface));
+  color: var(--lv-color, var(--slim-primary));
   font-weight: 600;
 }
 .tab-dot {
@@ -522,8 +520,8 @@ onMounted(() => {
   min-width: 20px;
   padding: 0 6px;
   border-radius: 99px;
-  background: var(--fa-bg-subtle);
-  color: var(--fa-text-secondary);
+  background: var(--slim-bg-subtle);
+  color: var(--slim-text-secondary);
   font-size: 12px;
   text-align: center;
 }
@@ -560,7 +558,7 @@ onMounted(() => {
 .table-head {
   flex-shrink: 0;
   padding: 12px 18px;
-  border-bottom: 1px solid var(--fa-border);
+  border-bottom: 1px solid var(--slim-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -571,7 +569,7 @@ onMounted(() => {
 }
 .head-total {
   font-size: 13px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .table-wrap {
   flex: 1;
@@ -581,12 +579,12 @@ onMounted(() => {
 .table-pager {
   flex-shrink: 0;
   padding: 10px 16px;
-  border-top: 1px solid var(--fa-border);
+  border-top: 1px solid var(--slim-border);
 }
 .pk-badge {
   margin-left: 6px;
   font-size: 12px;
-  color: var(--fa-text-muted);
+  color: var(--slim-text-muted);
 }
 .lvl-pill {
   display: inline-flex;

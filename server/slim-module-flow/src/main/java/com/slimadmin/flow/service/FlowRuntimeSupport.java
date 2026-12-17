@@ -2,17 +2,17 @@ package com.slimadmin.flow.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.slimadmin.auth.domain.SysUserEntity;
-import com.slimadmin.flow.domain.FaFlowCcEntity;
-import com.slimadmin.flow.domain.FaFlowDefExtEntity;
-import com.slimadmin.flow.domain.FaFlowInstanceExtEntity;
-import com.slimadmin.flow.engine.FaApproverResolver;
-import com.slimadmin.flow.engine.FaFlowExtHelper;
-import com.slimadmin.flow.engine.FaFlowNotifier;
-import com.slimadmin.flow.mapper.FaFlowCcMapper;
-import com.slimadmin.flow.mapper.FaFlowInstanceExtMapper;
+import com.slimadmin.flow.domain.SlimFlowCcEntity;
+import com.slimadmin.flow.domain.SlimFlowDefExtEntity;
+import com.slimadmin.flow.domain.SlimFlowInstanceExtEntity;
+import com.slimadmin.flow.engine.SlimApproverResolver;
+import com.slimadmin.flow.engine.SlimFlowExtHelper;
+import com.slimadmin.flow.engine.SlimFlowNotifier;
+import com.slimadmin.flow.mapper.SlimFlowCcMapper;
+import com.slimadmin.flow.mapper.SlimFlowInstanceExtMapper;
 import com.slimadmin.flow.model.FlowTreeModels.NodeExtConfig;
-import com.slimadmin.flow.service.FaFlowRuntimeService.CenterItem;
-import com.slimadmin.flow.service.FaFlowRuntimeService.UserBrief;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.CenterItem;
+import com.slimadmin.flow.service.SlimFlowRuntimeService.UserBrief;
 import com.slimadmin.framework.web.PageResult;
 import lombok.RequiredArgsConstructor;
 import org.dromara.warm.flow.core.dto.FlowParams;
@@ -49,13 +49,13 @@ public class FlowRuntimeSupport {
     private final TaskService taskService;
     private final HisTaskService hisTaskService;
     private final UserService flowUserService;
-    private final FaFlowInstanceExtMapper instanceExtMapper;
-    private final FaFlowCcMapper ccMapper;
-    private final FaFlowExtHelper extHelper;
-    private final FaApproverResolver approverResolver;
-    private final FaFlowNotifier notifier;
+    private final SlimFlowInstanceExtMapper instanceExtMapper;
+    private final SlimFlowCcMapper ccMapper;
+    private final SlimFlowExtHelper extHelper;
+    private final SlimApproverResolver approverResolver;
+    private final SlimFlowNotifier notifier;
 
-    public void advanceAutoNodes(FaFlowInstanceExtEntity insExt, FaFlowDefExtEntity defExt,
+    public void advanceAutoNodes(SlimFlowInstanceExtEntity insExt, SlimFlowDefExtEntity defExt,
                                  Map<String, Object> vars, String lastOperatorId) {
         Map<String, NodeExtConfig> nodeExtMap = extHelper.parseNodeExtMap(defExt);
         for (int guard = 0; guard < 20; guard++) {
@@ -70,11 +70,11 @@ public class FlowRuntimeSupport {
                 // 1) 自动抄送节点 CC
                 if ("CC".equals(ne.getNodeKind())) {
                     List<String> ccUsers = approverResolver.resolveRules(ne.getCcRules(),
-                            new FaApproverResolver.ResolveContext(insExt.getStarterId(), insExt.getStarterOrgId(),
-                                    safe(vars.get(FaFlowExtHelper.VAR_PREV_ORG_ID)), vars, List.of()));
+                            new SlimApproverResolver.ResolveContext(insExt.getStarterId(), insExt.getStarterOrgId(),
+                                    safe(vars.get(SlimFlowExtHelper.VAR_PREV_ORG_ID)), vars, List.of()));
                     Map<String, SysUserEntity> uMap = approverResolver.loadUsersMap(ccUsers);
                     for (String uid : ccUsers) {
-                        FaFlowCcEntity cc = new FaFlowCcEntity();
+                        SlimFlowCcEntity cc = new SlimFlowCcEntity();
                         cc.setInstanceId(insExt.getInstanceId());
                         cc.setNodeCode(t.getNodeCode());
                         cc.setNodeName(nonBlank(t.getNodeName(), "抄送"));
@@ -88,7 +88,7 @@ public class FlowRuntimeSupport {
                     if (Boolean.TRUE.equals(ne.getSendNotice()) && !ccUsers.isEmpty()) {
                         notifier.notifyInboxAfterCommit(ccUsers,
                                 "收到审批抄送：" + insExt.getTitle(),
-                                "流程「" + insExt.getTitle() + "」已抄送给您，请前往审批中心查看。");
+                                "流程「" + insExt.getTitle() + "」已抄送给您，请前往流程管理查看。");
                     }
                     FlowParams autoParams = FlowParams.build()
                             .handler("SYSTEM_CC")
@@ -124,7 +124,7 @@ public class FlowRuntimeSupport {
         }
     }
 
-    public void syncFinalStatusAndNotify(FaFlowInstanceExtEntity insExt, String operatorId, String operatorName,
+    public void syncFinalStatusAndNotify(SlimFlowInstanceExtEntity insExt, String operatorId, String operatorName,
                                          String action, String comment, Map<String, Object> vars) {
         Instance wfIns = insService.getById(insExt.getInstanceId());
         List<Task> activeTasks = taskService.getByInsId(insExt.getInstanceId());
@@ -175,10 +175,10 @@ public class FlowRuntimeSupport {
         return next;
     }
 
-    public FaFlowInstanceExtEntity getInsExt(Long instanceId) {
+    public SlimFlowInstanceExtEntity getInsExt(Long instanceId) {
         if (instanceId == null) return null;
-        return instanceExtMapper.selectOne(new LambdaQueryWrapper<FaFlowInstanceExtEntity>()
-                .eq(FaFlowInstanceExtEntity::getInstanceId, instanceId)
+        return instanceExtMapper.selectOne(new LambdaQueryWrapper<SlimFlowInstanceExtEntity>()
+                .eq(SlimFlowInstanceExtEntity::getInstanceId, instanceId)
                 .last("LIMIT 1"));
     }
 

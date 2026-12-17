@@ -27,6 +27,7 @@ export interface LstabSummary {
   enableExport: boolean
   allowWrite: boolean
   showSummary: boolean
+  builtin?: boolean
   disabled: boolean
   remark: string
   createTime: string
@@ -135,6 +136,7 @@ export interface LstabFullConfig {
   showSummary: boolean
   operColWidth: number
   fixedOper: boolean
+  builtin?: boolean
   disabled: boolean
   remark: string
   columns: LstabFieldConfig[]
@@ -330,6 +332,3 @@ export async function exportLstabRuntimeExcel(payload: RuntimeQueryPayload): Pro
   })
   await saveExcelResponse(res, `${payload.listCode.replace(/:/g, '_')}.xlsx`)
 }
-
-/** @deprecated 已升级为导出 Excel（.xlsx），保留别名兼容旧调用 */
-export const exportLstabRuntimeCsv = exportLstabRuntimeExcel

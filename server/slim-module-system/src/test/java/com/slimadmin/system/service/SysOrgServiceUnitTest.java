@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.slimadmin.auth.mapper.SysUserMapper;
 import com.slimadmin.framework.excel.SlimExcelUtil;
 import com.slimadmin.framework.exception.BusinessException;
+import com.slimadmin.system.domain.SysAreaEntity;
 import com.slimadmin.system.domain.SysOrgEntity;
 import com.slimadmin.system.mapper.SysAreaMapper;
 import com.slimadmin.system.mapper.SysOrgMapper;
@@ -44,6 +45,7 @@ class SysOrgServiceUnitTest {
     static void initMybatisLambdaCache() {
         MapperBuilderAssistant assistant = new MapperBuilderAssistant(new MybatisConfiguration(), "");
         TableInfoHelper.initTableInfo(assistant, SysOrgEntity.class);
+        TableInfoHelper.initTableInfo(assistant, SysAreaEntity.class);
     }
 
     @Mock
@@ -211,5 +213,66 @@ class SysOrgServiceUnitTest {
             verify(manager, times(3)).commit(any());
             verify(manager).rollback(any());
         }
+    }
+
+    @Test
+    void queryAreaTreeShouldWrapAllAreaVirtualRootAndRollupCountsGenerically() {
+        SysAreaEntity province = new SysAreaEntity();
+        province.setId("330000");
+        province.setAreaCode("330000");
+        province.setAreaName("浙江省");
+        province.setParentId("0");
+
+        SysAreaEntity cityA = new SysAreaEntity();
+        cityA.setId("330100");
+        cityA.setAreaCode("330100");
+        cityA.setAreaName("杭州市");
+        cityA.setParentId("330000");
+
+        SysAreaEntity districtA1 = new SysAreaEntity();
+        districtA1.setId("330106");
+        districtA1.setAreaCode("330106");
+        districtA1.setAreaName("西湖区");
+        districtA1.setParentId("330100");
+
+        SysAreaEntity provinceB = new SysAreaEntity();
+        provinceB.setId("310000");
+        provinceB.setAreaCode("310000");
+        provinceB.setAreaName("上海市");
+        provinceB.setParentId("0");
+
+        when(sysAreaMapper.selectList(any())).thenReturn(List.of(province, cityA, districtA1, provinceB));
+
+        SysOrgEntity o1 = new SysOrgEntity();
+        o1.setAreaCode("330106");
+        SysOrgEntity o2 = new SysOrgEntity();
+        o2.setAreaCode("330100");
+        SysOrgEntity o3 = new SysOrgEntity();
+        o3.setAreaCode("310000");
+        SysOrgEntity o4 = new SysOrgEntity();
+        o4.setAreaCode("");
+
+        when(sysOrgMapper.selectList(any())).thenReturn(List.of(o1, o2, o3, o4));
+
+        SysOrgService service = new SysOrgService(sysAreaMapper, sysOrgMapper, sysUserMapper, sysRoleOrgMapper, transactionTemplate);
+        List<SysOrgService.AreaNode> tree = service.queryAreaTree();
+
+        assertEquals(1, tree.size());
+        SysOrgService.AreaNode allRoot = tree.get(0);
+        assertEquals("ALL", allRoot.id());
+        assertEquals("", allRoot.code());
+        assertEquals("全部区域", allRoot.name());
+        assertEquals(4L, allRoot.orgCount());
+
+        assertEquals(2, allRoot.children().size());
+        SysOrgService.AreaNode zhejiang = allRoot.children().get(0);
+        assertEquals("330000", zhejiang.code());
+        assertEquals(2L, zhejiang.orgCount());
+        assertEquals(2L, zhejiang.children().get(0).orgCount());
+        assertEquals(1L, zhejiang.children().get(0).children().get(0).orgCount());
+
+        SysOrgService.AreaNode shanghai = allRoot.children().get(1);
+        assertEquals("310000", shanghai.code());
+        assertEquals(1L, shanghai.orgCount());
     }
 }

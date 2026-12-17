@@ -2,7 +2,6 @@
 import type { DialogColumnItem, ResourceFieldRecord } from '@/api/cmpt'
 import type { DictTypeRecord } from '@/api/system'
 import { applyColumnFieldPick } from './dialogDesignerUtils'
-import { moveItem } from './lstabDesignerUtils'
 
 const props = defineProps<{
   columns: DialogColumnItem[]
@@ -13,6 +12,8 @@ const props = defineProps<{
 const emit = defineEmits<{
   importColumns: []
   addColumn: []
+  moveColumn: [index: number, delta: -1 | 1]
+  removeColumn: [index: number]
 }>()
 
 function onColFieldPick(col: DialogColumnItem) {
@@ -73,18 +74,18 @@ function onColFieldPick(col: DialogColumnItem) {
       </el-table-column>
       <el-table-column label="操作" width="135" fixed="right">
         <template #default="{ $index }">
-          <el-button link type="primary" :disabled="$index === 0" @click="moveItem(columns, $index, -1)">
+          <el-button link type="primary" :disabled="$index === 0" @click="emit('moveColumn', $index, -1)">
             上移
           </el-button>
           <el-button
             link
             type="primary"
             :disabled="$index === columns.length - 1"
-            @click="moveItem(columns, $index, 1)"
+            @click="emit('moveColumn', $index, 1)"
           >
             下移
           </el-button>
-          <el-button link type="danger" @click="columns.splice($index, 1)">删除</el-button>
+          <el-button link type="danger" @click="emit('removeColumn', $index)">删除</el-button>
         </template>
       </el-table-column>
     </el-table>

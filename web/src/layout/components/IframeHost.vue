@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, reactive, watch } from 'vue'
 import type { MenuNode } from '@/api/system'
-import FaLoading from '@/components/common/FaLoading.vue'
+import SlimLoading from '@/components/common/SlimLoading.vue'
 import { useTabsStore } from '@/stores/tabs'
 
 interface FrameItem {
@@ -111,7 +111,7 @@ onBeforeUnmount(() => {
 <template>
   <div v-if="frameItems.length" class="iframe-host">
     <div v-for="item in frameItems" v-show="item.path === activePath" :key="item.key" class="iframe-pane">
-      <FaLoading
+      <SlimLoading
         v-if="item.frameLoading && !loadedMap[item.key]"
         overlay
         :text="`正在加载「${item.title}」`"
@@ -140,7 +140,7 @@ onBeforeUnmount(() => {
   position: relative;
   width: 100%;
   height: 100%;
-  background: var(--fa-bg-surface);
+  background: var(--slim-bg-surface);
 }
 
 .iframe-el {

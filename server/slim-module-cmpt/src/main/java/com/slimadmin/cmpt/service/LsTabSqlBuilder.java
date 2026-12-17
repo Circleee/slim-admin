@@ -15,6 +15,7 @@ import com.slimadmin.system.mapper.SysOrgMapper;
 import com.slimadmin.system.service.DynamicDataSourceManager;
 import com.slimadmin.system.service.SystemCacheService;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.stereotype.Component;
 
@@ -30,6 +31,7 @@ import java.util.stream.Collectors;
 /**
  * 低代码列表（ls-tab）安全 SQL 构建、行级数据权限过滤与字典翻译引擎
  */
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class LsTabSqlBuilder {
@@ -592,7 +594,8 @@ public class LsTabSqlBuilder {
             if (rawVal instanceof Number) return rawVal;
             try {
                 return new BigDecimal(String.valueOf(rawVal).trim());
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                log.debug("数值筛选条件解析失败，按原值传递：raw={}, err={}", rawVal, e.getMessage());
                 return rawVal;
             }
         }
@@ -601,7 +604,8 @@ public class LsTabSqlBuilder {
             if (s.length() >= 10) {
                 try {
                     return Date.valueOf(LocalDate.parse(s.substring(0, 10), DATE_FMT));
-                } catch (Exception ignored) {
+                } catch (Exception e) {
+                    log.debug("日期筛选条件解析失败，按原值传递：raw={}, err={}", s, e.getMessage());
                     return s;
                 }
             }
@@ -617,7 +621,8 @@ public class LsTabSqlBuilder {
                 if (s.length() >= 19) {
                     return Timestamp.valueOf(LocalDateTime.parse(s.substring(0, 19).replace('T', ' '), DT_FMT));
                 }
-            } catch (Exception ignored) {
+            } catch (Exception e) {
+                log.debug("日期时间筛选条件解析失败，按原值传递：raw={}, err={}", s, e.getMessage());
                 return s;
             }
         }

@@ -3,8 +3,8 @@ package com.slimadmin.flow.controller;
 import cn.dev33.satoken.annotation.SaCheckPermission;
 import com.slimadmin.flow.model.FlowTreeModels.FlowTreeNode;
 import com.slimadmin.flow.model.FlowTreeModels.ValidationError;
-import com.slimadmin.flow.service.FaFlowDefinitionService;
-import com.slimadmin.flow.service.FaFlowDefinitionService.*;
+import com.slimadmin.flow.service.SlimFlowDefinitionService;
+import com.slimadmin.flow.service.SlimFlowDefinitionService.*;
 import com.slimadmin.framework.log.OperLog;
 import com.slimadmin.framework.web.PageResult;
 import com.slimadmin.framework.web.R;
@@ -26,7 +26,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FlowDefController {
 
-    private final FaFlowDefinitionService definitionService;
+    private final SlimFlowDefinitionService definitionService;
 
     public record CategorySaveReq(String id, String catCode, String catName, String icon, Integer sortNo, Boolean disabled) {}
     public record StatusToggleReq(boolean active) {}
