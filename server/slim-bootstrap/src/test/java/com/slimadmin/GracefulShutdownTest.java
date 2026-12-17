@@ -15,7 +15,7 @@ class GracefulShutdownTest {
     @Test
     void shouldReleaseAllSseClientsOnContextClosedAndRejectNewSubscriptions() {
         SuperviseSseBroker broker = new SuperviseSseBroker();
-        SseEmitter emitter = broker.subscribe("client-1");
+        SseEmitter emitter = broker.subscribe("10001", "client-1");
         assertNotNull(emitter);
         assertEquals(1, broker.activeSubscribers());
 
@@ -28,7 +28,7 @@ class GracefulShutdownTest {
         assertEquals(0, broker.activeSubscribers());
 
         // 停机阶段的新订阅不会再驻留活跃连接
-        SseEmitter rejected = broker.subscribe("client-2");
+        SseEmitter rejected = broker.subscribe("10001", "client-2");
         assertNotNull(rejected);
         assertEquals(0, broker.activeSubscribers());
     }

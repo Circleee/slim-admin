@@ -3,6 +3,7 @@ package com.slimadmin.supervise.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.slimadmin.framework.notify.MessageDispatcher;
 import com.slimadmin.framework.notify.MessageSendRequest;
+import com.slimadmin.framework.notify.WebhookUrlValidator;
 import com.slimadmin.supervise.domain.SupAlertEntity;
 import com.slimadmin.supervise.domain.SupAlertLevelEntity;
 import com.slimadmin.supervise.domain.SupRuleEntity;
@@ -12,7 +13,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Component;
 
-import java.net.InetAddress;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -22,7 +22,6 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -51,6 +50,7 @@ public class SuperviseAlertNotifier {
     });
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
+            .followRedirects(HttpClient.Redirect.NEVER)
             .build();
 
     @PreDestroy
@@ -224,53 +224,7 @@ public class SuperviseAlertNotifier {
      * 校验 Webhook URL 合法性与基本 SSRF 防护（禁止回环地址、链路本地与云元数据端点）
      */
     public static boolean isSafeWebhookUrl(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return false;
-        }
-        URI uri;
-        try {
-            uri = URI.create(raw.trim());
-        } catch (IllegalArgumentException ex) {
-            return false;
-        }
-        String scheme = uri.getScheme();
-        if (scheme == null || (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme))) {
-            return false;
-        }
-        String host = uri.getHost();
-        if (host == null || host.isBlank()) {
-            return false;
-        }
-        String lowerHost = host.toLowerCase(Locale.ROOT);
-        if ("localhost".equals(lowerHost)
-                || lowerHost.endsWith(".localhost")
-                || "metadata.google.internal".equals(lowerHost)
-                || "metadata".equals(lowerHost)
-                || "0.0.0.0".equals(lowerHost)
-                || "::1".equals(lowerHost)
-                || "[::1]".equals(lowerHost)) {
-            return false;
-        }
-        // 对字面量 IP 立即校验，不依赖外部 DNS（禁止回环、链路本地 169.254.0.0/16 与任意未指定地址）
-        if (isIpLiteral(lowerHost)) {
-            try {
-                InetAddress addr = InetAddress.getByName(lowerHost);
-                if (addr.isLoopbackAddress() || addr.isLinkLocalAddress() || addr.isAnyLocalAddress()
-                        || addr.isMulticastAddress()) {
-                    return false;
-                }
-            } catch (Exception ex) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static boolean isIpLiteral(String host) {
-        String clean = host.startsWith("[") && host.endsWith("]")
-                ? host.substring(1, host.length() - 1)
-                : host;
-        return clean.matches("^[0-9.]+$") || clean.contains(":");
+        return WebhookUrlValidator.isSafeWebhookUrl(raw);
     }
 
     public static Map<String, Object> buildAlertWebhookBody(SupAlertEntity alert) {

@@ -11,7 +11,7 @@ const isSuperAdmin = computed(() => userStore.permissions.includes('*'))
 
 // 1. v-copy 试测状态
 const customCopyText = ref('/table?key=user_list')
-const SAMPLE_SQL = 'SELECT id, username, real_name FROM slim_admin.sys_user WHERE deleted = 0;'
+const SAMPLE_SQL = 'SELECT order_no, title, status FROM biz_order WHERE deleted = 0;'
 
 // 2. v-debounce 试测状态
 const debounceRawClicks = ref(0)

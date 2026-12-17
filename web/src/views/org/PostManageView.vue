@@ -164,7 +164,7 @@ function handleDelete(row: PostRecord) {
           align="center"
         >
           <template #default="{ row }">
-            <el-tag size="small" :type="row.userCount > 0 ? 'primary' : 'info'" effect="light">
+            <el-tag :type="row.userCount > 0 ? 'primary' : 'info'" effect="light">
               {{ row.userCount }} 人
             </el-tag>
           </template>

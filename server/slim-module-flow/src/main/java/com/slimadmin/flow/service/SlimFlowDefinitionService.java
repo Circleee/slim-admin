@@ -175,20 +175,20 @@ public class SlimFlowDefinitionService {
         Map<String, String> catNames = categoryMapper.selectList(null).stream()
                 .collect(Collectors.toMap(SlimFlowCategoryEntity::getId, SlimFlowCategoryEntity::getCatName, (a, b) -> a));
 
-        // 对同一 flowCode 保留优先级最高的一个代表版本（优先最新草稿/已发布版本）
-        Map<String, SlimFlowDefExtEntity> latestByCode = new LinkedHashMap<>();
+        // 先按 isPublish 过滤，再对同一 flowCode 保留最新版本，避免最新草稿遮蔽同编码已发布版本
+        Map<String, FlowDefSummary> latestByCode = new LinkedHashMap<>();
         for (SlimFlowDefExtEntity ext : allExts) {
-            latestByCode.putIfAbsent(ext.getFlowCode(), ext);
-        }
-
-        List<FlowDefSummary> merged = new ArrayList<>();
-        for (SlimFlowDefExtEntity ext : latestByCode.values()) {
+            if (latestByCode.containsKey(ext.getFlowCode())) {
+                continue;
+            }
             Definition wfDef = defService.getById(ext.getDefId());
             if (wfDef == null) continue;
             int pub = wfDef.getIsPublish() == null ? 0 : wfDef.getIsPublish();
             if (isPublish != null && pub != isPublish) continue;
-            merged.add(toSummary(ext, wfDef, catNames));
+            latestByCode.put(ext.getFlowCode(), toSummary(ext, wfDef, catNames));
         }
+
+        List<FlowDefSummary> merged = new ArrayList<>(latestByCode.values());
 
         long total = merged.size();
         int from = (int) Math.min((pageNum - 1) * pageSize, total);

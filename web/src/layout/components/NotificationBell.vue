@@ -56,7 +56,7 @@ async function handleOpenMessage(item: UserMessageRecord) {
       await markMessageReadApi(item.id)
       item.read = true
       unreadMessageCount.value = Math.max(0, unreadMessageCount.value - 1)
-      window.dispatchEvent(new CustomEvent('fa:message-updated', { detail: { source: 'bell' } }))
+      window.dispatchEvent(new CustomEvent('slim:message-updated', { detail: { source: 'bell' } }))
     } catch {
       // ignore
     }
@@ -113,7 +113,7 @@ async function handleMarkAllRead() {
       messages.value.forEach((m) => {
         m.read = true
       })
-      window.dispatchEvent(new CustomEvent('fa:message-updated', { detail: { source: 'bell' } }))
+      window.dispatchEvent(new CustomEvent('slim:message-updated', { detail: { source: 'bell' } }))
       ElMessage.success('消息已全部标为已读')
     } catch (err: unknown) {
       ElMessage.error(err instanceof Error ? err.message : '操作失败')
@@ -172,14 +172,14 @@ watch(
 onMounted(() => {
   loadInbox()
   document.addEventListener('visibilitychange', handleVisibilityRefresh)
-  window.addEventListener('fa:message-updated', handleMessageUpdated)
-  window.addEventListener('fa:notice-updated', handleMessageUpdated)
+  window.addEventListener('slim:message-updated', handleMessageUpdated)
+  window.addEventListener('slim:notice-updated', handleMessageUpdated)
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('visibilitychange', handleVisibilityRefresh)
-  window.removeEventListener('fa:message-updated', handleMessageUpdated)
-  window.removeEventListener('fa:notice-updated', handleMessageUpdated)
+  window.removeEventListener('slim:message-updated', handleMessageUpdated)
+  window.removeEventListener('slim:notice-updated', handleMessageUpdated)
   unsubscribeSse?.()
   unsubscribeSse = null
 })

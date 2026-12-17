@@ -1,22 +1,14 @@
 <script lang="ts">
-import type { MenuNode } from '@/api/system'
+import { clearSlimMenuCache, moduleMenuCache } from '@/utils/menuCache'
 
-const moduleMenuCache = new Map<string, MenuNode[]>()
-
-export function clearSlimMenuCache(moduleCode?: string) {
-  if (moduleCode) {
-    moduleMenuCache.delete(moduleCode.trim())
-  } else {
-    moduleMenuCache.clear()
-  }
-}
+export { clearSlimMenuCache }
 </script>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import type { MenuInstance } from 'element-plus'
-import { fetchUserMenuTree } from '@/api/system'
+import { fetchUserMenuTree, type MenuNode } from '@/api/system'
 import SlimMenuItems from './SlimMenuItems.vue'
 
 const props = withDefaults(

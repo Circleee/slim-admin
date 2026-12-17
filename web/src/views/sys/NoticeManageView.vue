@@ -108,7 +108,7 @@ const {
     }
   },
   onSuccess: async () => {
-    window.dispatchEvent(new CustomEvent('fa:notice-updated'))
+    window.dispatchEvent(new CustomEvent('slim:notice-updated'))
     await loadTable()
   }
 })
@@ -141,7 +141,7 @@ async function handlePublish(row: NoticeRecord) {
   actingId.value = row.id
   try {
     await publishNoticeApi(row.id)
-    window.dispatchEvent(new CustomEvent('fa:notice-updated'))
+    window.dispatchEvent(new CustomEvent('slim:notice-updated'))
     ElMessage.success('已发布')
     await loadTable()
   } catch (err: unknown) {
@@ -165,7 +165,7 @@ async function handleRevoke(row: NoticeRecord) {
   actingId.value = row.id
   try {
     await revokeNoticeApi(row.id)
-    window.dispatchEvent(new CustomEvent('fa:notice-updated'))
+    window.dispatchEvent(new CustomEvent('slim:notice-updated'))
     ElMessage.success('已撤回')
     await loadTable()
   } catch (err: unknown) {
@@ -179,7 +179,7 @@ async function handleRevoke(row: NoticeRecord) {
 function handleDelete(row: NoticeRecord) {
   confirmDelete(row.title, async () => {
     await deleteNoticeApi(row.id)
-    window.dispatchEvent(new CustomEvent('fa:notice-updated'))
+    window.dispatchEvent(new CustomEvent('slim:notice-updated'))
   })
 }
 

@@ -248,6 +248,41 @@ class FlowTreeCompilerTest {
         assertEquals(1, compiled.edgeCondMap().get("g_gw_e2").getHigherConditions().size());
     }
 
+    @Test
+    void validateGraphShouldRejectCyclesAndInvalidStartEndEdges() {
+        FlowTreeNode graphRoot = new FlowTreeNode();
+        graphRoot.setMode("GRAPH");
+
+        GraphNode start = new GraphNode();
+        start.setNodeCode("g_start");
+        start.setNodeName("开始");
+        start.setType("START");
+
+        GraphNode ap1 = new GraphNode();
+        ap1.setNodeCode("g_ap1");
+        ap1.setNodeName("审批1");
+        ap1.setType("APPROVE");
+        ap1.setApproverRules(List.of(starterRule()));
+
+        GraphNode end = new GraphNode();
+        end.setNodeCode("g_end");
+        end.setNodeName("结束");
+        end.setType("END");
+
+        graphRoot.setGraphNodes(List.of(start, ap1, end));
+        graphRoot.setGraphEdges(List.of(
+                edge("e1", "g_start", "g_ap1", false, 1, null),
+                edge("e2", "g_ap1", "g_start", false, 1, null),
+                edge("e3", "g_ap1", "g_end", false, 1, null),
+                edge("e4", "g_end", "g_ap1", false, 1, null)
+        ));
+
+        List<ValidationError> errors = compiler.validate(graphRoot);
+        assertTrue(errors.stream().anyMatch(e -> e.message().contains("闭环")));
+        assertTrue(errors.stream().anyMatch(e -> e.message().contains("开始节点") && e.message().contains("连入")));
+        assertTrue(errors.stream().anyMatch(e -> e.message().contains("结束节点") && e.message().contains("连出")));
+    }
+
     private static NodeJson findNode(CompiledFlow flow, String code) {
         return flow.defJson().getNodeList().stream()
                 .filter(n -> code.equals(n.getNodeCode()))

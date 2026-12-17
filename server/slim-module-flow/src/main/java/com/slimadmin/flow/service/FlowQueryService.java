@@ -238,15 +238,54 @@ public class FlowQueryService {
             highlightMap.put(t.getNodeCode(), new NodeHighlight("ACTIVE", names, "", "审批中", support.formatDate(t.getCreateTime())));
         }
 
-        if ("APPROVED".equals(insExt.getBizStatus())) {
-            highlightMap.put("end", new NodeHighlight("DONE", List.of(), "系统", "已办结",
-                    insExt.getEndTime() == null ? "" : insExt.getEndTime().format(FlowRuntimeSupport.DT_FMT)));
-        } else if ("REJECTED".equals(insExt.getBizStatus()) || "TERMINATED".equals(insExt.getBizStatus())) {
-            highlightMap.put("end", new NodeHighlight("REJECTED", List.of(), "系统", "已终止",
-                    insExt.getEndTime() == null ? "" : insExt.getEndTime().format(FlowRuntimeSupport.DT_FMT)));
+        if ("APPROVED".equals(insExt.getBizStatus())
+                || "REJECTED".equals(insExt.getBizStatus())
+                || "TERMINATED".equals(insExt.getBizStatus())) {
+            boolean approved = "APPROVED".equals(insExt.getBizStatus());
+            NodeHighlight endHighlight = new NodeHighlight(
+                    approved ? "DONE" : "REJECTED",
+                    List.of(),
+                    "系统",
+                    approved ? "已办结" : "已终止",
+                    insExt.getEndTime() == null ? "" : insExt.getEndTime().format(FlowRuntimeSupport.DT_FMT)
+            );
+            Set<String> endCodes = collectEndNodeCodes(uiTree);
+            for (String endCode : endCodes) {
+                highlightMap.put(endCode, endHighlight);
+            }
         }
 
         return new FlowTrackView(instanceId, insExt.getBizStatus(), uiTree, highlightMap, timeline);
+    }
+
+    private Set<String> collectEndNodeCodes(FlowTreeNode uiTree) {
+        Set<String> codes = new LinkedHashSet<>();
+        if (uiTree != null && "GRAPH".equalsIgnoreCase(uiTree.getMode()) && uiTree.getGraphNodes() != null) {
+            for (FlowTreeModels.GraphNode gn : uiTree.getGraphNodes()) {
+                if ("END".equals(gn.getType()) && gn.getNodeCode() != null && !gn.getNodeCode().isBlank()) {
+                    codes.add(gn.getNodeCode());
+                }
+            }
+        } else {
+            collectTreeEndCodes(uiTree, codes);
+        }
+        if (codes.isEmpty()) {
+            codes.add("end");
+        }
+        return codes;
+    }
+
+    private void collectTreeEndCodes(FlowTreeNode node, Set<String> codes) {
+        if (node == null) return;
+        if ("END".equals(node.getType()) && node.getNodeCode() != null && !node.getNodeCode().isBlank()) {
+            codes.add(node.getNodeCode());
+        }
+        if (node.getBranches() != null) {
+            for (FlowTreeNode br : node.getBranches()) {
+                collectTreeEndCodes(br, codes);
+            }
+        }
+        collectTreeEndCodes(node.getChildNode(), codes);
     }
 
     public List<StartableFlowItem> listStartableFlows() {

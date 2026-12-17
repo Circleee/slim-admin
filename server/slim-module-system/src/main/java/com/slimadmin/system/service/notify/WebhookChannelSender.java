@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.slimadmin.auth.domain.SysUserEntity;
 import com.slimadmin.framework.crypto.SecretCryptoUtil;
 import com.slimadmin.framework.notify.MessageSendRequest;
+import com.slimadmin.framework.notify.WebhookUrlValidator;
 import com.slimadmin.system.domain.SysNotifyChannelEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -31,6 +32,7 @@ public class WebhookChannelSender implements NotifyChannelSender {
     private final ObjectMapper objectMapper;
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
+            .followRedirects(HttpClient.Redirect.NEVER)
             .build();
 
     @Override
@@ -45,6 +47,9 @@ public class WebhookChannelSender implements NotifyChannelSender {
             String url = cfg.get("url") == null ? "" : String.valueOf(cfg.get("url")).trim();
             if (!(url.startsWith("http://") || url.startsWith("https://"))) {
                 return SendOutcome.fail("回调地址未配置或格式不正确");
+            }
+            if (!WebhookUrlValidator.isSafeWebhookUrl(url)) {
+                return SendOutcome.fail("回调地址不安全，已拦截本机回环或元数据地址");
             }
             String secretRaw = cfg.get("secret") == null ? "" : String.valueOf(cfg.get("secret")).trim();
             String secret = secretRaw.isEmpty() ? "" : SecretCryptoUtil.decrypt(secretRaw);

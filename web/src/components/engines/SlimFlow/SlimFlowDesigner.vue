@@ -349,6 +349,15 @@ function onConnect(conn: Connection) {
     return
   }
   const srcNode = graphNodes.value.find((n) => n.nodeCode === conn.source)
+  const tgtNode = graphNodes.value.find((n) => n.nodeCode === conn.target)
+  if (srcNode?.type === 'END') {
+    ElMessage.warning('结束节点不允许再连出下游连线')
+    return
+  }
+  if (tgtNode?.type === 'START') {
+    ElMessage.warning('不能将连线连回开始节点')
+    return
+  }
   const siblingCount = graphEdges.value.filter((e) => e.source === conn.source).length
   const isGw = srcNode?.type === 'GATEWAY_EXCLUSIVE'
   const newEdge: FlowGraphEdge = {

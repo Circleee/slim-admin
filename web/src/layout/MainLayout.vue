@@ -95,34 +95,46 @@ const leaveActiveClass = computed(() => {
   return ''
 })
 
-// 单菜单级 keep-alive 包装器缓存：按 (fullPath, rev) 独立缓存并在关闭/刷新/keepAlive=false 时即时淘汰
+// 单菜单级 keep-alive 包装器缓存：按 (fullPath, rev) 独立缓存并在关闭/刷新/离页时及时淘汰
 const viewWrapperCache = new Map<string, Component>()
 
 function toCacheName(fullPath: string, rev: number): string {
   return `SlimView_${fullPath.replace(/[^a-zA-Z0-9]/g, '_')}__${rev}`
 }
 
+function resolveWrapperCacheKey(fullPath: string, rev: number, keepAlive: boolean): string {
+  return keepAlive
+    ? toCacheName(fullPath, rev)
+    : `SlimNoCache_${fullPath.replace(/[^a-zA-Z0-9]/g, '_')}__${rev}`
+}
+
 const cachedIncludeNames = computed<string[]>(() =>
   tabsStore.tabs.filter((t) => t.keepAlive !== false && !t.isIframe).map((t) => toCacheName(t.path, t.rev))
 )
 
-watch(cachedIncludeNames, (allowed) => {
-  const allowSet = new Set(allowed)
+function pruneWrapperCache() {
+  const allowSet = new Set(cachedIncludeNames.value)
+  const activeKey = resolveWrapperCacheKey(
+    route.fullPath,
+    tabsStore.getTabRev(route.fullPath),
+    currentMenu.value?.keepAlive !== false && !isCurrentIframe.value
+  )
+  allowSet.add(activeKey)
   for (const key of viewWrapperCache.keys()) {
     if (!allowSet.has(key)) {
       viewWrapperCache.delete(key)
     }
   }
-})
+}
+
+watch([cachedIncludeNames, () => route.fullPath], pruneWrapperCache)
 
 function resolveRouteView(comp: Component | undefined): Component | undefined {
   if (!comp) return undefined
   const fullPath = route.fullPath
   const rev = tabsStore.getTabRev(fullPath)
   const keepAlive = currentMenu.value?.keepAlive !== false && !isCurrentIframe.value
-  const cacheName = keepAlive
-    ? toCacheName(fullPath, rev)
-    : `SlimNoCache_${fullPath.replace(/[^a-zA-Z0-9]/g, '_')}__${rev}`
+  const cacheName = resolveWrapperCacheKey(fullPath, rev, keepAlive)
   let wrapped = viewWrapperCache.get(cacheName)
   if (!wrapped) {
     wrapped = defineComponent({
@@ -131,9 +143,7 @@ function resolveRouteView(comp: Component | undefined): Component | undefined {
         return () => h('div', { class: 'slim-route-stage' }, [h(comp)])
       }
     })
-    if (keepAlive) {
-      viewWrapperCache.set(cacheName, wrapped)
-    }
+    viewWrapperCache.set(cacheName, wrapped)
   }
   return wrapped
 }

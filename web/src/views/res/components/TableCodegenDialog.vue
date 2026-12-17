@@ -115,39 +115,31 @@ defineExpose({ open })
       <div class="cg-config">
         <div class="cg-field">
           <label>Java 包名</label>
-          <el-input v-model="cfg.packageName" size="small" placeholder="com.slimadmin.biz" />
+          <el-input v-model="cfg.packageName" placeholder="com.slimadmin.biz" />
         </div>
         <div class="cg-field">
           <label>模块编码</label>
-          <el-input v-model="cfg.moduleName" size="small" placeholder="如：order" />
+          <el-input v-model="cfg.moduleName" placeholder="如：order" />
         </div>
         <div class="cg-field">
           <label>实体类名</label>
-          <el-input v-model="cfg.className" size="small" placeholder="如：BizOrder" />
+          <el-input v-model="cfg.className" placeholder="如：BizOrder" />
         </div>
         <div class="cg-field">
           <label>业务中文名</label>
-          <el-input v-model="cfg.businessName" size="small" placeholder="如：订单管理" />
+          <el-input v-model="cfg.businessName" placeholder="如：订单管理" />
         </div>
         <div class="cg-field">
           <label>前端路由</label>
-          <el-input v-model="cfg.routePath" size="small" placeholder="/order/biz-order" />
+          <el-input v-model="cfg.routePath" placeholder="/order/biz-order" />
         </div>
         <div class="cg-field">
           <label>权限前缀</label>
-          <el-input v-model="cfg.permPrefix" size="small" placeholder="order:bizorder" />
+          <el-input v-model="cfg.permPrefix" placeholder="order:bizorder" />
         </div>
         <div class="cg-actions">
-          <el-button size="small" :icon="Refresh" :loading="loading" @click="runPreview(false)">
-            刷新预览
-          </el-button>
-          <el-button
-            size="small"
-            type="primary"
-            :icon="Download"
-            :loading="downloading"
-            @click="handleDownloadZip"
-          >
+          <el-button :icon="Refresh" :loading="loading" @click="runPreview(false)">刷新预览</el-button>
+          <el-button type="primary" :icon="Download" :loading="downloading" @click="handleDownloadZip">
             下载 ZIP（7 文件）
           </el-button>
         </div>
@@ -172,7 +164,7 @@ defineExpose({ open })
         <div class="cg-code-pane">
           <div v-if="activeFile" class="cg-code-head">
             <span class="slim-mono cg-file-path">{{ activeFile.filePath }}</span>
-            <el-button v-copy="activeFile.content" size="small" link class="cg-copy-btn" :icon="CopyDocument">
+            <el-button v-copy="activeFile.content" link class="cg-copy-btn" :icon="CopyDocument">
               复制当前文件
             </el-button>
           </div>

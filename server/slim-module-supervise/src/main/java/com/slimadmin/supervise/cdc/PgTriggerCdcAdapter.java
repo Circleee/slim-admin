@@ -122,7 +122,7 @@ public class PgTriggerCdcAdapter implements CdcCollectorAdapter {
         String schema = dsManager.validateIdentifier(resolveSchema(source.getSchemaName()), "Schema");
         String table = dsManager.validateIdentifier(stripSchema(source.getTableName()), "表名");
         String qualifiedTable = "\"" + schema + "\".\"" + table + "\"";
-        String triggerName = "trg_fa_sup_" + sanitizeId(source.getId());
+        String triggerName = "trg_slim_sup_" + sanitizeId(source.getId());
 
         String dropSql = "DROP TRIGGER IF EXISTS \"" + triggerName + "\" ON " + qualifiedTable;
         String createSql = "CREATE TRIGGER \"" + triggerName + "\" "

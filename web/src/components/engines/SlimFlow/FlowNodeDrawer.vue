@@ -88,6 +88,8 @@ const RULE_TYPE_OPTIONS = [
   { label: '提交时手动自选', value: 'SELF_SELECT' }
 ]
 
+const CC_RULE_TYPE_OPTIONS = RULE_TYPE_OPTIONS.filter((opt) => opt.value !== 'SELF_SELECT')
+
 const COND_OP_OPTIONS = [
   { label: '等于 (=)', value: 'EQ' },
   { label: '不等于 (!=)', value: 'NEQ' },
@@ -121,6 +123,14 @@ function addRule(target: ApproverRuleItem[]) {
     level: 0,
     varKey: ''
   })
+}
+
+function getTargetRuleOptions(nodeType?: string) {
+  return nodeType === 'CC' ? CC_RULE_TYPE_OPTIONS : RULE_TYPE_OPTIONS
+}
+
+function showSetOperator(nodeType?: string, idx = 0) {
+  return nodeType === 'APPROVE' && idx > 0
 }
 
 function addCondRule() {
@@ -169,7 +179,7 @@ function handleSave() {
         <el-input v-model="draft.nodeName" placeholder="请输入节点显示名称" />
       </el-form-item>
 
-      <!-- 审批节点 -->
+      <!-- 审批节点 / 抄送节点共用规则渲染 -->
       <template v-if="draft.type === 'APPROVE'">
         <el-tabs v-model="activeTab">
           <el-tab-pane label="审批人规则" name="approver">
@@ -179,7 +189,7 @@ function handleSave() {
             </div>
             <div v-for="(rule, idx) in draft.approverRules" :key="idx" class="rule-card">
               <div class="rule-row">
-                <el-select v-if="idx > 0" v-model="rule.op" style="width: 92px">
+                <el-select v-if="showSetOperator(draft.type, idx)" v-model="rule.op" style="width: 92px">
                   <el-option label="并集 OR" value="OR" />
                   <el-option label="交集 AND" value="AND" />
                   <el-option label="排除 NOT" value="NOT" />
@@ -187,7 +197,7 @@ function handleSave() {
                 <el-tag v-else type="info" effect="light">初始集</el-tag>
                 <el-select v-model="rule.type" style="flex: 1">
                   <el-option
-                    v-for="opt in RULE_TYPE_OPTIONS"
+                    v-for="opt in getTargetRuleOptions(draft.type)"
                     :key="opt.value"
                     :label="opt.label"
                     :value="opt.value"
@@ -316,7 +326,7 @@ function handleSave() {
           <div class="rule-row">
             <el-select v-model="rule.type" style="flex: 1">
               <el-option
-                v-for="opt in RULE_TYPE_OPTIONS"
+                v-for="opt in getTargetRuleOptions(draft.type)"
                 :key="opt.value"
                 :label="opt.label"
                 :value="opt.value"
@@ -334,6 +344,44 @@ function handleSave() {
               multiple
               placeholder="选择抄送角色"
             />
+          </div>
+          <div v-else-if="rule.type === 'ORG'" class="rule-sub rule-grid">
+            <SlimOrgTreeSelect
+              :model-value="rule.orgIds?.[0] || ''"
+              placeholder="选择指定机构"
+              @update:model-value="
+                (v: string | string[]) => (rule.orgIds = Array.isArray(v) ? v : v ? [v] : [])
+              "
+            />
+            <SlimDictSelect
+              v-model="rule.roleIds"
+              dict-type="dyn_role_list"
+              multiple
+              placeholder="限定角色（可选）"
+            />
+          </div>
+          <div v-else-if="rule.type === 'STARTER_ORG' || rule.type === 'PREV_ORG'" class="rule-sub rule-grid">
+            <el-select v-model="rule.relation" placeholder="相对层级">
+              <el-option label="本部门" value="SAME" />
+              <el-option label="上级部门" value="UP" />
+              <el-option label="下级部门" value="DOWN" />
+            </el-select>
+            <el-input-number
+              v-if="rule.relation !== 'SAME'"
+              v-model="rule.level"
+              :min="1"
+              :max="6"
+              style="width: 100%"
+            />
+            <SlimDictSelect
+              v-model="rule.roleIds"
+              dict-type="dyn_role_list"
+              multiple
+              placeholder="叠加角色过滤（可选）"
+            />
+          </div>
+          <div v-else-if="rule.type === 'VAR_USER'" class="rule-sub">
+            <el-input v-model="rule.varKey" placeholder="输入变量键名，如 ccUserId" />
           </div>
         </div>
         <el-form-item label="自动推送站内信提醒" style="margin-top: 12px">

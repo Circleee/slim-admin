@@ -63,6 +63,9 @@ class SuperviseAlertNotifierTest {
         assertFalse(SuperviseAlertNotifier.isSafeWebhookUrl("http://metadata.google.internal/computeMetadata/v1/"));
         assertFalse(SuperviseAlertNotifier.isSafeWebhookUrl("http://[::1]:8080/hook"));
         assertFalse(SuperviseAlertNotifier.isSafeWebhookUrl("http://0.0.0.0/hook"));
+        assertFalse(SuperviseAlertNotifier.isSafeWebhookUrl("http://0x7f000001/hook"));
+        assertFalse(SuperviseAlertNotifier.isSafeWebhookUrl("http://2130706433/hook"));
+        assertFalse(SuperviseAlertNotifier.isSafeWebhookUrl("http://0177.0.0.1/hook"));
 
         assertTrue(SuperviseAlertNotifier.isSafeWebhookUrl("https://oapi.dingtalk.com/robot/send?access_token=abc"));
         assertTrue(SuperviseAlertNotifier.isSafeWebhookUrl("https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=123"));

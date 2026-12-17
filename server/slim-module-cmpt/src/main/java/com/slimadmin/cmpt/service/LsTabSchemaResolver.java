@@ -25,6 +25,12 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class LsTabSchemaResolver {
 
+    private static final Map<String, String> BUILTIN_LIST_PERMS = Map.of(
+            "sys:login-log", "sys:loginlog:list",
+            "sys:oper-log", "sys:operlog:list",
+            "sys:notify-log", "sys:notify:log:list"
+    );
+
     private final CmptLstabMapper lstabMapper;
     private final CmptLstabFieldMapper lstabFieldMapper;
     private final CmptLstabFilterMapper lstabFilterMapper;
@@ -236,6 +242,10 @@ public class LsTabSchemaResolver {
         if (StpUtil.hasPermission("*")
                 || StpUtil.hasPermission("cmpt:lstab:list")
                 || StpUtil.hasPermission("cmpt:help:view")) {
+            return;
+        }
+        String requiredBuiltinPerm = BUILTIN_LIST_PERMS.get(tab.getListCode());
+        if (requiredBuiltinPerm != null && StpUtil.hasPermission(requiredBuiltinPerm)) {
             return;
         }
         String userId = StpUtil.getLoginIdAsString();

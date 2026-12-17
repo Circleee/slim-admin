@@ -324,7 +324,7 @@ async function main() {
       for (const r of routes) {
         await cdp.eval(`location.hash = ${JSON.stringify('#' + r)}`)
         await cdp.waitFor(
-          `location.hash.includes(${JSON.stringify(r)}) && document.querySelector('.fa-table-tools')`,
+          `location.hash.includes(${JSON.stringify(r)}) && document.querySelector('.slim-table-tools')`,
           8000,
           `${r} 表格工具栏`
         )

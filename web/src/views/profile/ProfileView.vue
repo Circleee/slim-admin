@@ -125,7 +125,7 @@ onMounted(async () => {
             {{ userStore.userInfo?.username }} · {{ userStore.userInfo?.orgName || '未分配机构' }}
           </div>
           <div class="role-row">
-            <el-tag v-for="r in userStore.roles" :key="r" size="small" effect="light">{{ r }}</el-tag>
+            <el-tag v-for="r in userStore.roles" :key="r" effect="light">{{ r }}</el-tag>
           </div>
         </div>
       </div>

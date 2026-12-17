@@ -18,6 +18,11 @@ function createHttpError(message: string, code?: number, status?: number): HttpE
 }
 
 let unauthorizedLock = false
+let unauthorizedCleanup: (() => void) | null = null
+
+export function registerUnauthorizedCleanup(handler: () => void): void {
+  unauthorizedCleanup = handler
+}
 
 export const http = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
@@ -27,6 +32,7 @@ export const http = axios.create({
 function handleUnauthorized() {
   localStorage.removeItem(TOKEN_KEY)
   localStorage.removeItem(USER_CACHE_KEY)
+  unauthorizedCleanup?.()
   if (!unauthorizedLock) {
     unauthorizedLock = true
     ElMessage.warning('登录状态已失效，请重新登录')

@@ -66,7 +66,7 @@ async function refreshSummary() {
 }
 
 function notifyBell() {
-  window.dispatchEvent(new CustomEvent('fa:message-updated'))
+  window.dispatchEvent(new CustomEvent('slim:message-updated'))
 }
 
 function switchCategory(cat: string) {
@@ -256,11 +256,11 @@ function handleExternalUpdate() {
 }
 
 onMounted(() => {
-  window.addEventListener('fa:message-updated', handleExternalUpdate)
+  window.addEventListener('slim:message-updated', handleExternalUpdate)
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('fa:message-updated', handleExternalUpdate)
+  window.removeEventListener('slim:message-updated', handleExternalUpdate)
 })
 </script>
 

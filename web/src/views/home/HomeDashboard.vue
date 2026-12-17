@@ -286,7 +286,7 @@ async function handleReadMessage(item: UserMessageRecord) {
     if (unreadMessages.value !== null) {
       unreadMessages.value = Math.max(0, unreadMessages.value - 1)
     }
-    window.dispatchEvent(new CustomEvent('fa:message-updated', { detail: { source: 'home' } }))
+    window.dispatchEvent(new CustomEvent('slim:message-updated', { detail: { source: 'home' } }))
   } catch (err: unknown) {
     ElMessage.error(err instanceof Error ? err.message : '标记已读失败')
   }
@@ -297,7 +297,7 @@ async function handleReadAllMessages() {
     await markAllMessagesReadApi()
     recentMessages.value.forEach((m) => (m.read = true))
     unreadMessages.value = 0
-    window.dispatchEvent(new CustomEvent('fa:message-updated', { detail: { source: 'home' } }))
+    window.dispatchEvent(new CustomEvent('slim:message-updated', { detail: { source: 'home' } }))
     ElMessage.success('消息已全部标为已读')
   } catch (err: unknown) {
     ElMessage.error(err instanceof Error ? err.message : '操作失败')
@@ -312,13 +312,13 @@ function handleMessageEvent(event: Event) {
 
 onMounted(() => {
   loadCockpit()
-  window.addEventListener('fa:message-updated', handleMessageEvent)
-  window.addEventListener('fa:notice-updated', handleMessageEvent)
+  window.addEventListener('slim:message-updated', handleMessageEvent)
+  window.addEventListener('slim:notice-updated', handleMessageEvent)
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('fa:message-updated', handleMessageEvent)
-  window.removeEventListener('fa:notice-updated', handleMessageEvent)
+  window.removeEventListener('slim:message-updated', handleMessageEvent)
+  window.removeEventListener('slim:notice-updated', handleMessageEvent)
 })
 </script>
 

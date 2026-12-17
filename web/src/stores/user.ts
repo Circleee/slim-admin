@@ -1,7 +1,8 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
-import { TOKEN_KEY } from '@/api/http'
+import { TOKEN_KEY, registerUnauthorizedCleanup } from '@/api/http'
 import { closeSuperviseStream } from '@/api/supervise'
+import { clearSlimMenuCache } from '@/utils/menuCache'
 import {
   externalLoginApi,
   fetchUserInfoApi,
@@ -232,21 +233,29 @@ export const useUserStore = defineStore('user', () => {
     await loadingPromise
   }
 
+  function clearSessionState() {
+    closeSuperviseStream()
+    token.value = ''
+    userInfo.value = null
+    authorizedMenus.value = []
+    accessLoaded.value = false
+    loadingPromise = null
+    localStorage.removeItem(TOKEN_KEY)
+    localStorage.removeItem(USER_CACHE_KEY)
+    useTabsStore().resetTabs()
+    useDictStore().clearCache()
+    clearSlimMenuCache()
+  }
+
+  registerUnauthorizedCleanup(clearSessionState)
+
   async function logout() {
     try {
       if (token.value) await logoutApi()
     } catch {
       // ignore
     } finally {
-      closeSuperviseStream()
-      token.value = ''
-      userInfo.value = null
-      authorizedMenus.value = []
-      accessLoaded.value = false
-      localStorage.removeItem(TOKEN_KEY)
-      localStorage.removeItem(USER_CACHE_KEY)
-      useTabsStore().resetTabs()
-      useDictStore().clearCache()
+      clearSessionState()
     }
   }
 

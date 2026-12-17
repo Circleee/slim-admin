@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createApp, h, nextTick, reactive, type App } from 'vue'
 import ElementPlus from 'element-plus'
+import { TopRight } from '@element-plus/icons-vue'
 import type { MenuNode } from '@/api/system'
 
 const mocks = vi.hoisted(() => ({
@@ -121,6 +122,7 @@ function mountMenu(propsState: Record<string, unknown>, onSelect?: (node: MenuNo
       })
   })
   app.use(ElementPlus)
+  app.component('TopRight', TopRight)
   app.mount(hostEl)
   mountedApp = app
   return hostEl

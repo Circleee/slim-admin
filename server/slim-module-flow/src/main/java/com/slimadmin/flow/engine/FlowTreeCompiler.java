@@ -118,8 +118,17 @@ public class FlowTreeCompiler {
             if (!"END".equals(type) && outs.isEmpty()) {
                 errors.add(new ValidationError(code, name, "节点「" + name + "」没有向下的出线连接"));
             }
+            if ("END".equals(type) && !outs.isEmpty()) {
+                errors.add(new ValidationError(code, name, "结束节点「" + name + "」不允许再连出下游连线"));
+            }
             if (!"START".equals(type) && ins.isEmpty()) {
                 errors.add(new ValidationError(code, name, "节点「" + name + "」没有连入的上游连线"));
+            }
+            if ("START".equals(type) && !ins.isEmpty()) {
+                errors.add(new ValidationError(code, name, "开始节点「" + name + "」不允许被其他节点连入"));
+            }
+            if ("GATEWAY_PARALLEL".equals(type) && outs.size() < 2 && ins.size() < 2) {
+                errors.add(new ValidationError(code, name, "并行网关至少需要 2 条出线分叉或 2 条入线汇聚"));
             }
             if ("GATEWAY_EXCLUSIVE".equals(type)) {
                 if (outs.size() < 2) {
@@ -140,6 +149,37 @@ public class FlowTreeCompiler {
                 }
             }
         }
+
+        if (hasDirectedCycle(nodeMap.keySet(), outMap)) {
+            errors.add(new ValidationError("root", "画布", "流程连线存在闭环，请检查节点连接方向"));
+        }
+    }
+
+    private boolean hasDirectedCycle(Set<String> nodeCodes, Map<String, List<GraphEdge>> outMap) {
+        // 0=未访问, 1=访问中, 2=已完成
+        Map<String, Integer> state = new HashMap<>();
+        for (String code : nodeCodes) {
+            if (state.getOrDefault(code, 0) == 0 && dfsCycle(code, outMap, state)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean dfsCycle(String code, Map<String, List<GraphEdge>> outMap, Map<String, Integer> state) {
+        state.put(code, 1);
+        for (GraphEdge edge : outMap.getOrDefault(code, List.of())) {
+            String next = safe(edge.getTarget());
+            int nextState = state.getOrDefault(next, 0);
+            if (nextState == 1) {
+                return true;
+            }
+            if (nextState == 0 && dfsCycle(next, outMap, state)) {
+                return true;
+            }
+        }
+        state.put(code, 2);
+        return false;
     }
 
     private void validateNode(FlowTreeNode node, Set<String> seenCodes, List<ValidationError> errors) {

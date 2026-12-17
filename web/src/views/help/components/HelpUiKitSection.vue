@@ -78,7 +78,7 @@ async function handleOpenAsyncDialog() {
   const res = await openDialogAsync<DemoDialogResult>({
     title: 'Promise 风格弹窗（await 获取返回值）',
     width: '500px',
-    confirmText: '保存并返回',
+    confirmText: '保存',
     component: DemoDialogForm,
     props: {
       initialTitle: '批量分配角色复核',

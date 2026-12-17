@@ -149,7 +149,7 @@ async function submitTest() {
     })
     ElMessage.success(res.message || '测试消息已发送')
     testDialogVisible.value = false
-    window.dispatchEvent(new CustomEvent('fa:message-updated'))
+    window.dispatchEvent(new CustomEvent('slim:message-updated'))
   } catch (err: unknown) {
     ElMessage.error(err instanceof Error ? err.message : '发送测试失败')
   } finally {
