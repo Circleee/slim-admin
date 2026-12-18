@@ -4,13 +4,13 @@ import type { LstabFullConfig, ResourceFieldRecord, ResourceRecord } from '@/api
 
 const props = defineProps<{
   form: LstabFullConfig
+  isEdit: boolean
   resourceOptions: ResourceRecord[]
   currentResFields: ResourceFieldRecord[]
 }>()
 
 const emit = defineEmits<{
   resourceChange: [resId: string]
-  importColumns: []
 }>()
 
 const boundResource = computed(() => props.resourceOptions.find((r) => r.id === props.form.resId) || null)
@@ -38,38 +38,51 @@ const canEnableWrite = computed(() =>
               placeholder="唯一编码，如 demo:user:list"
             />
           </el-form-item>
-          <el-form-item label="绑定数据资源" required>
-            <div class="res-pick-row">
-              <el-select
-                v-model="form.resId"
-                filterable
-                placeholder="请选择已登记的数据表或 SQL 脚本"
-                style="flex: 1"
-                @change="(val: string) => emit('resourceChange', val)"
-              >
-                <el-option
-                  v-for="r in resourceOptions"
-                  :key="r.id"
-                  :label="`[${r.resType === 'SQL' ? 'SQL' : '表'}] ${r.resName}`"
-                  :value="r.id"
+          <el-form-item label="绑定数据资源" :required="!isEdit">
+            <div v-if="isEdit" class="res-readonly-box">
+              <div class="res-readonly-main">
+                <el-tag
+                  v-if="boundResource"
+                  :type="boundResource.resType === 'SQL' ? 'warning' : 'primary'"
+                  effect="light"
                 >
-                  <div class="opt-pair">
-                    <span>
-                      <el-tag
-                        :type="r.resType === 'SQL' ? 'warning' : 'primary'"
-                        effect="light"
-                        style="margin-right: 6px"
-                      >
-                        {{ r.resType === 'SQL' ? 'SQL' : '表' }}
-                      </el-tag>
-                      {{ r.resName }}
-                    </span>
-                    <span class="opt-code">{{ r.resCode }}</span>
-                  </div>
-                </el-option>
-              </el-select>
-              <el-button type="primary" plain @click="emit('importColumns')">一键导入列</el-button>
+                  {{ boundResource.resType === 'SQL' ? 'SQL' : '表' }}
+                </el-tag>
+                <span class="res-readonly-name">
+                  {{ boundResource ? boundResource.resName : form.resId || '未绑定数据资源' }}
+                </span>
+              </div>
+              <span v-if="boundResource?.resCode" class="opt-code">{{ boundResource.resCode }}</span>
             </div>
+            <el-select
+              v-else
+              v-model="form.resId"
+              filterable
+              placeholder="请选择已登记的数据表或 SQL 脚本"
+              style="width: 100%"
+              @change="(val: string) => emit('resourceChange', val)"
+            >
+              <el-option
+                v-for="r in resourceOptions"
+                :key="r.id"
+                :label="`[${r.resType === 'SQL' ? 'SQL' : '表'}] ${r.resName}`"
+                :value="r.id"
+              >
+                <div class="opt-pair">
+                  <span>
+                    <el-tag
+                      :type="r.resType === 'SQL' ? 'warning' : 'primary'"
+                      effect="light"
+                      style="margin-right: 6px"
+                    >
+                      {{ r.resType === 'SQL' ? 'SQL' : '表' }}
+                    </el-tag>
+                    {{ r.resName }}
+                  </span>
+                  <span class="opt-code">{{ r.resCode }}</span>
+                </div>
+              </el-option>
+            </el-select>
           </el-form-item>
           <el-form-item label="行主键字段">
             <el-input v-model="form.rowKey" placeholder="默认 id" />
@@ -217,10 +230,30 @@ const canEnableWrite = computed(() =>
   grid-template-columns: 1fr 1fr;
   gap: 0 22px;
 }
-.res-pick-row {
+.res-readonly-box {
   width: 100%;
+  min-height: var(--el-component-size, 32px);
+  padding: 2px 11px;
+  border-radius: var(--el-input-border-radius, var(--slim-radius));
+  border: 1px solid var(--slim-border);
+  background: var(--slim-bg-subtle);
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-sizing: border-box;
+}
+.res-readonly-main {
+  display: flex;
+  align-items: center;
   gap: 8px;
+  min-width: 0;
+}
+.res-readonly-name {
+  color: var(--slim-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .toggle-tile-grid {
   display: grid;

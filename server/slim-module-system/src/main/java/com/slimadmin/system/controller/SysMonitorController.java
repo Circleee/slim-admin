@@ -15,16 +15,21 @@ import org.springframework.web.bind.annotation.RestController;
 
 import javax.sql.DataSource;
 import java.io.File;
+import java.io.IOException;
 import java.lang.management.*;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * 服务运行监控接口（CPU / 内存 / JVM / 线程与 GC / 磁盘 / 数据库连接池 / 在线会话）
@@ -39,6 +44,9 @@ public class SysMonitorController {
     private final Environment environment;
 
     private static final DateTimeFormatter DT_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+    private static final Path LINUX_MEMINFO_PATH = Path.of("/proc/meminfo");
+    private static final Path CGROUP_V2_DIR = Path.of("/sys/fs/cgroup");
+    private static final Path CGROUP_V1_MEMORY_DIR = Path.of("/sys/fs/cgroup/memory");
 
     public record CpuInfo(
             int processors,
@@ -153,6 +161,13 @@ public class SysMonitorController {
     }
 
     private SystemMemoryInfo collectSystemMemory() {
+        String osName = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
+        if (osName.contains("linux")) {
+            SystemMemoryInfo linuxMem = readLinuxMemory(LINUX_MEMINFO_PATH, CGROUP_V2_DIR, CGROUP_V1_MEMORY_DIR);
+            if (linuxMem != null) {
+                return linuxMem;
+            }
+        }
         OperatingSystemMXBean osBean = ManagementFactory.getOperatingSystemMXBean();
         long total = 0;
         long free = 0;
@@ -161,11 +176,179 @@ public class SysMonitorController {
             free = Math.max(0, sunOs.getFreeMemorySize());
         }
         long used = Math.max(0, total - free);
-        double pct = total > 0 ? round1((used * 100.0) / total) : 0;
+        return buildMemoryInfo(total, used);
+    }
+
+    /**
+     * Linux / Docker 环境内存采集：
+     * 1. 若容器设置了有限的 cgroup v2/v1 内存上限，按容器限额与真实工作集（扣除可回收文件缓存，与 docker stats 同口径）计算；
+     * 2. 否则按 /proc/meminfo 的 MemTotal 与 MemAvailable（与 free -h 同口径）计算，避免把可回收 Page Cache 误算为已用内存。
+     */
+    static SystemMemoryInfo readLinuxMemory(Path meminfoPath, Path cgroupV2Dir, Path cgroupV1MemoryDir) {
+        long[] hostMem = parseProcMeminfo(meminfoPath);
+        long hostTotal = hostMem != null ? hostMem[0] : 0L;
+
+        SystemMemoryInfo cgroupV2 = readCgroupV2Memory(cgroupV2Dir, hostTotal);
+        if (cgroupV2 != null) {
+            return cgroupV2;
+        }
+        SystemMemoryInfo cgroupV1 = readCgroupV1Memory(cgroupV1MemoryDir, hostTotal);
+        if (cgroupV1 != null) {
+            return cgroupV1;
+        }
+        if (hostMem != null) {
+            long total = hostMem[0];
+            long available = Math.min(total, Math.max(0L, hostMem[1]));
+            return buildMemoryInfo(total, Math.max(0L, total - available));
+        }
+        return null;
+    }
+
+    private static SystemMemoryInfo readCgroupV2Memory(Path cgroupDir, long hostTotal) {
+        if (cgroupDir == null) {
+            return null;
+        }
+        Path maxPath = cgroupDir.resolve("memory.max");
+        Path currentPath = cgroupDir.resolve("memory.current");
+        if (!Files.isReadable(maxPath) || !Files.isReadable(currentPath)) {
+            return null;
+        }
+        String maxRaw = readTrimmed(maxPath);
+        if (maxRaw == null || "max".equalsIgnoreCase(maxRaw)) {
+            return null;
+        }
+        long limit = parsePositiveLong(maxRaw);
+        if (limit <= 0L || (hostTotal > 0L && limit >= hostTotal)) {
+            return null;
+        }
+        long current = parseNonNegativeLong(readTrimmed(currentPath));
+        if (current < 0L) {
+            return null;
+        }
+        long inactiveFile = Math.max(0L, parseStatValue(cgroupDir.resolve("memory.stat"), "inactive_file"));
+        long used = Math.min(limit, Math.max(0L, current - inactiveFile));
+        return buildMemoryInfo(limit, used);
+    }
+
+    private static SystemMemoryInfo readCgroupV1Memory(Path cgroupMemoryDir, long hostTotal) {
+        if (cgroupMemoryDir == null) {
+            return null;
+        }
+        Path limitPath = cgroupMemoryDir.resolve("memory.limit_in_bytes");
+        Path usagePath = cgroupMemoryDir.resolve("memory.usage_in_bytes");
+        if (!Files.isReadable(limitPath) || !Files.isReadable(usagePath)) {
+            return null;
+        }
+        long limit = parsePositiveLong(readTrimmed(limitPath));
+        if (limit <= 0L || hostTotal <= 0L || limit >= hostTotal) {
+            return null;
+        }
+        long usage = parseNonNegativeLong(readTrimmed(usagePath));
+        if (usage < 0L) {
+            return null;
+        }
+        Path statPath = cgroupMemoryDir.resolve("memory.stat");
+        long reclaimable = parseStatValue(statPath, "total_inactive_file");
+        if (reclaimable < 0L) {
+            reclaimable = Math.max(0L, parseStatValue(statPath, "cache"));
+        }
+        long used = Math.min(limit, Math.max(0L, usage - reclaimable));
+        return buildMemoryInfo(limit, used);
+    }
+
+    private static long[] parseProcMeminfo(Path meminfoPath) {
+        if (meminfoPath == null || !Files.isReadable(meminfoPath)) {
+            return null;
+        }
+        try {
+            long memTotal = -1L;
+            long memAvailable = -1L;
+            long memFree = 0L;
+            long buffers = 0L;
+            long cached = 0L;
+            for (String line : Files.readAllLines(meminfoPath, StandardCharsets.UTF_8)) {
+                if (line.startsWith("MemTotal:")) {
+                    memTotal = parseMeminfoKbToBytes(line);
+                } else if (line.startsWith("MemAvailable:")) {
+                    memAvailable = parseMeminfoKbToBytes(line);
+                } else if (line.startsWith("MemFree:")) {
+                    memFree = Math.max(0L, parseMeminfoKbToBytes(line));
+                } else if (line.startsWith("Buffers:")) {
+                    buffers = Math.max(0L, parseMeminfoKbToBytes(line));
+                } else if (line.startsWith("Cached:")) {
+                    cached = Math.max(0L, parseMeminfoKbToBytes(line));
+                }
+            }
+            if (memTotal <= 0L) {
+                return null;
+            }
+            long available = memAvailable >= 0L ? memAvailable : (memFree + buffers + cached);
+            return new long[]{memTotal, available};
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private static long parseMeminfoKbToBytes(String line) {
+        String[] parts = line.trim().split("\\s+");
+        if (parts.length < 2) {
+            return -1L;
+        }
+        long kb = parseNonNegativeLong(parts[1]);
+        return kb >= 0L ? kb * 1024L : -1L;
+    }
+
+    private static long parseStatValue(Path statPath, String key) {
+        if (statPath == null || !Files.isReadable(statPath)) {
+            return -1L;
+        }
+        try {
+            String prefix = key + " ";
+            for (String line : Files.readAllLines(statPath, StandardCharsets.UTF_8)) {
+                if (line.startsWith(prefix)) {
+                    return parseNonNegativeLong(line.substring(prefix.length()).trim());
+                }
+            }
+        } catch (IOException e) {
+            return -1L;
+        }
+        return -1L;
+    }
+
+    private static String readTrimmed(Path path) {
+        try {
+            return Files.readString(path, StandardCharsets.UTF_8).trim();
+        } catch (IOException e) {
+            return null;
+        }
+    }
+
+    private static long parsePositiveLong(String raw) {
+        long val = parseNonNegativeLong(raw);
+        return val > 0L ? val : -1L;
+    }
+
+    private static long parseNonNegativeLong(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return -1L;
+        }
+        try {
+            long val = Long.parseLong(raw);
+            return val >= 0L ? val : -1L;
+        } catch (NumberFormatException e) {
+            return -1L;
+        }
+    }
+
+    private static SystemMemoryInfo buildMemoryInfo(long total, long used) {
+        long safeTotal = Math.max(0L, total);
+        long safeUsed = Math.min(safeTotal, Math.max(0L, used));
+        long safeFree = Math.max(0L, safeTotal - safeUsed);
+        double pct = safeTotal > 0L ? round1((safeUsed * 100.0) / safeTotal) : 0;
         return new SystemMemoryInfo(
-                bytesToGb(total),
-                bytesToGb(used),
-                bytesToGb(free),
+                bytesToGb(safeTotal),
+                bytesToGb(safeUsed),
+                bytesToGb(safeFree),
                 pct
         );
     }

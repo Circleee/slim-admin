@@ -1,0 +1,5 @@
+# slim-web 构建上下文为 docker/，仅发送前端构建产物与 Nginx 配置，避免夹带 96MB 后端 jar
+*
+!nginx/default.conf
+!web/dist
+!web/dist/**

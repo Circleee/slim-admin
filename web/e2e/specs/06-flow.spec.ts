@@ -172,7 +172,7 @@ test.describe('模块 06：流程管理（模型设计器 / 复制草稿 / 发�
   test('流程发起与审批流转闭环 + 流程监控筛选分页验证', async ({ page }) => {
     // 1. 前往「组件帮助 -> 审批组件」，使用 SlimFlowStartButton 发起 2 天请假审批（单级主管审批后直达办结）
     await gotoRoute(page, '/help/flow')
-    const daysInput = page.locator('.doc-head .el-input-number input').first()
+    const daysInput = page.locator('.demo-body .el-input-number input').first()
     await daysInput.fill('2')
     await daysInput.blur()
 

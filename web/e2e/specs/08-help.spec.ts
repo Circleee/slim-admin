@@ -32,9 +32,10 @@ test.describe('模块 08：组件帮助（全部 9 个文档与交互沙盒页�
     await gotoRoute(page, '/help/menu')
     await expect(page.locator('.el-menu').first()).toBeVisible()
 
-    // 审批组件帮助：验证沙盒流程图节点正常渲染
+    // 审批组件帮助：验证在线发起体验与组件 API 标签页正常渲染
     await gotoRoute(page, '/help/flow')
-    await expect(page.locator('.vf-node').first()).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('button', { name: '一键发起测试审批' })).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('tab', { name: /FlowInstanceDrawer/ })).toBeVisible()
 
     // 工具栏与弹窗帮助：点击函数式弹窗演示按钮
     await gotoRoute(page, '/help/uikit')

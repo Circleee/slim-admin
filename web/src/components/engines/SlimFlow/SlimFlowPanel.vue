@@ -18,6 +18,7 @@ const props = defineProps<{
   instanceId: string | null
   taskId?: string
   initialDetail?: InstanceDetailView
+  demoMode?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -103,6 +104,11 @@ async function handleButtonClick(btn: NodeButtonConfig) {
   const current = detail.value
   const task = current?.myActiveTask
   if (!task || acting.value || (props.taskId && task.taskId !== props.taskId)) return
+  if (props.demoMode) {
+    const note = comment.value.trim() ? `（意见：${comment.value.trim()}）` : ''
+    ElMessage.info(`演示模式：已触发「${btn.label}」操作${note}，未写入后端数据`)
+    return
+  }
   preview.value = null
   if (btn.code === 'AGREE') {
     const seq = requestSeq
@@ -202,6 +208,10 @@ async function handleConfirmExtra() {
 async function handleWithdraw() {
   const current = detail.value
   if (!current?.canWithdraw) return
+  if (props.demoMode) {
+    ElMessage.info('演示模式：已触发「撤回上一步」操作，未写入后端数据')
+    return
+  }
   try {
     await ElMessageBox.confirm('确认撤回上一环节的审批操作吗？', '撤回确认', {
       confirmButtonText: '确认撤回',
@@ -218,6 +228,10 @@ async function handleWithdraw() {
 async function handleCancel() {
   const current = detail.value
   if (!current?.canCancel) return
+  if (props.demoMode) {
+    ElMessage.info('演示模式：已触发「撤销申请」操作，未写入后端数据')
+    return
+  }
   try {
     await ElMessageBox.confirm('确认撤销该审批申请吗？撤销后流程将关闭。', '撤销确认', {
       confirmButtonText: '确认撤销',

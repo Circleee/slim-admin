@@ -460,16 +460,6 @@ function openPreview(row: LstabSummary) {
   window.open(target.href, '_blank', 'noopener')
 }
 
-async function handleCopyRoute(row: LstabSummary) {
-  const path = `/table?key=${encodeURIComponent(row.listCode)}`
-  try {
-    await navigator.clipboard.writeText(path)
-    ElMessage.success(`已复制路由：${path}（可在菜单管理中直接关联）`)
-  } catch {
-    ElMessage.info(`通用列表路由地址：${path}`)
-  }
-}
-
 async function handleCopyModel(row: LstabSummary) {
   try {
     await copyLstabApi(row.id)
@@ -604,11 +594,10 @@ onMounted(async () => {
           <span class="slim-mono">{{ row.createTime }}</span>
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="310" fixed="right">
+      <el-table-column label="操作" width="240" fixed="right">
         <template #default="{ row }">
           <el-button link type="success" @click="openPreview(row)">预览</el-button>
           <el-button v-perm="'cmpt:lstab:edit'" link type="primary" @click="openEdit(row)">配置</el-button>
-          <el-button link type="primary" @click="handleCopyRoute(row)">复制路由</el-button>
           <el-button v-perm="'cmpt:lstab:add'" link type="primary" @click="handleCopyModel(row)">
             复制
           </el-button>
@@ -639,10 +628,10 @@ onMounted(async () => {
             </template>
             <LsTabBaseTab
               :form="form"
+              :is-edit="isEdit"
               :resource-options="resourceOptions"
               :current-res-fields="currentResFields"
               @resource-change="handleResourceChange"
-              @import-columns="importAllColumnsFromResource"
             />
           </el-tab-pane>
 

@@ -129,7 +129,7 @@ test.describe('模块 05：常用组件（字典管理 / 列表模型 / 选择�
     await waitForLoadingDone(page)
     await exercisePagination(page)
 
-    // 新建列表模型 -> 一键导入列 -> 保存 -> 列表查到 -> 编辑+停用 -> 删除 -> 刷新确认
+    // 新建列表模型 -> 展示列导入字段 -> 保存 -> 列表查到 -> 编辑（数据资源只读）+停用 -> 删除 -> 刷新确认
     const listCode = e2eId('lstab')
     const listName = `E2E列表_${listCode.slice(-5)}`
     const listNameEdit = `${listName}_改`
@@ -148,7 +148,8 @@ test.describe('模块 05：常用组件（字典管理 / 列表模型 / 选择�
       page.waitForResponse((res) => res.url().includes('/fields') && res.status() === 200),
       pickElSelectOption(page, resSelect, /系统用户|sys_user/)
     ])
-    await drawer.getByRole('button', { name: '一键导入列' }).click()
+    await drawer.getByRole('tab', { name: /展示列/ }).click()
+    await drawer.getByRole('button', { name: '从资源导入全部字段' }).click()
     await expectToast(page, /导入/)
     await drawer.getByRole('button', { name: '保存', exact: true }).click()
     await expectToast(page, /成功|保存/)
@@ -163,6 +164,9 @@ test.describe('模块 05：常用组件（字典管理 / 列表模型 / 选择�
     await row.getByRole('button', { name: '配置' }).click()
     const editDrawer = page.locator('.el-drawer:visible').filter({ hasText: /配置列表模型/ })
     await waitForLoadingDone(page)
+    await expect(
+      editDrawer.locator('.el-form-item').filter({ hasText: '绑定数据资源' }).locator('.el-select')
+    ).toHaveCount(0)
     await fillFormItemInput(editDrawer, '列表名称', listNameEdit)
     await editDrawer.locator('.el-form-item').filter({ hasText: '模型状态' }).locator('.el-switch').click()
     await editDrawer.getByRole('button', { name: '保存', exact: true }).click()

@@ -29,10 +29,13 @@ hs_err_pid*
 .pnpm-store/
 
 # Env secrets
+.env
 .env.*.local
+docker/.env
 application-local.yml
 
 # Local uploads & runtime storage
 **/uploads/
+docker/data/
 **/test-results/
 **/playwright-report/

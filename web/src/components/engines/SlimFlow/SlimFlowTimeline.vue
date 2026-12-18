@@ -9,6 +9,7 @@ const props = withDefaults(
     instanceId: string | null
     mode?: 'timeline' | 'graph' | 'both'
     graphHeight?: string
+    initialTrack?: FlowTrackView
   }>(),
   {
     mode: 'both',
@@ -42,6 +43,11 @@ onBeforeUnmount(() => {
 async function loadTrack() {
   const seq = ++requestSeq
   track.value = null
+  if (props.initialTrack) {
+    loading.value = false
+    track.value = props.initialTrack
+    return
+  }
   if (!props.instanceId) {
     loading.value = false
     return
@@ -58,7 +64,7 @@ async function loadTrack() {
   }
 }
 
-watch(() => props.instanceId, loadTrack, { immediate: true })
+watch([() => props.instanceId, () => props.initialTrack], loadTrack, { immediate: true })
 
 function tagType(actionLabel: string): 'success' | 'danger' | 'warning' | 'primary' | 'info' {
   if (actionLabel.includes('拒绝') || actionLabel.includes('终止')) return 'danger'

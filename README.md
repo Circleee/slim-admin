@@ -23,6 +23,7 @@ slim-admin/
 │   ├── slim-bootstrap/         # 启动聚合入口
 │   └── sql/                    # PostgreSQL 初始化与增量脚本
 ├── web/             # Vue 3 + Vite 6 + TypeScript + Element Plus 前端工程（默认端口 5173）
+├── docker/          # Docker 生产部署配置（本地打包产物 + 瘦镜像 + 外部 PostgreSQL）
 ├── doc/             # 架构与开发参考文档
 └── LICENSE          # Apache-2.0 开源协议
 ```
@@ -51,7 +52,7 @@ slim-admin/
    pnpm dev
    ```
 
-> **生产部署提示**：生产环境请使用 `SPRING_PROFILES_ACTIVE=prod`，通过环境变量配置数据库连接与强随机密钥 `SLIMADMIN_SECRET_KEY`，并及时修改初始默认账号密码。
+> **生产部署提示**：生产环境请使用 `SPRING_PROFILES_ACTIVE=prod`，通过环境变量配置数据库连接与强随机密钥 `SLIMADMIN_SECRET_KEY`，并及时修改初始默认账号密码。Docker 部署流程详见 [docker/README.md](./docker/README.md)。
 
 ## 开源协议
 

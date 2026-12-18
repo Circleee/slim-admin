@@ -38,8 +38,8 @@ const SECTION_META: Record<HelpSection, { title: string; desc: string }> = {
     desc: '支持横版与竖版一键切换的通用导航菜单组件，传入菜单模块编码即可按当前用户权限自动渲染多级菜单、动态列表页、内嵌页面与外部链接。'
   },
   flow: {
-    title: '审批流组件（SlimFlowDesigner / SlimFlowStartButton / SlimFlowPanel / SlimFlowTimeline）',
-    desc: '独立解耦的企业级审批引擎前端组件体系，无需绑定动态表单，任意业务页面一行标签即可嵌入流程设计、一键发起审批、待办处理与进度高亮图。'
+    title: '审批流组件',
+    desc: '面向业务页面接入的审批流前端组件，支持一键发起审批、开箱式办理抽屉，以及可拆分嵌入的操作面板与审批轨迹图。'
   },
   directive: {
     title: '内置指令帮助（v-copy / v-debounce / v-throttle / v-perm）',

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, useSlots, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { ArrowDown } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import {
   deleteLstabRuntimeRowsApi,
@@ -103,6 +104,13 @@ const visibleColumns = computed(() => {
   return (config.value?.columns || []).filter((c) => c.visible)
 })
 const visibleQueryFields = computed(() => (config.value?.queryFields || []).filter((q) => q.visible))
+const isMultiRowSearch = computed(() => {
+  const totalSpan = visibleQueryFields.value.reduce(
+    (sum, q) => sum + (q.controlType === 'DATETIME_RANGE' ? 2 : 1),
+    0
+  )
+  return totalSpan > 3
+})
 
 const effectiveToolbarActions = computed(() =>
   (config.value?.toolbarActions || []).filter(
@@ -115,6 +123,32 @@ const effectiveRowActions = computed(() =>
     (a) => !WRITE_ACTION_TYPES.has(a.actionType) || Boolean(config.value?.allowWrite)
   )
 )
+
+const ROW_ACTION_INLINE_LIMIT = 3
+const inlineRowActions = computed(() =>
+  effectiveRowActions.value.length > ROW_ACTION_INLINE_LIMIT
+    ? effectiveRowActions.value.slice(0, ROW_ACTION_INLINE_LIMIT - 1)
+    : effectiveRowActions.value
+)
+const overflowRowActions = computed(() =>
+  effectiveRowActions.value.length > ROW_ACTION_INLINE_LIMIT
+    ? effectiveRowActions.value.slice(ROW_ACTION_INLINE_LIMIT - 1)
+    : []
+)
+const resolvedOperColWidth = computed(() => {
+  const configured = config.value?.operColWidth || 0
+  const items = inlineRowActions.value
+  const itemCount = items.length + (overflowRowActions.value.length > 0 ? 1 : 0)
+  if (itemCount === 0) return configured || 160
+  let estimated = 28 + Math.max(0, itemCount - 1) * 10
+  for (const act of items) {
+    estimated += Math.max(2, (act.actionName || '').length) * 15 + 12
+  }
+  if (overflowRowActions.value.length > 0) {
+    estimated += 56
+  }
+  return Math.max(configured, Math.max(120, estimated))
+})
 
 const hasSummaryRow = computed(() =>
   Boolean(
@@ -293,6 +327,13 @@ function resolveBtnType(val?: string): 'primary' | 'success' | 'warning' | 'dang
     return val
   }
   return 'default'
+}
+
+function resolveDropdownItemStyle(act: RuntimeAction): Record<string, string> | undefined {
+  if (act.btnType === 'danger') return { color: 'var(--el-color-danger)' }
+  if (act.btnType === 'warning') return { color: 'var(--el-color-warning)' }
+  if (act.btnType === 'success') return { color: 'var(--el-color-success)' }
+  return undefined
 }
 
 function formatDisplayValue(col: RuntimeColumn, row: Record<string, unknown>): string {
@@ -540,131 +581,145 @@ defineExpose({
     >
       <!-- 动态查询条件区 -->
       <template v-if="hasSearchBar" #filter>
-        <template v-for="q in visibleQueryFields" :key="q.fieldName">
-          <slot
-            v-if="slots[`query:${q.fieldName}`]"
-            :name="`query:${q.fieldName}`"
-            :model="queryModel"
-            :field="q"
-            :search="handleSearch"
-          />
-
-          <SlimDictSelect
-            v-else-if="q.controlType === 'DICT_SELECT' && q.dictType"
-            v-model="queryModel[q.fieldName] as string"
-            :dict-type="q.dictType"
-            :placeholder="q.placeholder || q.label"
-            width="168px"
-            @change="handleSearch"
-          />
-
-          <SlimOrgTreeSelect
-            v-else-if="q.controlType === 'ORG_SELECT'"
-            v-model="queryModel[q.fieldName] as string"
-            :placeholder="q.placeholder || q.label"
-            width="180px"
-            @change="handleSearch"
-          />
-
-          <el-select
-            v-else-if="q.controlType === 'SELECT'"
-            v-model="queryModel[q.fieldName] as string"
-            :placeholder="q.placeholder || q.label"
-            clearable
-            style="width: 156px"
-            @change="handleSearch"
+        <div class="ls-search-grid">
+          <div
+            v-for="(q, idx) in visibleQueryFields"
+            :key="`${q.fieldName}_${idx}`"
+            class="ls-search-item"
+            :class="{ 'is-span-2': q.controlType === 'DATETIME_RANGE' }"
           >
-            <el-option
-              v-for="opt in q.staticOptions"
-              :key="opt.value"
-              :label="opt.label"
-              :value="opt.value"
-            />
-          </el-select>
+            <label class="ls-search-label" :title="q.label">{{ q.label }}</label>
+            <div class="ls-search-control">
+              <slot
+                v-if="slots[`query:${q.fieldName}`]"
+                :name="`query:${q.fieldName}`"
+                :model="queryModel"
+                :field="q"
+                :search="handleSearch"
+              />
 
-          <el-date-picker
-            v-else-if="q.controlType === 'DATE'"
-            v-model="queryModel[q.fieldName] as string"
-            type="date"
-            value-format="YYYY-MM-DD"
-            :placeholder="q.placeholder || q.label"
-            style="width: 165px"
-            @change="handleSearch"
-          />
+              <SlimDictSelect
+                v-else-if="q.controlType === 'DICT_SELECT' && q.dictType"
+                v-model="queryModel[q.fieldName] as string"
+                :dict-type="q.dictType"
+                :placeholder="q.placeholder || q.label"
+                width="100%"
+                @change="handleSearch"
+              />
 
-          <el-date-picker
-            v-else-if="q.controlType === 'DATE_RANGE'"
-            v-model="queryModel[q.fieldName] as string[]"
-            type="daterange"
-            value-format="YYYY-MM-DD"
-            range-separator="至"
-            :start-placeholder="`${q.label}开始`"
-            :end-placeholder="`${q.label}结束`"
-            style="width: 250px"
-            @change="handleSearch"
-          />
+              <SlimOrgTreeSelect
+                v-else-if="q.controlType === 'ORG_SELECT'"
+                v-model="queryModel[q.fieldName] as string"
+                :placeholder="q.placeholder || q.label"
+                width="100%"
+                @change="handleSearch"
+              />
 
-          <el-date-picker
-            v-else-if="q.controlType === 'DATETIME_RANGE'"
-            v-model="queryModel[q.fieldName] as string[]"
-            type="datetimerange"
-            value-format="YYYY-MM-DD HH:mm:ss"
-            range-separator="至"
-            :start-placeholder="`${q.label}开始`"
-            :end-placeholder="`${q.label}结束`"
-            style="width: 340px"
-            @change="handleSearch"
-          />
+              <el-select
+                v-else-if="q.controlType === 'SELECT'"
+                v-model="queryModel[q.fieldName] as string"
+                :placeholder="q.placeholder || q.label"
+                clearable
+                style="width: 100%"
+                @change="handleSearch"
+              >
+                <el-option
+                  v-for="opt in q.staticOptions"
+                  :key="opt.value"
+                  :label="opt.label"
+                  :value="opt.value"
+                />
+              </el-select>
 
-          <div v-else-if="q.controlType === 'NUMBER_RANGE'" class="num-range-box">
-            <el-input
-              v-model="(queryModel[q.fieldName] as string[])[0]"
-              :placeholder="`${q.label}起`"
-              style="width: 100px"
-              @keyup.enter="handleSearch"
-            />
-            <span class="range-sep">-</span>
-            <el-input
-              v-model="(queryModel[q.fieldName] as string[])[1]"
-              :placeholder="`${q.label}止`"
-              style="width: 100px"
-              @keyup.enter="handleSearch"
-            />
+              <el-date-picker
+                v-else-if="q.controlType === 'DATE'"
+                v-model="queryModel[q.fieldName] as string"
+                type="date"
+                value-format="YYYY-MM-DD"
+                :placeholder="q.placeholder || q.label"
+                style="width: 100%"
+                @change="handleSearch"
+              />
+
+              <el-date-picker
+                v-else-if="q.controlType === 'DATE_RANGE'"
+                v-model="queryModel[q.fieldName] as string[]"
+                type="daterange"
+                value-format="YYYY-MM-DD"
+                range-separator="至"
+                :start-placeholder="`${q.label}开始`"
+                :end-placeholder="`${q.label}结束`"
+                style="width: 100%"
+                @change="handleSearch"
+              />
+
+              <el-date-picker
+                v-else-if="q.controlType === 'DATETIME_RANGE'"
+                v-model="queryModel[q.fieldName] as string[]"
+                type="datetimerange"
+                value-format="YYYY-MM-DD HH:mm:ss"
+                range-separator="至"
+                :start-placeholder="`${q.label}开始`"
+                :end-placeholder="`${q.label}结束`"
+                style="width: 100%"
+                @change="handleSearch"
+              />
+
+              <div v-else-if="q.controlType === 'NUMBER_RANGE'" class="num-range-box">
+                <el-input
+                  v-model="(queryModel[q.fieldName] as string[])[0]"
+                  :placeholder="`${q.label}起`"
+                  @keyup.enter="handleSearch"
+                />
+                <span class="range-sep">-</span>
+                <el-input
+                  v-model="(queryModel[q.fieldName] as string[])[1]"
+                  :placeholder="`${q.label}止`"
+                  @keyup.enter="handleSearch"
+                />
+              </div>
+
+              <el-input
+                v-else
+                v-model="queryModel[q.fieldName] as string"
+                :placeholder="q.placeholder || `请输入${q.label}`"
+                clearable
+                style="width: 100%"
+                @keyup.enter="handleSearch"
+              />
+            </div>
           </div>
 
-          <el-input
-            v-else
-            v-model="queryModel[q.fieldName] as string"
-            :placeholder="q.placeholder || `请输入${q.label}`"
-            clearable
-            style="width: 175px"
-            @keyup.enter="handleSearch"
-          />
-        </template>
-
-        <el-button type="primary" @click="handleSearch">查询</el-button>
-        <el-button @click="handleReset">重置</el-button>
+          <div class="ls-search-actions" :class="{ 'is-centered': isMultiRowSearch }">
+            <el-button type="primary" @click="handleSearch">查询</el-button>
+            <el-button @click="handleReset">重置</el-button>
+          </div>
+        </div>
       </template>
 
-      <!-- 顶部工具栏按钮 -->
-      <template v-if="hasToolbar" #toolbar>
-        <el-button
-          v-for="act in effectiveToolbarActions"
-          :key="act.id"
-          :type="resolveBtnType(act.btnType)"
-          :icon="act.icon || undefined"
-          @click="handleAction(act)"
-        >
-          {{ act.actionName }}
-        </el-button>
-        <slot name="toolbar-extra" :selection="selection" />
-        <el-button v-if="config.enableExport" :loading="exporting" @click="handleExport">导出数据</el-button>
-        <SlimLsTabColumnSetting
-          v-if="config.columns.length"
-          :list-code="config.listCode"
-          :columns="config.columns"
-          @change="(cols) => (customColumns = cols)"
-        />
+      <!-- 表格标题栏右侧工具按钮 -->
+      <template v-if="hasToolbar" #header-right>
+        <div class="ls-header-tools">
+          <el-button
+            v-for="act in effectiveToolbarActions"
+            :key="act.id"
+            :type="resolveBtnType(act.btnType)"
+            :icon="act.icon || undefined"
+            @click="handleAction(act)"
+          >
+            {{ act.actionName }}
+          </el-button>
+          <slot name="toolbar-extra" :selection="selection" />
+          <el-button v-if="config.enableExport" :loading="exporting" @click="handleExport">
+            导出数据
+          </el-button>
+          <SlimLsTabColumnSetting
+            v-if="config.columns.length"
+            :list-code="config.listCode"
+            :columns="config.columns"
+            @change="(cols) => (customColumns = cols)"
+          />
+        </div>
       </template>
 
       <!-- 表头右侧快捷筛选胶囊 -->
@@ -755,21 +810,46 @@ defineExpose({
         <el-table-column
           v-if="hasRowActions"
           label="操作"
-          :width="config.operColWidth || 160"
+          :width="resolvedOperColWidth"
           :fixed="config.fixedOper ? 'right' : false"
           align="center"
         >
           <template #default="{ row }">
-            <el-button
-              v-for="act in effectiveRowActions"
-              :key="act.id"
-              link
-              :type="resolveBtnType(act.btnType)"
-              @click.stop="handleAction(act, row)"
-            >
-              {{ act.actionName }}
-            </el-button>
-            <slot name="row-extra" :row="row" />
+            <div class="ls-row-actions">
+              <el-button
+                v-for="act in inlineRowActions"
+                :key="act.id"
+                link
+                :type="resolveBtnType(act.btnType)"
+                @click.stop="handleAction(act, row)"
+              >
+                {{ act.actionName }}
+              </el-button>
+              <el-dropdown v-if="overflowRowActions.length" trigger="click" @click.stop>
+                <el-button link type="primary" class="ls-more-btn" @click.stop>
+                  <span>更多</span>
+                  <el-icon class="ls-more-icon"><ArrowDown /></el-icon>
+                </el-button>
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item
+                      v-for="(act, idx) in overflowRowActions"
+                      :key="act.id"
+                      :divided="
+                        idx > 0 &&
+                        act.btnType === 'danger' &&
+                        overflowRowActions[idx - 1]?.btnType !== 'danger'
+                      "
+                      :style="resolveDropdownItemStyle(act)"
+                      @click="handleAction(act, row)"
+                    >
+                      {{ act.actionName }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+              <slot name="row-extra" :row="row" />
+            </div>
           </template>
         </el-table-column>
       </el-table>
@@ -798,6 +878,16 @@ defineExpose({
 <style lang="scss" scoped>
 .ls-tab-root {
   width: 100%;
+
+  :deep(.slim-filter-left) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  :deep(.slim-panel-head) {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
 }
 .ls-tab-root.is-fill {
   height: 100%;
@@ -808,6 +898,80 @@ defineExpose({
 .ls-tab-error {
   padding: 28px 16px;
 }
+.ls-search-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px 16px;
+  align-items: center;
+}
+.ls-search-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+
+  &.is-span-2 {
+    grid-column: span 2;
+  }
+}
+.ls-search-label {
+  flex-shrink: 0;
+  width: 76px;
+  text-align: right;
+  color: var(--slim-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ls-search-control {
+  flex: 1;
+  min-width: 0;
+
+  :deep(.el-date-editor.el-input__wrapper) {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+.ls-search-actions {
+  grid-column: -2 / -1;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+
+  &.is-centered {
+    grid-column: 1 / -1;
+    justify-self: center;
+    padding-top: 2px;
+  }
+}
+.ls-header-tools {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ls-row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  gap: 10px;
+
+  :deep(.el-button + .el-button) {
+    margin-left: 0;
+  }
+}
+.ls-more-btn {
+  display: inline-flex;
+  align-items: center;
+}
+.ls-more-icon {
+  margin-left: 2px;
+}
 .quick-filter-wrap {
   display: inline-flex;
   align-items: center;
@@ -816,12 +980,41 @@ defineExpose({
   margin-left: 8px;
 }
 .num-range-box {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  width: 100%;
+
+  :deep(.el-input) {
+    flex: 1;
+    min-width: 0;
+  }
 }
 .range-sep {
   color: var(--slim-text-muted);
+  flex-shrink: 0;
+}
+@media (max-width: 1280px) {
+  .ls-search-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 900px) {
+  .ls-search-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 640px) {
+  .ls-search-grid {
+    grid-template-columns: 1fr;
+  }
+  .ls-search-item.is-span-2 {
+    grid-column: auto;
+  }
+  .ls-search-actions {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
 }
 .ls-tab-admin-setting {
   width: 32px;

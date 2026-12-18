@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { fetchFlowInstanceDetail, type InstanceDetailView } from '@/api/flow'
+import { fetchFlowInstanceDetail, type FlowTrackView, type InstanceDetailView } from '@/api/flow'
 import SlimUpload from '@/components/common/SlimUpload.vue'
 import SlimFlowPanel from './SlimFlowPanel.vue'
 import SlimFlowTimeline from './SlimFlowTimeline.vue'
@@ -10,6 +10,9 @@ const props = defineProps<{
   modelValue: boolean
   instanceId: string | null
   taskId?: string
+  initialDetail?: InstanceDetailView
+  initialTrack?: FlowTrackView
+  demoMode?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -22,7 +25,7 @@ const detail = ref<InstanceDetailView | null>(null)
 const timelineRef = ref<InstanceType<typeof SlimFlowTimeline> | null>(null)
 
 watch(
-  [() => props.modelValue, () => props.instanceId, () => props.taskId],
+  [() => props.modelValue, () => props.instanceId, () => props.taskId, () => props.initialDetail],
   async (_, __, onCleanup) => {
     let stale = false
     onCleanup(() => {
@@ -31,6 +34,10 @@ watch(
     detail.value = null
     loading.value = false
     if (!props.modelValue || !props.instanceId) return
+    if (props.initialDetail && props.initialDetail.instanceId === props.instanceId) {
+      detail.value = props.initialDetail
+      return
+    }
     loading.value = true
     try {
       const result = await fetchFlowInstanceDetail(props.instanceId, props.taskId)
@@ -138,6 +145,7 @@ async function onActionSuccess(updated: InstanceDetailView) {
           :instance-id="detail.instanceId"
           :task-id="taskId"
           :initial-detail="detail"
+          :demo-mode="demoMode"
           @success="onActionSuccess"
         />
 
@@ -146,6 +154,7 @@ async function onActionSuccess(updated: InstanceDetailView) {
           <SlimFlowTimeline
             ref="timelineRef"
             :instance-id="detail.instanceId"
+            :initial-track="initialTrack"
             mode="both"
             graph-height="380px"
           />
